@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:13:53.365333+00:00",
+  "purpose": "fixcode_content_missing_basics",
+  "audit_id": "20261202-211320-2d4c11",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: content_missing_basics\nMeasured fact: Basic content is missing: The page tells visitors to call today but gives no phone number or other way to contact the business.\nSite address: http://127.0.0.1:5055/demo-broken/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<p>Call us today: <a href=\\\"tel:+15551234567\\\">+1 (555) 123-4567</a></p>\", \"where\": \"Add this to the page body in the main HTML file next to the call today text.\"}",
+  "prompt_tokens": 179,
+  "completion_tokens": 507,
+  "elapsed_seconds": 1.62,
+  "estimated_cost_usd": 0.000271,
+  "http_status": 200,
+  "error": null
+}

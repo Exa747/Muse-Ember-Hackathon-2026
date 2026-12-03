@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:48.051924+00:00",
+  "purpose": "fixcode_trackers_before_consent",
+  "audit_id": "20261202-210907-b02ea6",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: trackers_before_consent\nMeasured fact: Trackers loaded before consent include Google Tag Manager (www.googletagmanager.com), Meta Pixel (connect.facebook.net), Google Analytics (arielsjewelry.com), TikTok Pixel (analytics.tiktok.com), Google Analytics (www.google-analytics.com), Google Ads and DoubleClick (cm.g.doubleclick.net), Google Analytics (www.affirm.com), and no consent banner was found.\nSite address: https://arielsjewelry.com\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<script>\\n(function(){function load(){document.querySelectorAll('script[data-src]').forEach(function(s){var n=document.createElement('script');n.async=true;n.src=s.dataset.src;document.head.appendChild(n);});}function ok(){localStorage.setItem('cookie_consent','granted');banner.remove();load();}if(localStorage.getItem('cookie_consent')==='granted'){load();return;}var banner=document.createElement('div');banner.style.cssText='position:fixed;inset:auto 0 0 0;background:#111;color:#fff;padding:12px;z-index:99999;text-align:center';banner.innerHTML='We use analytics/marketing cookies. <button>Accept</button> <button>Reject</button>';var b=banner.querySelectorAll('button');b[0].onclick=ok;b[1].onclick=function(){localStorage.setItem('cookie_consent','rejected');banner.remove();};document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(banner);});})();\\n</script>\\n<!-- Change each tracker script (GTM, Meta, GA, TikTok, DoubleClick, Affirm) from <script src=\\\"URL\\\"> to <script type=\\\"text/plain\\\" data-src=\\\"URL\\\"> -->\", \"where\": \"Add this script to the page head and change every existing tracker script tag there to type text/plain with its src moved to data-src.\"}",
+  "prompt_tokens": 227,
+  "completion_tokens": 1811,
+  "elapsed_seconds": 5.42,
+  "estimated_cost_usd": 0.000928,
+  "http_status": 200,
+  "error": null
+}

@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:13:55.755572+00:00",
+  "purpose": "fixcode_visual_glitch",
+  "audit_id": "20261202-211320-2d4c11",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_glitch\nMeasured fact: 6 screen size(s) look broken: phone_360x800, phone_390x844, phone_414x896, desktop_1366x768, desktop_1536x864, desktop_1920x1080, with issues including Yellow banner overlaps the business name, cutting it off as Rivera Pl, Text is cut off at the right edge reading *** SAME WEE, Gray placeholder boxes labeled SHOP, TRUCK, and WATER HEATERS instead of real photos.\nSite address: http://127.0.0.1:5055/demo-broken/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"html,body{overflow-x:hidden;max-width:100%;}\\n*,*::before,*::after{box-sizing:border-box;}\\nheader,[class*=\\\"banner\\\"],[class*=\\\"header\\\"],[class*=\\\"hero\\\"],[class*=\\\"nav\\\"]{position:relative!important;z-index:20;width:100%!important;max-width:100%!important;}\\nmain,section,footer,[class*=\\\"content\\\"]{max-width:100%!important;overflow:hidden;}\\nh1,h2,h3,h4,p,span,a,div,li{white-space:normal!important;overflow-wrap:anywhere;word-break:break-word;}\\nimg{max-width:100%!important;height:auto!important;min-height:120px;object-fit:cover;display:block;}\\n[class*=\\\"card\\\"],[class*=\\\"service\\\"],[class*=\\\"box\\\"],[class*=\\\"tile\\\"]{max-width:100%!important;overflow:hidden;}\", \"where\": \"Add this to the main stylesheet.\"}",
+  "prompt_tokens": 252,
+  "completion_tokens": 1182,
+  "elapsed_seconds": 4.03,
+  "estimated_cost_usd": 0.000616,
+  "http_status": 200,
+  "error": null
+}

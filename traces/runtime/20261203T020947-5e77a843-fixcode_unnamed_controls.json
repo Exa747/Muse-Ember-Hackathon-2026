@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:47.705314+00:00",
+  "purpose": "fixcode_unnamed_controls",
+  "audit_id": "20261202-210907-b02ea6",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: unnamed_controls\nMeasured fact: Unnamed controls total 56, with 22 unnamed links, 0 unnamed buttons, 0 inputs without a label and 34 duplicate ids.\nSite address: https://arielsjewelry.com\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<script>\\ndocument.addEventListener('DOMContentLoaded', function () {\\n  var seen = {};\\n  document.querySelectorAll('[id]').forEach(function (el) {\\n    if (seen[el.id]) { el.id = el.id + '-' + (++seen[el.id]); }\\n    else { seen[el.id] = 1; }\\n  });\\n  document.querySelectorAll('a').forEach(function (a) {\\n    if (!a.textContent.trim() && !a.getAttribute('aria-label')) {\\n      var img = a.querySelector('img');\\n      a.setAttribute('aria-label', (img && (img.alt || img.title)) || a.title || a.href);\\n    }\\n  });\\n});\\n</script>\", \"where\": \"Add this script to the page head in the main page template.\"}",
+  "prompt_tokens": 175,
+  "completion_tokens": 1035,
+  "elapsed_seconds": 3.07,
+  "estimated_cost_usd": 0.000535,
+  "http_status": 200,
+  "error": null
+}

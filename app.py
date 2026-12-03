@@ -218,8 +218,8 @@ footer p { margin: 0; }
 .scoreboard-bar { display: block; height: 4px; background: #d8d0bf; min-width: 0; }
 .scoreboard-fill { display: block; height: 100%; background: #171713; }
 .scoreboard-count { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; white-space: nowrap; }
-.scoreboard-zero .scoreboard-fill { background: #b91c1c; }
-.scoreboard-zero .scoreboard-bar { background: #b91c1c; }
+.scoreboard-zero .scoreboard-fill { background: transparent; }
+.scoreboard-zero .scoreboard-bar { background: transparent; border: 1px solid #b91c1c; }
 .scoreboard-zero .scoreboard-cat { color: #b91c1c; }
 .minor-toggle { border-top: 1px solid #171713; padding-top: 14px; margin-top: 8px; }
 .shopper-section { max-width: 100%; box-sizing: border-box; }
@@ -551,6 +551,9 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <p class="more-page-why">Why Ember chose it: <em>{{ page.get("reason", "") }}</em></p>
 <div class="more-page-meta"><span class="mono more-page-score">{{ page.get("quality_score", 0) }}/10</span>{% if page.get("looks_broken") %}<span class="broken-badge">LOOKS BROKEN</span>{% endif %}{% if page.get("http_status", 0) >= 400 %}<span class="broken-badge">HTTP {{ page.get("http_status", 0) }} ERROR</span>{% endif %}{% if page.get("horizontal_overflow") %}<span class="broken-badge">HORIZONTAL OVERFLOW - PAGE SCROLLS SIDEWAYS</span>{% endif %}</div>
 <p class="first-impression">{{ page.get("first_impression", "") }}</p>
+{% if page.get("search_description_present") is not none %}<p class="mono more-page-meta">Search description: {{ "yes" if page.get("search_description_present") else "missing" }}</p>{% endif %}
+{% if page.get("main_headings_count") is not none %}<p class="mono more-page-meta">Main headings: {{ page.get("main_headings_count") }}</p>{% endif %}
+{% if page.get("content_issues") %}<ul class="issue-list content-issues-list">{% for content_issue in page.get("content_issues") %}<li class="issue-item content-issue-item"><code class="mono">"{{ content_issue.get("quote", "") }}"</code><span class="content-issue-problem">{{ content_issue.get("problem", "") }}</span></li>{% endfor %}</ul>{% endif %}
 <details class="issues-details"><summary>{{ page.get("issues") | length }} issues Ember saw</summary>
 <ul class="issue-list">{% for issue in page.get("issues") %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% set issue_class = "critical" %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% set issue_class = "important" %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev">{{ issue_label }}</span> {{ issue.what }}<span class="issue-where">{{ issue.where }}</span></span></li>{% endfor %}</ul>
 </details>
@@ -677,6 +680,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <div class="stat-tile"><div class="stat-num">{{ ember_calls }}</div><div class="stat-label">Ember calls</div></div>
 <div class="stat-tile"><div class="stat-num stat-num-model">{{ model }}</div><div class="stat-label">Model</div></div>
 </div>
+{% if browser_facts %}<p class="mono mono-fact">Measured in a real browser: first view in {{ browser_facts.get("lcp_seconds", "") }} s, fully loaded in {{ browser_facts.get("load_seconds", "") }} s, {{ browser_facts.get("requests_total", "") }} requests, {{ browser_facts.get("transfer_kb", "") }} KB</p>{% endif %}
 <div class="step-labels"><span>Measure: {{ "%.2f"|format(step_measure) }} seconds</span><span>Vision: {{ "%.2f"|format(step_vision) }} seconds</span><span>Report: {{ "%.2f"|format(step_report) }} seconds</span>{% if has_step_verify %}<span>Verify: {{ "%.2f"|format(step_verify) }} seconds</span>{% endif %}</div>
 {% set ver_en_run = verification.get("en") if verification is defined and verification else none %}
 {% if ver_en_run and ver_en_run.get("ok") %}
@@ -711,7 +715,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </div>
 <script>
 var dateEl = document.getElementById("report-date");
-if (dateEl) { dateEl.textContent = new Date().toISOString().slice(0, 10); }
+if (dateEl) { var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]; var now = new Date(); dateEl.textContent = now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear(); }
 function showLang(lang) {
   document.getElementById("report-en").style.display = lang === "en" ? "block" : "none";
   document.getElementById("report-es").style.display = lang === "es" ? "block" : "none";
@@ -892,6 +896,100 @@ def _build_context(result):
                         quality_score_value = int(float(page_entry.get("quality_score", 0)))
                     except Exception:
                         quality_score_value = 0
+                    search_desc_value = None
+                    desc_candidates = ("has_search_description", "search_description_present", "has_meta_description", "meta_description_present", "has_description", "description_present", "has_search_desc", "search_description", "meta_description", "description", "has_meta_desc")
+                    desc_found = False
+                    for cand in desc_candidates:
+                        if cand in page_entry:
+                            desc_found = True
+                            raw_desc = page_entry.get(cand)
+                            if isinstance(raw_desc, bool):
+                                search_desc_value = raw_desc
+                            elif isinstance(raw_desc, (int, float)):
+                                search_desc_value = bool(raw_desc)
+                            elif isinstance(raw_desc, str):
+                                low_desc = raw_desc.strip().lower()
+                                if low_desc in ("yes", "true", "present", "found", "1", "y"):
+                                    search_desc_value = True
+                                elif low_desc in ("missing", "no", "false", "absent", "0", "n", ""):
+                                    search_desc_value = False
+                                else:
+                                    search_desc_value = bool(raw_desc.strip())
+                            else:
+                                search_desc_value = bool(raw_desc)
+                            break
+                    if not desc_found:
+                        for key_name, key_value in page_entry.items():
+                            if "description" in str(key_name).lower():
+                                desc_found = True
+                                if isinstance(key_value, bool):
+                                    search_desc_value = key_value
+                                elif isinstance(key_value, str):
+                                    search_desc_value = bool(key_value.strip())
+                                else:
+                                    search_desc_value = bool(key_value)
+                                break
+                    main_headings_value = None
+                    headings_candidates = ("main_headings", "main_headings_count", "main_heading_count", "num_main_headings", "h1_count", "heading_count", "headings_count", "main_headings_num", "h1s_count", "main_headings_number")
+                    headings_found = False
+                    for cand in headings_candidates:
+                        if cand in page_entry:
+                            headings_found = True
+                            raw_head = page_entry.get(cand)
+                            if isinstance(raw_head, bool):
+                                main_headings_value = int(raw_head)
+                            elif isinstance(raw_head, (list, tuple, dict)):
+                                main_headings_value = len(raw_head)
+                            elif isinstance(raw_head, (int, float)):
+                                main_headings_value = int(raw_head)
+                            elif isinstance(raw_head, str):
+                                try:
+                                    main_headings_value = int(float(raw_head.strip()))
+                                except Exception:
+                                    main_headings_value = None
+                            else:
+                                main_headings_value = None
+                            break
+                    if not headings_found:
+                        for key_name, key_value in page_entry.items():
+                            if "heading" in str(key_name).lower() or str(key_name).lower() in ("h1", "h1s", "headings"):
+                                headings_found = True
+                                if isinstance(key_value, (list, tuple, dict)):
+                                    main_headings_value = len(key_value)
+                                elif isinstance(key_value, bool):
+                                    main_headings_value = int(key_value)
+                                elif isinstance(key_value, (int, float)):
+                                    main_headings_value = int(key_value)
+                                elif isinstance(key_value, str):
+                                    try:
+                                        main_headings_value = int(float(key_value.strip()))
+                                    except Exception:
+                                        main_headings_value = None
+                                break
+                    content_issues_list = []
+                    raw_content = None
+                    content_found = False
+                    content_candidates = ("content_issues", "contentIssues", "content_problems", "text_issues", "content_issue_list")
+                    for cand in content_candidates:
+                        if cand in page_entry:
+                            raw_content = page_entry.get(cand)
+                            content_found = True
+                            break
+                    if content_found and raw_content is not None:
+                        if isinstance(raw_content, dict):
+                            raw_content = [raw_content]
+                        if isinstance(raw_content, str):
+                            raw_content = [raw_content]
+                        if isinstance(raw_content, list):
+                            for content_item in raw_content:
+                                if isinstance(content_item, dict):
+                                    quote_value = content_item.get("quote") or content_item.get("quoted") or content_item.get("quoted_words") or content_item.get("quoted_text") or content_item.get("words") or content_item.get("text") or content_item.get("excerpt") or content_item.get("snippet") or content_item.get("evidence") or ""
+                                    problem_value = content_item.get("problem") or content_item.get("issue") or content_item.get("description") or content_item.get("what") or content_item.get("detail") or content_item.get("message") or content_item.get("problem_text") or ""
+                                    if not problem_value and content_item.get("text") and content_item.get("quote"):
+                                        problem_value = ""
+                                    content_issues_list.append({"quote": str(quote_value), "problem": str(problem_value)})
+                                else:
+                                    content_issues_list.append({"quote": "", "problem": str(content_item)})
                     pages_list.append({
                         "url": str(page_entry.get("url", "") or ""),
                         "reason": str(page_entry.get("reason", "") or ""),
@@ -903,6 +1001,13 @@ def _build_context(result):
                         "quality_score": quality_score_value,
                         "first_impression": str(page_entry.get("first_impression", "") or ""),
                         "issues": normalized_issues,
+                        "search_description_present": search_desc_value,
+                        "has_search_description": search_desc_value,
+                        "has_meta_description": search_desc_value,
+                        "main_headings_count": main_headings_value,
+                        "main_headings": main_headings_value,
+                        "h1_count": main_headings_value,
+                        "content_issues": content_issues_list,
                     })
             more_pages["pages"] = pages_list
         checklist_pass = 0
@@ -1025,6 +1130,42 @@ def _build_context(result):
             facts_json = json.dumps(facts, indent=2, ensure_ascii=True)
         except Exception:
             facts_json = "{}"
+        browser_raw = None
+        browser_keys = ("lcp_seconds", "load_seconds", "requests_total", "transfer_kb")
+        for container_key in ("browser", "browser_measurements", "browser_facts", "performance", "browser_performance", "measured_browser", "browser_measure"):
+            candidate = None
+            if isinstance(facts.get(container_key), dict):
+                candidate = facts.get(container_key)
+            elif isinstance(result.get(container_key), dict):
+                candidate = result.get(container_key)
+            if isinstance(candidate, dict) and any(k in candidate for k in browser_keys):
+                browser_raw = candidate
+                break
+        if browser_raw is None and all(k in facts for k in browser_keys):
+            browser_raw = facts
+        def _fmt_browser(value):
+            if isinstance(value, bool):
+                return str(value)
+            if isinstance(value, int):
+                return str(value)
+            if isinstance(value, float):
+                text_value = ("%.10f" % value).rstrip("0").rstrip(".")
+                return text_value if text_value else "0"
+            return str(value).strip()
+        browser_facts = {}
+        if isinstance(browser_raw, dict):
+            has_all = True
+            for browser_key in browser_keys:
+                if browser_key not in browser_raw or browser_raw.get(browser_key) is None or str(browser_raw.get(browser_key)).strip() == "":
+                    has_all = False
+                    break
+            if has_all:
+                browser_facts = {
+                    "lcp_seconds": _fmt_browser(browser_raw.get("lcp_seconds")),
+                    "load_seconds": _fmt_browser(browser_raw.get("load_seconds")),
+                    "requests_total": _fmt_browser(browser_raw.get("requests_total")),
+                    "transfer_kb": _fmt_browser(browser_raw.get("transfer_kb")),
+                }
         context = {
             "result": result,
             "audit_id": str(result.get("audit_id", "")),
@@ -1052,12 +1193,14 @@ def _build_context(result):
             "scoreboard": scoreboard,
             "checklist_groups": category_groups,
             "shopper": shopper,
+            "browser_facts": browser_facts,
+            "browser": browser_facts,
         }
         return context
     except Exception:
         empty_facts = {"visual": [], "not_checked": [], "recommendation": "", "repair_total_low_usd": 0.0, "repair_total_high_usd": 0.0, "rebuild_low_usd": 0.0, "rebuild_high_usd": 0.0, "checklist": [], "bot_wall": {"detected": False, "reason": ""}}
         empty_report = {"verdict": "", "findings": [], "whats_fine": [], "first_fix": "", "repair_or_rebuild": ""}
-        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "evidence": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}, "more_pages": {"links_found": 0, "pages": []}, "scoreboard": {"passed": 0, "checked": 0, "categories": []}, "checklist_groups": [], "shopper": {"ran": False, "goal": "", "reached_goal": False, "evidence": "", "evidence_verified": False, "stuck_reason": "", "steps_taken": 0, "steps": []}}
+        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "evidence": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}, "more_pages": {"links_found": 0, "pages": []}, "scoreboard": {"passed": 0, "checked": 0, "categories": []}, "checklist_groups": [], "shopper": {"ran": False, "goal": "", "reached_goal": False, "evidence": "", "evidence_verified": False, "stuck_reason": "", "steps_taken": 0, "steps": []}, "browser_facts": {}, "browser": {}}
 
 
 @app.route("/")

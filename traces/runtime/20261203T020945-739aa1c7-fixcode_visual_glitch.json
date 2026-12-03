@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:45.736599+00:00",
+  "purpose": "fixcode_visual_glitch",
+  "audit_id": "20261202-210907-69a4f5",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_glitch\nMeasured fact: 6 screen size(s) look broken: phone_360x800, phone_390x844, phone_414x896, desktop_1366x768, desktop_1536x864, desktop_1920x1080, with issues including Black button overlaps the search and language bar at the top right., Content is cut off at the bottom edge with only a partial word visible., Purple message is cut off mid-sentence at its bottom edge..\nSite address: https://www.wikipedia.org\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \".search-form,.central-featured-lang,.central-textlogo{position:relative;z-index:20;height:auto!important;max-height:none!important;overflow:visible!important}\\n.search-form{display:flex;flex-wrap:wrap}\\n.search-form button{position:relative;z-index:21;flex:0 0 auto}\\n.central-featured-lang{margin-top:1rem;clear:both}\\nmain,.content,.footer,.banner,.message,.notice,p,li{height:auto!important;max-height:none!important;overflow:visible!important;white-space:normal!important;text-overflow:clip!important;line-height:1.6!important;padding-bottom:.75em}\\nbody{overflow-x:hidden;padding-bottom:2rem}\", \"where\": \"Add this to the main stylesheet.\"}",
+  "prompt_tokens": 236,
+  "completion_tokens": 1426,
+  "elapsed_seconds": 4.55,
+  "estimated_cost_usd": 0.000737,
+  "http_status": 200,
+  "error": null
+}

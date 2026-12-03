@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:40.925095+00:00",
+  "purpose": "fixcode_visual_quality",
+  "audit_id": "20261202-210907-df60a6",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_quality\nMeasured fact: Average visual quality is 3.0 out of 10 across 6 screen size(s).\nSite address: https://www.craigslist.org\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"* { box-sizing: border-box; }\\nbody { margin: 0; padding: 1rem; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; font-size: clamp(16px, 2.5vw, 18px); line-height: 1.6; color: #1a1a1a; background: #fff; }\\n.pagecontainer { max-width: 1100px; margin: 0 auto; }\\na { color: #0645ad; text-underline-offset: 2px; }\\na:hover, a:focus { color: #0b57d0; outline: 2px solid #0b57d0; outline-offset: 2px; }\\nh1, h2, h3 { line-height: 1.25; margin: 1.5em 0 0.5em; color: #111; }\\np, li { overflow-wrap: anywhere; }\\ninput, select, textarea, button { font: inherit; max-width: 100%; min-height: 44px; padding: 0.5em; }\\nimg { max-width: 100%; height: auto; }\\n@media (min-width: 768px) { body { padding: 2rem; } }\", \"where\": \"Add this to the main stylesheet loaded by the page head.\"}",
+  "prompt_tokens": 163,
+  "completion_tokens": 1360,
+  "elapsed_seconds": 3.63,
+  "estimated_cost_usd": 0.000696,
+  "http_status": 200,
+  "error": null
+}

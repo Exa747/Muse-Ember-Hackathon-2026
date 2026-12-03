@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:42.376893+00:00",
+  "purpose": "fixcode_heading_structure",
+  "audit_id": "20261202-210907-e490f0",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: heading_structure\nMeasured fact: The page has 5 main headings.\nSite address: https://www.python.org\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<!-- Keep only the first heading as the sole <h1> on the page. -->\\n<!-- Change each of the other four <h1> elements to: -->\\n<h2>Existing heading text</h2>\", \"where\": \"Change the extra h1 elements to h2 in the main page HTML document.\"}",
+  "prompt_tokens": 150,
+  "completion_tokens": 850,
+  "elapsed_seconds": 3.65,
+  "estimated_cost_usd": 0.00044,
+  "http_status": 200,
+  "error": null
+}

@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:41.707666+00:00",
+  "purpose": "fixcode_small_tap_targets",
+  "audit_id": "20261202-210907-e490f0",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: small_tap_targets\nMeasured fact: 3 phone screen size(s) have up to 51 small tap target(s), above the limit of 5.\nSite address: https://www.python.org\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"a:not(p a), button, input, select, [role=\\\"button\\\"] {\\n  display: inline-flex;\\n  align-items: center;\\n  justify-content: center;\\n  min-height: 44px;\\n  min-width: 44px;\\n  padding: 10px 12px;\\n  margin: 2px;\\n  box-sizing: border-box;\\n}\", \"where\": \"Add this to the main stylesheet.\"}",
+  "prompt_tokens": 168,
+  "completion_tokens": 901,
+  "elapsed_seconds": 2.98,
+  "estimated_cost_usd": 0.000467,
+  "http_status": 200,
+  "error": null
+}

@@ -29,7 +29,7 @@ from crawl import crawl_site
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
 
 
-def run_audit(url, pagespeed_timeout=40):
+def run_audit(url, pagespeed_timeout=20):
     _start_perf = time.perf_counter()
     _audit_id = ""
     _url = ""
@@ -49,6 +49,10 @@ def run_audit(url, pagespeed_timeout=40):
     _fut_shopper = None
     _shopper_executor = None
     _shopper_still_running = False
+    _fut_crawl_early = None
+    _crawl_executor = None
+    _crawl_still_running = False
+    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
     try:
         try:
             _url = str(url).strip() if url is not None else ""
@@ -81,6 +85,8 @@ def run_audit(url, pagespeed_timeout=40):
         _trust_result = {"error": "not available"}
         _browser_result = {"error": "not available"}
         _shopper_executor = ThreadPoolExecutor(max_workers=1)
+        _crawl_executor = ThreadPoolExecutor(max_workers=1)
+        _fut_crawl_early = _crawl_executor.submit(crawl_site, url, run_dir, audit_id)
         with ThreadPoolExecutor(max_workers=7) as _executor:
             _fut_http = _executor.submit(run_http_checks, url)
             _fut_render = _executor.submit(run_render_checks, url, run_dir)
@@ -261,6 +267,19 @@ def run_audit(url, pagespeed_timeout=40):
         if not isinstance(_shopper_result, dict):
             _shopper_result = {"error": "not available"}
         facts["shopper"] = _shopper_result
+        if _fut_crawl_early is not None:
+            try:
+                _crawl_result = _fut_crawl_early.result(timeout=20)
+            except Exception as _exc:
+                if _fut_crawl_early.done():
+                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
+                else:
+                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "still running"}
+                    _crawl_still_running = True
+        if not isinstance(_crawl_result, dict):
+            _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
+        facts["more_pages"] = _crawl_result
+        _more_pages = _crawl_result
         try:
             _first_findings = build_findings(facts)
             _second_findings = build_extra_findings(facts)
@@ -275,7 +294,6 @@ def run_audit(url, pagespeed_timeout=40):
         _rep_es = {"error": "not available"}
         _fix_result = {}
         _evidence_result = {}
-        _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
         _findings_list = []
         try:
             _fl = facts.get("findings")
@@ -326,11 +344,6 @@ def run_audit(url, pagespeed_timeout=40):
             _fut_es = _executor2.submit(write_report, facts, "es", audit_id)
             _fut_fix = _executor2.submit(write_fix_patches, _findings_list, url, audit_id)
             _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links, visual_issues=_visual_issues)
-            _fut_crawl = None
-            if _bot_detected:
-                _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "bot wall detected"}
-            else:
-                _fut_crawl = _executor2.submit(crawl_site, url, run_dir, audit_id)
             try:
                 _rep_en = _fut_en.result()
             except Exception as _exc:
@@ -347,11 +360,6 @@ def run_audit(url, pagespeed_timeout=40):
                 _evidence_result = _fut_evidence.result()
             except Exception:
                 _evidence_result = {}
-            if _fut_crawl is not None:
-                try:
-                    _crawl_result = _fut_crawl.result()
-                except Exception as _exc:
-                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
         if not isinstance(_crawl_result, dict):
             _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
         _more_pages = _crawl_result
@@ -384,6 +392,11 @@ def run_audit(url, pagespeed_timeout=40):
             _ver_es = dict(_verify_default)
         _verification = {"en": _ver_en, "es": _ver_es}
         _step_seconds["verify"] = float(time.perf_counter() - _verify_start)
+        _late_rebuild = False
+        try:
+            _late_rebuild = bool(_shopper_still_running or _crawl_still_running)
+        except Exception:
+            _late_rebuild = False
         if _shopper_still_running and _fut_shopper is not None:
             try:
                 _shopper_result = _fut_shopper.result(timeout=20)
@@ -398,9 +411,45 @@ def run_audit(url, pagespeed_timeout=40):
                 _shopper_result = {"error": "not available"}
             else:
                 facts["shopper"] = _shopper_result
+        if _crawl_still_running and _fut_crawl_early is not None:
+            try:
+                _crawl_result = _fut_crawl_early.result(timeout=20)
+                _crawl_still_running = False
+            except Exception as _exc:
+                if _fut_crawl_early.done():
+                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
+                    _crawl_still_running = False
+                else:
+                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "still running"}
+            if not isinstance(_crawl_result, dict):
+                _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
+            facts["more_pages"] = _crawl_result
+            _more_pages = _crawl_result
+        if _late_rebuild:
+            try:
+                if isinstance(_shopper_result, dict):
+                    facts["shopper"] = _shopper_result
+                if not isinstance(_crawl_result, dict):
+                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
+                facts["more_pages"] = _crawl_result
+                _more_pages = _crawl_result
+                _first_findings_late = build_findings(facts)
+                _second_findings_late = build_extra_findings(facts)
+                _merged_findings_late = merge_findings(_first_findings_late, _second_findings_late)
+                if isinstance(_merged_findings_late, dict):
+                    for _late_key in ("checklist", "passed", "not_checked"):
+                        if _late_key in _merged_findings_late:
+                            facts[_late_key] = _merged_findings_late[_late_key]
+            except Exception:
+                pass
         try:
             if _shopper_executor is not None:
                 _shopper_executor.shutdown(wait=False)
+        except Exception:
+            pass
+        try:
+            if _crawl_executor is not None:
+                _crawl_executor.shutdown(wait=False)
         except Exception:
             pass
         _ember_calls = 4

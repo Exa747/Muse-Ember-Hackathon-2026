@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:45.306429+00:00",
+  "purpose": "fixcode_content_missing_basics",
+  "audit_id": "20261202-210907-b02ea6",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: content_missing_basics\nMeasured fact: Basic content is missing: No store address or specific location is given anywhere on the page; No opening hours are given anywhere on the page.\nSite address: https://arielsjewelry.com\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<footer class=\\\"site-footer\\\">\\n  <div class=\\\"store-location\\\">\\n    <h2>Visit Us</h2>\\n    <address>\\n      Ariel's Jewelry<br>\\n      [Street Address]<br>\\n      [City, State ZIP]<br>\\n      [Phone Number]\\n    </address>\\n  </div>\\n  <div class=\\\"opening-hours\\\">\\n    <h2>Opening Hours</h2>\\n    <p>Monday–Friday: [Open–Close]<br>\\n    Saturday: [Open–Close]<br>\\n    Sunday: [Open–Close / Closed]</p>\\n  </div>\\n</footer>\", \"where\": \"Add this to the main HTML page footer, replacing the bracketed details with the store's real address and opening hours.\"}",
+  "prompt_tokens": 175,
+  "completion_tokens": 632,
+  "elapsed_seconds": 2.66,
+  "estimated_cost_usd": 0.000333,
+  "http_status": 200,
+  "error": null
+}

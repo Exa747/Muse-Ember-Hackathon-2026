@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-12-03T02:16:20.360893+00:00",
+  "purpose": "vision_phone_360x800_v1",
+  "audit_id": "20261202-211612-b47332",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web designer looking at a screenshot of the first screen of a small-business website on a phone screen 360x800. Judge it the way a human web designer and a real customer would. Report only what is visible in the image and never guess about things you cannot see, such as pages, text, or content that are not visible in the screenshot. Look for: overlapping text or elements, content cut off or spilling off the screen edge, broken or uneven spacing and alignment, text too small or too low-contrast to read, stretched or missing images, clutter, an outdated or template-looking design, missing clear call to action (phone, contact, quote), and whether a customer would trust this business. Answer with ONLY one JSON object with exactly these keys: \"looks_broken\" (true only for a visible defect such as overlap, cut-off content, broken layout or unreadable text), \"quality_score\" (integer 1 to 10, where 10 is a polished professional design), \"first_impression\" (one plain sentence, at most 25 words, as a customer would say it), \"issues\" (list of at most 5 objects {\"what\": plain sentence of at most 20 words, \"where\": short location such as \"top banner\", \"severity\": \"SUPER_HIGH\" for visible breakage, \"MEDIUM\" for hurts trust or readability, \"LOW\" for polish, \"box\": [left, top, width, height] as four whole numbers from 0 to 100 in the order left, top, width, height, each a percentage of the image width or height, giving the region of the screenshot where the problem is visible}). An empty issues list is correct when the screen looks fine.",
+  "image_files": [
+    "runs/\20261202-211612-b47332\\phone_360x800.png"
+  ],
+  "response_text": "{\"looks_broken\": true, \"quality_score\": 2, \"first_impression\": \"This looks like an old, unfinished desktop page squeezed onto a phone, with its business name covered and no clear phone number to call.\", \"issues\": [{\"what\": \"Yellow special-deal banner overlaps and hides the business name at the top.\", \"where\": \"top banner\", \"severity\": \"SUPER_HIGH\", \"box\": [0, 2, 100, 5]}, {\"what\": \"Body text is tiny, light grey, and low-contrast, making it hard to read.\", \"where\": \"main text\", \"severity\": \"MEDIUM\", \"box\": [0, 6, 100, 14]}, {\"what\": \"Three-column desktop layout is squeezed on a phone with placeholder SHOP and TRUCK boxes.\", \"where\": \"middle columns\", \"severity\": \"MEDIUM\", \"box\": [0, 12, 100, 16]}, {\"what\": \"Banner says call today but no phone number is visible anywhere on screen.\", \"where\": \"top banner\", \"severity\": \"MEDIUM\", \"box\": [21, 3, 62, 3]}, {\"what\": \"Footer says 2011 and best viewed in Internet Explorer at 800x600, undermining trust.\", \"where\": \"footer\", \"severity\": \"MEDIUM\", \"box\": [0, 35, 100, 6]}]}",
+  "prompt_tokens": 1878,
+  "completion_tokens": 848,
+  "elapsed_seconds": 2.91,
+  "estimated_cost_usd": 0.000612,
+  "http_status": 200,
+  "error": null
+}

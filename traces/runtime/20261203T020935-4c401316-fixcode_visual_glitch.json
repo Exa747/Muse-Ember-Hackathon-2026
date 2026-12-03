@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:35.570197+00:00",
+  "purpose": "fixcode_visual_glitch",
+  "audit_id": "20261202-210907-d07d62",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_glitch\nMeasured fact: 2 screen size(s) look broken: phone_360x800, phone_414x896, with issues including Screen shows only a 429 rate limit error instead of any business website content., No call to action, phone number, contact, or quote option is visible anywhere., Error text at top is tiny and difficult to read for a customer..\nSite address: https://httpbin.org\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"nginx\", \"code\": \"error_page 429 = /__fallback.html;\\nlocation = /__fallback.html {\\n    internal;\\n    default_type text/html;\\n    add_header Cache-Control \\\"public, max-age=300\\\";\\n    return 200 '<!DOCTYPE html><html lang=\\\"en\\\"><head><meta charset=\\\"utf-8\\\"><meta name=viewport content=\\\"width=device-width,initial-scale=1\\\"><title>Temporarily busy</title></head><body style=\\\"font:16px/1.5 system-ui,sans-serif;margin:24px;max-width:600px\\\"><h1>We are temporarily busy, please try again shortly</h1><p>Need help now? <a href=\\\"tel:+15551234567\\\">Call +1 (555) 123-4567</a> or <a href=\\\"/contact\\\">request a quote</a>.</p></body></html>';\\n}\", \"where\": \"Add this to the nginx server block for the site.\"}",
+  "prompt_tokens": 214,
+  "completion_tokens": 1187,
+  "elapsed_seconds": 3.85,
+  "estimated_cost_usd": 0.000615,
+  "http_status": 200,
+  "error": null
+}

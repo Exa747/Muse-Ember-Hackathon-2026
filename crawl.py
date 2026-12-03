@@ -2,12 +2,15 @@ import asyncio
 import os
 import threading
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse, urlunparse
 
 import requests
 from playwright.async_api import async_playwright
 
+from checks_seo import run_seo_checks
+from content_review import review_content
 from ember_client import call_ember, parse_json_reply
 from vision import judge_viewports
 
@@ -149,7 +152,7 @@ def _extract_links(html_text, final_url):
 
 
 def _default_capture(url_value, reason_value):
-    return {"url": url_value, "reason": reason_value, "http_status": 0, "horizontal_overflow": False, "image": ""}
+    return {"url": url_value, "reason": reason_value, "http_status": 0, "horizontal_overflow": False, "image": "", "page_text": ""}
 
 
 async def _capture_one(browser, url_value, reason_value, index, out_dir_str):
@@ -172,6 +175,29 @@ async def _capture_one(browser, url_value, reason_value, index, out_dir_str):
             entry["horizontal_overflow"] = bool(overflow_val)
         except Exception:
             entry["horizontal_overflow"] = False
+        page_text_val = ""
+        got_text = False
+        try:
+            raw_text = await page.evaluate("() => document.body ? (document.body.innerText || document.body.textContent || '') : ''")
+            if isinstance(raw_text, str):
+                page_text_val = raw_text
+                got_text = True
+        except Exception:
+            got_text = False
+        if not got_text:
+            try:
+                inner_text_method = getattr(page, "inner_text", None)
+                if inner_text_method is not None:
+                    raw_text2 = await inner_text_method("body")
+                    if isinstance(raw_text2, str):
+                        page_text_val = raw_text2
+                        got_text = True
+            except Exception:
+                pass
+        if isinstance(page_text_val, str):
+            entry["page_text"] = page_text_val[:12000]
+        else:
+            entry["page_text"] = ""
         filename = "page_%d.png" % index
         path = os.path.join(out_dir_str, filename)
         try:
@@ -400,17 +426,80 @@ def crawl_site(url, out_dir, audit_id=""):
             image_name = cap.get("image", "")
             if not isinstance(image_name, str):
                 image_name = ""
-            page_entry = {"url": cap_url, "reason": cap_reason, "http_status": _to_int(cap.get("http_status", 0)), "horizontal_overflow": bool(cap.get("horizontal_overflow", False)), "image": image_name, "ok": False, "looks_broken": False, "quality_score": 0, "first_impression": "", "issues": []}
+            page_entry = {"url": cap_url, "reason": cap_reason, "http_status": _to_int(cap.get("http_status", 0)), "horizontal_overflow": bool(cap.get("horizontal_overflow", False)), "image": image_name, "ok": False, "looks_broken": False, "quality_score": 0, "first_impression": "", "issues": [], "title_length": 0, "meta_description_present": False, "h1_count": 0, "content_issues": []}
             pages.append(page_entry)
             if image_name:
                 screenshot_path = os.path.join(out_dir_str, image_name)
                 viewports.append({"name": "page_%d" % idx, "kind": "phone", "width": 390, "height": 844, "screenshot": screenshot_path})
                 viewport_indexes.append(idx - 1)
-        calls = 1
-        total_cost = float(choose_cost)
+        reading_calls = 0
+        reading_cost = 0.0
+        if chosen:
+            page_texts = []
+            for pos_item in range(len(chosen)):
+                txt_val = ""
+                if pos_item < len(captures) and isinstance(captures[pos_item], dict):
+                    raw_txt = captures[pos_item].get("page_text", "")
+                    if isinstance(raw_txt, str):
+                        txt_val = raw_txt
+                    elif raw_txt is not None and not isinstance(raw_txt, bool):
+                        try:
+                            txt_val = str(raw_txt)
+                        except Exception:
+                            txt_val = ""
+                page_texts.append(txt_val[:12000])
+            seo_results = [None] * len(chosen)
+            review_results = [None] * len(chosen)
+            try:
+                max_workers = max(1, len(chosen) * 2)
+                with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                    seo_futures = [executor.submit(run_seo_checks, chosen[i]["url"]) for i in range(len(chosen))]
+                    review_futures = [executor.submit(review_content, page_texts[i], chosen[i]["url"], audit_id) for i in range(len(chosen))]
+                    for i in range(len(chosen)):
+                        try:
+                            seo_results[i] = seo_futures[i].result()
+                        except Exception:
+                            seo_results[i] = None
+                        try:
+                            review_results[i] = review_futures[i].result()
+                        except Exception:
+                            review_results[i] = None
+            except Exception:
+                pass
+            reading_calls = len(chosen)
+            for i in range(len(chosen)):
+                seo_val = seo_results[i]
+                if isinstance(seo_val, dict):
+                    title_obj = seo_val.get("title")
+                    if isinstance(title_obj, dict):
+                        pages[i]["title_length"] = _to_int(title_obj.get("length", 0))
+                    elif isinstance(title_obj, str):
+                        pages[i]["title_length"] = int(len(title_obj))
+                    elif seo_val.get("title_length") is not None:
+                        pages[i]["title_length"] = _to_int(seo_val.get("title_length", 0))
+                    meta_obj = seo_val.get("meta_description")
+                    if isinstance(meta_obj, dict):
+                        pages[i]["meta_description_present"] = bool(meta_obj.get("present", False))
+                    elif isinstance(meta_obj, bool):
+                        pages[i]["meta_description_present"] = bool(meta_obj)
+                    elif seo_val.get("meta_description_present") is not None:
+                        pages[i]["meta_description_present"] = bool(seo_val.get("meta_description_present"))
+                    pages[i]["h1_count"] = _to_int(seo_val.get("h1_count", 0))
+                review_val = review_results[i]
+                if isinstance(review_val, dict):
+                    reading_cost += _to_float(review_val.get("estimated_cost_usd", 0.0))
+                    issues_val = review_val.get("issues", [])
+                    if isinstance(issues_val, list):
+                        pages[i]["content_issues"] = issues_val
+                    else:
+                        pages[i]["content_issues"] = []
+                else:
+                    pages[i]["content_issues"] = []
+        calls = 1 + reading_calls
+        total_cost = float(choose_cost) + float(reading_cost)
         error_value = None
         if viewports:
-            calls = 1 + len(viewports)
+            calls = 1 + len(viewports) + reading_calls
             try:
                 judge_result = judge_viewports(viewports, audit_id)
             except Exception as exc:

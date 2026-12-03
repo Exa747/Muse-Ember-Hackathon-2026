@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:14:02.016473+00:00",
+  "purpose": "fixcode_inner_pages_search",
+  "audit_id": "20261202-211320-49d20e",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: inner_pages_search\nMeasured fact: 2 of 3 inner pages have no meta description or do not have exactly one h1: https://arielsjewelry.com/collections/all, https://arielsjewelry.com/policies/shipping-policy.\nSite address: https://arielsjewelry.com\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"{%- if request.path == '/collections/all' -%}\\n<meta name=\\\"description\\\" content=\\\"Browse the full Ariels Jewelry collection of rings, necklaces, earrings and bracelets, handcrafted for everyday elegance.\\\">\\n{%- elsif request.path == '/policies/shipping-policy' -%}\\n<meta name=\\\"description\\\" content=\\\"Learn about Ariels Jewelry shipping policy, including processing times, delivery options, costs and insured delivery.\\\">\\n{%- endif -%}\\n<!-- In the collection and policy templates, keep the page title as the only <h1> and change product/card titles from <h1> to <h2>. -->\", \"where\": \"Add this to the head section of the theme layout file, theme.liquid, and apply the h1 comment in the collection and policy templates.\"}",
+  "prompt_tokens": 192,
+  "completion_tokens": 1404,
+  "elapsed_seconds": 4.91,
+  "estimated_cost_usd": 0.000721,
+  "http_status": 200,
+  "error": null
+}

@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:16:39.375663+00:00",
+  "purpose": "fixcode_visual_glitch",
+  "audit_id": "20261202-211612-b47332",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_glitch\nMeasured fact: 6 screen size(s) look broken: phone_360x800, phone_390x844, phone_414x896, desktop_1366x768, desktop_1536x864, desktop_1920x1080, with issues including Yellow special-deal banner overlaps and hides the business name at the top., Body text is tiny, light grey, and low-contrast, making it hard to read., Three-column desktop layout is squeezed on a phone with placeholder SHOP and TRUCK boxes..\nSite address: http://127.0.0.1:5055/demo-broken/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"body{font-size:16px!important;line-height:1.6!important;color:#222!important;padding-top:0!important;}\\np,li,a,span{color:#333!important;font-size:1rem!important;}\\nheader,[class*=\\\"header\\\"]{position:static!important;z-index:1!important;}\\n[class*=\\\"banner\\\"],[class*=\\\"deal\\\"],[class*=\\\"promo\\\"],[class*=\\\"special\\\"]{position:static!important;width:100%!important;z-index:auto!important;}\\n@media (max-width:768px){\\nmain,.container,.layout,.row,[class*=\\\"column\\\"],[class*=\\\"grid\\\"]{display:grid!important;grid-template-columns:1fr!important;flex-direction:column!important;width:100%!important;gap:16px!important;}\\n*{box-sizing:border-box!important;max-width:100%!important;}\\n}\", \"where\": \"Add this to the main stylesheet CSS file.\"}",
+  "prompt_tokens": 257,
+  "completion_tokens": 1292,
+  "elapsed_seconds": 3.97,
+  "estimated_cost_usd": 0.000672,
+  "http_status": 200,
+  "error": null
+}

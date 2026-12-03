@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:43.687417+00:00",
+  "purpose": "fixcode_privacy_policy_missing",
+  "audit_id": "20261202-210907-69a4f5",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: privacy_policy_missing\nMeasured fact: The privacy policy link does not open: privacy policy fetch failed (HTTP 429).\nSite address: https://www.wikipedia.org\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"nginx\", \"code\": \"location ~ ^/(privacy-policy|privacy_policy)(/|$) {\\n    limit_req off;\\n    add_header Cache-Control \\\"public, max-age=86400\\\";\\n}\", \"where\": \"Add this location block to the nginx server configuration for the site.\"}",
+  "prompt_tokens": 160,
+  "completion_tokens": 698,
+  "elapsed_seconds": 2.5,
+  "estimated_cost_usd": 0.000365,
+  "http_status": 200,
+  "error": null
+}

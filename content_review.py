@@ -115,6 +115,9 @@ def review_content(page_text, url, audit_id=""):
             "Names of customers, partners, brands and products are not template leftovers. "
             "Menu labels and button labels are not sentences and are not grammar mistakes. "
             "A short symbol such as a question mark used as a help icon is not a problem. "
+            "Customer reviews and testimonials are quoted speech and are never reported, whatever their language or spelling. "
+            "A product or collection description that ends with three dots because the page shortens it is not a placeholder. "
+            "Opening hours and a street address are missing basics only for a business with a physical place that customers visit. "
             "Prefer fewer, certain items over many doubtful ones. "
             "Reply with only a JSON list of at most 8 objects. "
             "Each object has exactly the keys \"kind\", \"quote\" and \"problem\". "
@@ -252,6 +255,7 @@ def review_privacy_policy(privacy_url, audit_id=""):
         if not isinstance(privacy_url, str) or not privacy_url.strip():
             return {
                 "found": False,
+                "blocked": False,
                 "ok": False,
                 "looks_unfinished": False,
                 "problems": [],
@@ -278,6 +282,7 @@ def review_privacy_policy(privacy_url, audit_id=""):
             message = str(exc) if str(exc) else exc.__class__.__name__
             return {
                 "found": False,
+                "blocked": False,
                 "ok": False,
                 "looks_unfinished": False,
                 "problems": [],
@@ -293,6 +298,7 @@ def review_privacy_policy(privacy_url, audit_id=""):
         if isinstance(status, int) and status >= 400:
             return {
                 "found": False,
+                "blocked": bool(status in (401, 403, 429)),
                 "ok": False,
                 "looks_unfinished": False,
                 "problems": [],
@@ -315,6 +321,7 @@ def review_privacy_policy(privacy_url, audit_id=""):
         if not visible:
             return {
                 "found": False,
+                "blocked": False,
                 "ok": False,
                 "looks_unfinished": False,
                 "problems": [],
@@ -354,6 +361,7 @@ def review_privacy_policy(privacy_url, audit_id=""):
             message = str(exc) if str(exc) else exc.__class__.__name__
             return {
                 "found": bool(found),
+                "blocked": False,
                 "ok": False,
                 "looks_unfinished": False,
                 "problems": [],
@@ -365,6 +373,7 @@ def review_privacy_policy(privacy_url, audit_id=""):
         if not isinstance(result, dict):
             return {
                 "found": bool(found),
+                "blocked": False,
                 "ok": False,
                 "looks_unfinished": False,
                 "problems": [],
@@ -380,6 +389,7 @@ def review_privacy_policy(privacy_url, audit_id=""):
             message = str(err) if err else "model call failed"
             return {
                 "found": bool(found),
+                "blocked": False,
                 "ok": False,
                 "looks_unfinished": False,
                 "problems": [],
@@ -403,6 +413,7 @@ def review_privacy_policy(privacy_url, audit_id=""):
         if raw_problems is None:
             return {
                 "found": bool(found),
+                "blocked": False,
                 "ok": False,
                 "looks_unfinished": False,
                 "problems": [],
@@ -436,6 +447,7 @@ def review_privacy_policy(privacy_url, audit_id=""):
                 continue
         return {
             "found": bool(found),
+            "blocked": False,
             "ok": True,
             "looks_unfinished": bool(looks_unfinished),
             "problems": problems,
@@ -451,6 +463,7 @@ def review_privacy_policy(privacy_url, audit_id=""):
             message = "privacy review failed"
         return {
             "found": False,
+            "blocked": False,
             "ok": False,
             "looks_unfinished": False,
             "problems": [],

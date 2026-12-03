@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:40.333783+00:00",
+  "purpose": "fixcode_email_authentication",
+  "audit_id": "20261202-210907-e490f0",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: email_authentication\nMeasured fact: Email authentication is incomplete because DMARC is none.\nSite address: https://www.python.org\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"text\", \"code\": \"_dmarc IN TXT \\\"v=DMARC1; p=reject; rua=mailto:dmarc@python.org\\\"\", \"where\": \"Change the _dmarc TXT record in the python.org DNS zone settings.\"}",
+  "prompt_tokens": 152,
+  "completion_tokens": 465,
+  "elapsed_seconds": 1.61,
+  "estimated_cost_usd": 0.000248,
+  "http_status": 200,
+  "error": null
+}

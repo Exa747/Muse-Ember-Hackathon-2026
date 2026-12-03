@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:33.654068+00:00",
+  "purpose": "fixcode_structured_data",
+  "audit_id": "20261202-210907-d07d62",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: structured_data\nMeasured fact: Structured data has 0 blocks and 0 invalid blocks.\nSite address: https://httpbin.org\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<script type=\\\"application/ld+json\\\">\\n{\\n  \\\"@context\\\": \\\"https://schema.org\\\",\\n  \\\"@type\\\": \\\"WebSite\\\",\\n  \\\"name\\\": \\\"httpbin\\\",\\n  \\\"url\\\": \\\"https://httpbin.org/\\\",\\n  \\\"description\\\": \\\"A simple HTTP request and response service for testing HTTP clients.\\\"\\n}\\n</script>\", \"where\": \"Add this to the head section of the homepage HTML.\"}",
+  "prompt_tokens": 154,
+  "completion_tokens": 610,
+  "elapsed_seconds": 1.91,
+  "estimated_cost_usd": 0.00032,
+  "http_status": 200,
+  "error": null
+}

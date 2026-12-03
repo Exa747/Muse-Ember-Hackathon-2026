@@ -13,6 +13,7 @@ _RULES = [
     ("software_version_shown", "Software version is not shown", "Security", "LOW", 30, 100),
     ("mixed_content", "No mixed content is loaded", "Security", "MEDIUM", 50, 200),
     ("layout_shift", "Page layout does not shift much", "Speed", "MEDIUM", 150, 500),
+    ("slow_first_view", "Main content appears within 4 seconds", "Speed", "MEDIUM", 200, 800),
     ("page_weight", "Page weight is reasonable", "Speed", "LOW", 100, 400),
     ("browser_errors", "Browser shows no errors", "Reliability", "LOW", 50, 300),
     ("meta_description", "Meta description is present", "Search", "LOW", 50, 150),
@@ -27,6 +28,9 @@ _RULES = [
     ("content_typos", "No typos are found", "Content", "LOW", 30, 100),
     ("content_untranslated", "All content is in the expected language", "Content", "LOW", 50, 200),
     ("content_outdated", "Content is not outdated", "Content", "LOW", 30, 100),
+    ("inner_pages_broken", "Inner pages open", "Links", "MEDIUM", 50, 200),
+    ("inner_pages_search", "Inner pages are described for search engines", "Search", "LOW", 50, 200),
+    ("inner_pages_content", "Inner pages read cleanly", "Content", "MEDIUM", 50, 300),
 ]
 
 
@@ -265,7 +269,27 @@ def _build_impl(facts):
         else:
             add("trackers_before_consent", "pass", measured)
 
-    if browser is None or "privacy_link" not in browser:
+    raw_privacy_block = facts.get("privacy") if isinstance(facts, dict) else None
+    privacy_blocked = False
+    if isinstance(raw_privacy_block, dict):
+        if _as_bool(raw_privacy_block.get("blocked")) is True:
+            privacy_blocked = True
+        else:
+            raw_block_error = raw_privacy_block.get("error")
+            if raw_block_error is not None:
+                if isinstance(raw_block_error, str):
+                    block_error_text = _clean(raw_block_error)
+                elif _is_number(raw_block_error):
+                    block_error_text = _fmt_num(raw_block_error)
+                else:
+                    block_error_text = _clean(str(raw_block_error))
+                if "401" in block_error_text or "403" in block_error_text or "429" in block_error_text:
+                    privacy_blocked = True
+    if privacy_blocked:
+        add("privacy_policy_missing", "not_checked", "Data missing or error")
+        if not_checked:
+            not_checked[-1]["reason"] = "The site refused an automatic reader."
+    elif browser is None or "privacy_link" not in browser:
         add("privacy_policy_missing", "not_checked", "Data missing or error")
     elif _is_empty_value(browser.get("privacy_link")):
         add("privacy_policy_missing", "fail", "privacy_link: empty", "No privacy policy link was found on the page.")
@@ -499,6 +523,24 @@ def _build_impl(facts):
         else:
             add("layout_shift", "pass", "layout_shift: " + _fmt_num(raw))
 
+    if browser is None or "lcp_seconds" not in browser or browser.get("lcp_seconds") is None:
+        add("slow_first_view", "not_checked", "Data missing or error")
+    else:
+        raw = browser.get("lcp_seconds")
+        load_raw = browser.get("load_seconds") if browser is not None else None
+        load_text = _fmt_num(load_raw) if _is_number(load_raw) else "unknown"
+        measured = "lcp_seconds: " + (_fmt_num(raw) if _is_number(raw) else "unknown") + ", load_seconds: " + load_text
+        if not _is_number(raw):
+            add("slow_first_view", "not_checked", "Data missing or error")
+        elif raw > 4.0:
+            if _is_number(load_raw):
+                fact = "Main content took " + _fmt_num(raw) + " seconds to appear, and the page load took " + load_text + " seconds."
+            else:
+                fact = "Main content took " + _fmt_num(raw) + " seconds to appear, and the page load took " + load_text + " seconds."
+            add("slow_first_view", "fail", measured, fact)
+        else:
+            add("slow_first_view", "pass", measured)
+
     if browser is None or "transfer_kb" not in browser:
         add("page_weight", "not_checked", "Data missing or error")
     else:
@@ -714,6 +756,65 @@ def _build_impl(facts):
             add("content_outdated", "fail", "issues: " + str(len(chosen)), fact)
         else:
             add("content_outdated", "pass", "issues: 0")
+
+    more_pages = facts.get("more_pages") if isinstance(facts, dict) else None
+    pages = _as_list(more_pages.get("pages")) if isinstance(more_pages, dict) else None
+    if not pages:
+        for check in ("inner_pages_broken", "inner_pages_search", "inner_pages_content"):
+            add(check, "not_checked", "Data missing or error")
+    else:
+        page_entries = [entry for entry in pages if isinstance(entry, dict)]
+        total_pages = len(page_entries) if page_entries else len(pages)
+
+        broken = []
+        for entry in page_entries:
+            status = entry.get("http_status")
+            if _is_number(status) and status >= 400:
+                url = _clean(entry.get("url")) or _clean(entry.get("address")) or "unknown page"
+                broken.append(url + " (" + _fmt_num(status) + ")")
+        if broken:
+            fact = "Inner pages did not open: " + ", ".join(broken[:3]) + "."
+            add("inner_pages_broken", "fail", "broken: " + str(len(broken)) + " of " + str(total_pages), fact)
+        else:
+            add("inner_pages_broken", "pass", "broken: 0 of " + str(total_pages))
+
+        search_bad = []
+        for entry in page_entries:
+            meta_present = _as_bool(entry.get("meta_description_present"))
+            h1_count = entry.get("h1_count")
+            h1_ok = _is_number(h1_count) and h1_count == 1
+            if meta_present is not True or not h1_ok:
+                url = _clean(entry.get("url")) or _clean(entry.get("address")) or "unknown page"
+                search_bad.append(url)
+        if search_bad:
+            names = ", ".join(search_bad[:2])
+            fact = str(len(search_bad)) + " of " + str(total_pages) + " inner pages have no meta description or do not have exactly one h1: " + names + "."
+            add("inner_pages_search", "fail", "bad: " + str(len(search_bad)) + " of " + str(total_pages), fact)
+        else:
+            add("inner_pages_search", "pass", "bad: 0 of " + str(total_pages))
+
+        content_bad = []
+        for entry in page_entries:
+            url = _clean(entry.get("url")) or _clean(entry.get("address")) or "unknown page"
+            content_issues = _as_list(entry.get("content_issues"))
+            if not content_issues:
+                continue
+            for issue in content_issues:
+                if isinstance(issue, dict) and _clean(issue.get("kind")) in ("placeholder", "template_leftover", "typo"):
+                    quote = _clean(issue.get("quote")) or _clean(issue.get("problem"))
+                    if quote:
+                        content_bad.append('"' + quote + '" on ' + url)
+                    else:
+                        content_bad.append(url)
+                elif isinstance(issue, str):
+                    text = _clean(issue)
+                    if text:
+                        content_bad.append('"' + text + '" on ' + url)
+        if content_bad:
+            fact = "Inner pages contain placeholder, template or typo text, for example " + ", ".join(content_bad[:3]) + "."
+            add("inner_pages_content", "fail", "issues: " + str(len(content_bad)), fact)
+        else:
+            add("inner_pages_content", "pass", "issues: 0")
 
     return {"findings": findings, "checklist": checklist, "passed": passed, "not_checked": not_checked}
 

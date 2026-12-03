@@ -1,5 +1,6 @@
 import asyncio
 import threading
+import time
 from urllib.parse import urlparse
 
 from playwright.async_api import async_playwright
@@ -161,6 +162,26 @@ _METRICS_JS = r"""
       }
     }
   } catch (e) {}
+  var lcpSeconds = null;
+  try {
+    if (typeof window.__lcpMs === "number" && window.__lcpMs > 0) {
+      lcpSeconds = Math.round((window.__lcpMs / 1000) * 100) / 100;
+    } else if (typeof window.__lcpSeconds === "number" && window.__lcpSeconds > 0) {
+      lcpSeconds = Math.round(window.__lcpSeconds * 100) / 100;
+    } else {
+      var lcpEntries = [];
+      try { lcpEntries = performance.getEntriesByType("largest-contentful-paint") || []; } catch (e3) {}
+      if (lcpEntries && lcpEntries.length) {
+        var maxMs = 0;
+        for (var m = 0; m < lcpEntries.length; m++) {
+          if (lcpEntries[m].startTime > maxMs) maxMs = lcpEntries[m].startTime;
+        }
+        if (maxMs > 0) lcpSeconds = Math.round((maxMs / 1000) * 100) / 100;
+      }
+    }
+  } catch (e) {}
+  var domNodes = 0;
+  try { domNodes = document.querySelectorAll("*").length; } catch (e) {}
   return {
     consent_banner_found: consentBannerFound,
     unnamed_links: unnamedLinks,
@@ -168,7 +189,9 @@ _METRICS_JS = r"""
     inputs_without_label: inputsWithoutLabel,
     duplicate_ids: duplicateIds,
     page_text: pageText.slice(0, 12000),
-    privacy_link: privacyLink
+    privacy_link: privacyLink,
+    lcp_seconds: lcpSeconds,
+    dom_nodes: domNodes
   };
 }
 """
@@ -186,6 +209,21 @@ try {
   });
   __observer.observe({type: "layout-shift", buffered: true});
   window.__layoutShiftObserver = __observer;
+} catch (e) {}
+window.__lcpMs = 0;
+window.__lcpSeconds = null;
+try {
+  var __lcpObserver = new PerformanceObserver(function(list) {
+    var entries = list.getEntries();
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].startTime > window.__lcpMs) {
+        window.__lcpMs = entries[i].startTime;
+      }
+    }
+    if (window.__lcpMs > 0) window.__lcpSeconds = window.__lcpMs / 1000;
+  });
+  __lcpObserver.observe({type: "largest-contentful-paint", buffered: true});
+  window.__lcpObserver = __lcpObserver;
 } catch (e) {}
 """
 
@@ -208,6 +246,9 @@ def _empty_result(message):
             "duplicate_ids": 0,
             "page_text": "",
             "privacy_link": "",
+            "load_seconds": 0.0,
+            "lcp_seconds": None,
+            "dom_nodes": 0,
             "error": str(message)[:200] if message else "Page could not be opened",
         }
     except Exception:
@@ -227,6 +268,9 @@ def _empty_result(message):
             "duplicate_ids": 0,
             "page_text": "",
             "privacy_link": "",
+            "load_seconds": 0.0,
+            "lcp_seconds": None,
+            "dom_nodes": 0,
             "error": "Page could not be opened",
         }
 
@@ -247,30 +291,22 @@ def _normalize_url(url):
 def _tracker_name(host, url_lower):
     try:
         h = (host or "").lower()
+        if not h:
+            return None
         for name, hosts, substrings in _TRACKERS:
             for suffix in hosts:
-                if h == suffix or h.endswith("." + suffix):
+                s = str(suffix).lower()
+                if not s:
+                    continue
+                if h == s or h.endswith("." + s):
                     return name
-            for sub in substrings:
-                if sub and sub in url_lower and (sub in h or "/" in sub or "." in sub):
-                    # Host based patterns take precedence; substring patterns
-                    # are only used when they refer to a specific tracker path.
-                    if sub in h:
-                        return name
-                    if sub.startswith("/") or sub in url_lower:
-                        # Avoid generic google.com pagead check triggering
-                        # for unrelated hosts unless path matches.
-                        if sub.startswith("/") or sub in h:
-                            return name
-        # Second pass for path based signatures.
-        for name, hosts, substrings in _TRACKERS:
-            for sub in substrings:
-                if sub.startswith("/") and sub in url_lower:
-                    return name
-        if "google.com/pagead" in url_lower:
-            return "Google Ads and DoubleClick"
-        if "facebook.net/tr" in url_lower:
-            return "Meta Pixel"
+        if h == "facebook.com" or h.endswith(".facebook.com"):
+            try:
+                path = urlparse(url_lower or "").path or ""
+            except Exception:
+                path = ""
+            if str(path).lower().startswith("/tr"):
+                return "Meta Pixel"
         return None
     except Exception:
         return None
@@ -319,9 +355,8 @@ async def _collect(normalized_url):
                         if host:
                             tname = _tracker_name(host, u.lower())
                             if tname:
-                                key = (tname, host)
-                                if key not in tracker_seen:
-                                    tracker_seen.add(key)
+                                if tname not in tracker_seen:
+                                    tracker_seen.add(tname)
                                     trackers.append({"name": tname, "host": host})
                     except Exception:
                         pass
@@ -393,8 +428,11 @@ async def _collect(normalized_url):
                 except Exception:
                     pass
 
+                load_seconds = 0.0
                 try:
+                    _nav_start = time.perf_counter()
                     await page.goto(normalized_url, timeout=25000, wait_until="load")
+                    load_seconds = round(time.perf_counter() - _nav_start, 2)
                 except Exception as exc:
                     return _empty_result(str(exc)[:200] or "Page could not be opened")
 
@@ -417,6 +455,38 @@ async def _collect(normalized_url):
                         data = result
                 except Exception:
                     data = {}
+
+                lcp_seconds = None
+                try:
+                    _lcp_raw = data.get("lcp_seconds")
+                    if _lcp_raw is not None and not isinstance(_lcp_raw, bool):
+                        lcp_seconds = round(float(_lcp_raw), 2)
+                except Exception:
+                    lcp_seconds = None
+                dom_nodes = 0
+                try:
+                    dom_nodes = int(data.get("dom_nodes") or 0)
+                except Exception:
+                    dom_nodes = 0
+
+                if lcp_seconds is None or not dom_nodes:
+                    try:
+                        _extra = await page.evaluate(
+                            "() => { var lcp = null; try { if (typeof window.__lcpMs === 'number' && window.__lcpMs > 0) { lcp = Math.round((window.__lcpMs / 1000) * 100) / 100; } else { var entries = []; try { entries = performance.getEntriesByType('largest-contentful-paint') || []; } catch (e) {} if (entries && entries.length) { var maxMs = 0; for (var i = 0; i < entries.length; i++) { if (entries[i].startTime > maxMs) maxMs = entries[i].startTime; } if (maxMs > 0) lcp = Math.round((maxMs / 1000) * 100) / 100; } } } catch (e) {} var dom = 0; try { dom = document.querySelectorAll('*').length; } catch (e) {} return {lcp_seconds: lcp, dom_nodes: dom}; }"
+                        )
+                        if isinstance(_extra, dict):
+                            if lcp_seconds is None and _extra.get("lcp_seconds") is not None:
+                                try:
+                                    lcp_seconds = round(float(_extra.get("lcp_seconds")), 2)
+                                except Exception:
+                                    pass
+                            if not dom_nodes and _extra.get("dom_nodes"):
+                                try:
+                                    dom_nodes = int(_extra.get("dom_nodes"))
+                                except Exception:
+                                    pass
+                    except Exception:
+                        pass
 
                 final_scheme = ""
                 try:
@@ -467,6 +537,9 @@ async def _collect(normalized_url):
                     "duplicate_ids": _as_int("duplicate_ids"),
                     "page_text": page_text,
                     "privacy_link": privacy_link,
+                    "load_seconds": float(round(float(load_seconds), 2)),
+                    "lcp_seconds": lcp_seconds,
+                    "dom_nodes": int(dom_nodes),
                     "error": None,
                 }
             finally:

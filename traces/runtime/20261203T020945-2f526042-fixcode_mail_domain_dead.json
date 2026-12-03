@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:45.329940+00:00",
+  "purpose": "fixcode_mail_domain_dead",
+  "audit_id": "20261202-210907-69a4f5",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: mail_domain_dead\nMeasured fact: Mail is not set up for domains 2x.png.\nSite address: https://www.wikipedia.org\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<img src=\\\"image.png\\\" srcset=\\\"image-retina.png 2x\\\" alt=\\\"\\\">\", \"where\": \"Change the HTML page that references 2x.png to use image-retina.png instead.\"}",
+  "prompt_tokens": 155,
+  "completion_tokens": 1217,
+  "elapsed_seconds": 4.14,
+  "estimated_cost_usd": 0.000624,
+  "http_status": 200,
+  "error": null
+}

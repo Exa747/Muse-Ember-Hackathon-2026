@@ -26,13 +26,24 @@ _CONSUMER_DOMAINS = {
     "live.com",
 }
 
+_FILE_ENDINGS = {
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "webp",
+    "svg",
+    "css",
+    "js",
+}
+
 _USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
     "Chrome/124.0.0.0 Safari/537.36"
 )
 
-_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9])")
 
 
 def _default_result(error):
@@ -307,6 +318,23 @@ def _extract_emails(text):
             if not email or "@" not in email:
                 continue
             if email in seen:
+                continue
+            local_part, _, domain_part = email.partition("@")
+            if not local_part or not domain_part:
+                continue
+            tld = domain_part.rsplit(".", 1)[-1] if "." in domain_part else ""
+            if len(tld) < 2 or not tld.isalpha():
+                continue
+            if tld in _FILE_ENDINGS:
+                continue
+            if re.search(r"[0-9]x$", local_part):
+                continue
+            if (
+                domain_part == "example.com"
+                or domain_part.endswith(".example.com")
+                or "sentry" in domain_part
+                or "wixpress" in domain_part
+            ):
                 continue
             seen.add(email)
             addresses.append(email)

@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:09:33.295970+00:00",
+  "purpose": "fixcode_small_tap_targets",
+  "audit_id": "20261202-210907-f9c93e",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: small_tap_targets\nMeasured fact: 3 phone screen size(s) have up to 183 small tap target(s), above the limit of 5.\nSite address: https://news.ycombinator.com\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"@media (pointer: coarse) {\\n  a {\\n    display: inline-block;\\n    box-sizing: border-box;\\n    min-width: 44px;\\n    min-height: 44px;\\n    padding: 10px 6px;\\n    line-height: 1.4;\\n  }\\n}\", \"where\": \"Add this to the main stylesheet.\"}",
+  "prompt_tokens": 170,
+  "completion_tokens": 776,
+  "elapsed_seconds": 2.53,
+  "estimated_cost_usd": 0.000405,
+  "http_status": 200,
+  "error": null
+}
