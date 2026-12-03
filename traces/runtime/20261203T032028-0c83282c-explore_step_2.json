@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-222013-604e9d\\shopper_step_2.png"
+    "runs/20261202-222013-604e9d/shopper_step_2.png"
   ],
   "response_text": "The Services section lists repairs but still no number, so I’ll check About next.",
   "prompt_tokens": 5746,

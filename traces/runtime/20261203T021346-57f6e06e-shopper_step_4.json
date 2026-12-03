@@ -6,7 +6,7 @@
   "reasoning_effort": "minimal",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-211320-2d4c11\\shopper_step_4.png"
+    "runs/20261202-211320-2d4c11/shopper_step_4.png"
   ],
   "response_text": "The old services page is broken and the banner says call but shows no number — I'll check the promo and gallery links next.",
   "prompt_tokens": 8692,

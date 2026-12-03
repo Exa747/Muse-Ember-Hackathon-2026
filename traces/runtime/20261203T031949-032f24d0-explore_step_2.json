@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-221931-82489c\\shopper_step_2.png"
+    "runs/20261202-221931-82489c/shopper_step_2.png"
   ],
   "response_text": "His CV is detailed and downloadable. Now I'll check the photo gallery to see his photography work.",
   "prompt_tokens": 5748,

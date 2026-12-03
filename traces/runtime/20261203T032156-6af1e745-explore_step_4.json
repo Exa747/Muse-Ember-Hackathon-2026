@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-222130-a636df\\shopper_step_4.png"
+    "runs/20261202-222130-a636df/shopper_step_4.png"
   ],
   "response_text": "His CV page is clear and readable with a download option — now I'll open the photo gallery to complete the work tour.",
   "prompt_tokens": 10925,

@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-222130-a636df\\shopper_step_2.png"
+    "runs/20261202-222130-a636df/shopper_step_2.png"
   ],
   "response_text": "The Portfolio link stayed on the same page, so I'll scroll down to find that section.",
   "prompt_tokens": 5833,

@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-222215-94bfd5\\shopper_step_6.png"
+    "runs/20261202-222215-94bfd5/shopper_step_6.png"
   ],
   "response_text": "All internal links are broken and no phone number exists anywhere — the booking goal can't be completed, so I'll finish.",
   "prompt_tokens": 15105,

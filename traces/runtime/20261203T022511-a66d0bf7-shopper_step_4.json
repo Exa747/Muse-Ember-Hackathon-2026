@@ -6,7 +6,7 @@
   "reasoning_effort": "minimal",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-212444-dcaf08\\shopper_step_4.png"
+    "runs/20261202-212444-dcaf08/shopper_step_4.png"
   ],
   "response_text": "Back on the homepage — I'll open the 'see promo' link to check for a contact number.",
   "prompt_tokens": 8743,

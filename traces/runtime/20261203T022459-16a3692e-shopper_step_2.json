@@ -6,7 +6,7 @@
   "reasoning_effort": "minimal",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-212444-dcaf08\\shopper_step_2.png"
+    "runs/20261202-212444-dcaf08/shopper_step_2.png"
   ],
   "response_text": "Scrolling showed no contact info, and the title appears hidden behind that banner. I'll check the old services page for a phone number.",
   "prompt_tokens": 4849,

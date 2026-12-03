@@ -6,7 +6,7 @@
   "reasoning_effort": "minimal",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-220113-50b6e7\\shopper_step_4.png"
+    "runs/20261202-220113-50b6e7/shopper_step_4.png"
   ],
   "response_text": "That link led nowhere, so I'll try the promo page next.",
   "prompt_tokens": 8706,

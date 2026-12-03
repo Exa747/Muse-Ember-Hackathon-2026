@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-223821-d8d64a\\shopper_step_3.png"
+    "runs/20261202-223821-d8d64a/shopper_step_3.png"
   ],
   "response_text": "Skills and Metrolux experience confirmed — scrolling further to the bottom of the CV.",
   "prompt_tokens": 8207,

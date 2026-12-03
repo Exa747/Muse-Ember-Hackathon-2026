@@ -6,7 +6,7 @@
   "reasoning_effort": "minimal",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-215556-b00565\\shopper_step_3.png"
+    "runs/20261202-215556-b00565/shopper_step_3.png"
   ],
   "response_text": "That link is broken — I’ll go back and try the promo page.",
   "prompt_tokens": 6685,

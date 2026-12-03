@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-222326-ef8070\\shopper_step_3.png"
+    "runs/20261202-222326-ef8070/shopper_step_3.png"
   ],
   "response_text": "That opened a \"Let's talk\" modal with a pre-filled seat-request email — I'll close it and check the fine print next.",
   "prompt_tokens": 11195,

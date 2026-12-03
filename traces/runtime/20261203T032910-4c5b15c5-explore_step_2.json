@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-222853-e07d21\\shopper_step_2.png"
+    "runs/20261202-222853-e07d21/shopper_step_2.png"
   ],
   "response_text": "The CV header and skills look detailed — scrolling down to see his experience and film section.",
   "prompt_tokens": 5757,

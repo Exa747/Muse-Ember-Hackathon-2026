@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-222514-793bfa\\shopper_step_2.png"
+    "runs/20261202-222514-793bfa/shopper_step_2.png"
   ],
   "response_text": "Cookie banner dismissed. Now I'll open 'Reserve your seat' to verify that booking path.",
   "prompt_tokens": 7506,

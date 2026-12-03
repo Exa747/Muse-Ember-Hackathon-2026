@@ -6,7 +6,7 @@
   "reasoning_effort": "minimal",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-213846-63efc7\\shopper_step_3.png"
+    "runs/20261202-213846-63efc7/shopper_step_3.png"
   ],
   "response_text": "I can see a Chat button at the bottom right, which counts as a way to get in touch. I'll scroll to the footer first to see if there's a phone or email listed.",
   "prompt_tokens": 8635,

@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-210404-0ee567\\shopper_step_2.png"
+    "runs/20261202-210404-0ee567/shopper_step_2.png"
   ],
   "response_text": "Still no contact details — I'll check the Services section next.",
   "prompt_tokens": 4846,

@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-223616-0fed32\\shopper_step_2.png"
+    "runs/20261202-223616-0fed32/shopper_step_2.png"
   ],
   "response_text": "The reserve card is now visible, though a floating button covers some pricing. I'll open the Reserve your seat flow to verify the signup steps.",
   "prompt_tokens": 7527,

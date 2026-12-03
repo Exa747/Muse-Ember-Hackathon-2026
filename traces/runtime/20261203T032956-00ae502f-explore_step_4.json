@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-222931-5ddf79\\shopper_step_4.png"
+    "runs/20261202-222931-5ddf79/shopper_step_4.png"
   ],
   "response_text": "The promo link is broken — I'll go back and try the old services page.",
   "prompt_tokens": 10588,

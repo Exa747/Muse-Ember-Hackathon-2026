@@ -6,7 +6,7 @@
   "reasoning_effort": "minimal",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-220609-992874\\shopper_step_4.png"
+    "runs/20261202-220609-992874/shopper_step_4.png"
   ],
   "response_text": "That link is dead. I'll go back and try the promo page.",
   "prompt_tokens": 8721,

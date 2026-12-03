@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/\20261202-223702-6118c5\\shopper_step_2.png"
+    "runs/20261202-223702-6118c5/shopper_step_2.png"
   ],
   "response_text": "The Services anchor stayed on the same page with no number. I'll try the old services page next.",
   "prompt_tokens": 5850,
