@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:39:37.833260+00:00",
+  "purpose": "not_found_page",
+  "audit_id": "20261202-213846-a05b68",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "Judge whether this not-found page is helpful.\nStatus: 404\nData: number of links on the page: 15\nPage text:\n404 Not Found | Four Star Cargo Services Quotes Schedule and Rates Forms FAQ Contact Us About Us Select Page No Results Found The page you requested could not be found. Try refining your search, or use the navigation above to locate the post. Search for: Recent Posts Warehousing Industry leading Customer Service x x x Recent Comments Facebook Instagram © 2026 Four Star Cargo Inc. All Rights Reserved. | Website by Universe Systems LLC\nHelpful means the page tells the visitor plainly the page is missing and offers a way on, such as navigation, search or links to the main sections.\nAnswer with only a JSON object with \"helpful\" (true when helpful, false otherwise) and \"reason\" (one plain sentence).\nDo not add any other text.",
+  "image_files": [],
+  "response_text": "{\"helpful\": true, \"reason\": \"It plainly states the page could not be found and offers navigation and search to continue.\"}",
+  "prompt_tokens": 189,
+  "completion_tokens": 278,
+  "elapsed_seconds": 0.96,
+  "estimated_cost_usd": 0.000158,
+  "http_status": 200,
+  "error": null
+}

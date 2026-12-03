@@ -23,7 +23,17 @@ from fixes import write_fix_patches
 from verify import verify_report
 from botwall import check_bot_wall
 from evidence import capture_evidence
+from evidence_cards import draw_cards
 from crawl import crawl_site
+from catalog import read_catalog
+from sitewide import run_sitewide
+from reading_extra import read_extra
+from wordpress import check_wordpress
+from findings_pro import build_pro_findings
+from tls_check import check_tls
+from software import check_software
+from grade import compute_grade
+from priority import pick_top_takes
 
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
@@ -31,15 +41,19 @@ RUNS_DIR = Path(__file__).resolve().parent / "runs"
 
 def run_audit(url, pagespeed_timeout=20):
     _start_perf = time.perf_counter()
+    _stage_a_start_perf = _start_perf
+    _stage_b_start_perf = _start_perf
     _audit_id = ""
     _url = ""
     _run_dir = RUNS_DIR
     _facts = {}
     _reports = {"en": {"error": "not available"}, "es": {"error": "not available"}}
-    _step_seconds = {"measure": 0.0, "vision": 0.0, "report": 0.0, "verify": 0.0}
+    _step_seconds = {"measure": 0.0, "vision": 0.0, "report": 0.0, "verify": 0.0, "quiet_measure": 0.0}
     _visual = []
     _fix_code = {}
     _evidence = {}
+    _cards = {}
+    _cards_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
     _more_pages = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
     _verify_default = {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}
     _verification = {"en": dict(_verify_default), "es": dict(_verify_default)}
@@ -53,6 +67,19 @@ def run_audit(url, pagespeed_timeout=20):
     _crawl_executor = None
     _crawl_still_running = False
     _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
+    _catalog_result = {"error": "not available"}
+    _sitewide_result = {"error": "not available"}
+    _reading_result = {"error": "not available"}
+    _wordpress_result = {"error": "not available"}
+    _fut_catalog = None
+    _catalog_executor = None
+    _fut_wordpress = None
+    _wordpress_executor = None
+    _fut_sitewide_chain = None
+    _sitewide_executor = None
+    _takes_result = {"en": [], "es": []}
+    _pick_en_result = {}
+    _pick_es_result = {}
     try:
         try:
             _url = str(url).strip() if url is not None else ""
@@ -70,6 +97,8 @@ def run_audit(url, pagespeed_timeout=20):
         except Exception:
             pass
         _measure_start = time.perf_counter()
+        _stage_a_start_perf = _measure_start
+        _stage_b_start_perf = _measure_start
         _host = ""
         try:
             _host = urlparse(url).hostname or ""
@@ -84,17 +113,27 @@ def run_audit(url, pagespeed_timeout=20):
         _seo_result = {"error": "not available"}
         _trust_result = {"error": "not available"}
         _browser_result = {"error": "not available"}
+        _tls_result = {"error": "not available"}
+        _software_result = {"error": "not available"}
+        _is_demo = False
+        try:
+            _is_demo = "demo" in _host
+        except Exception:
+            _is_demo = False
         _shopper_executor = ThreadPoolExecutor(max_workers=1)
         _crawl_executor = ThreadPoolExecutor(max_workers=1)
-        _fut_crawl_early = _crawl_executor.submit(crawl_site, url, run_dir, audit_id)
-        _executor = ThreadPoolExecutor(max_workers=7)
+        _executor = ThreadPoolExecutor(max_workers=9)
         try:
             _fut_http = _executor.submit(run_http_checks, url)
-            _fut_render = _executor.submit(run_render_checks, url, run_dir)
+            _fut_render = None
             _fut_bot = _executor.submit(check_bot_wall, url)
             _fut_seo = _executor.submit(run_seo_checks, url)
             _fut_trust = _executor.submit(run_trust_checks, url)
             _fut_browser = _executor.submit(run_browser_checks, url)
+            _fut_tls = _executor.submit(check_tls, url)
+            _fut_software = None
+            if not _is_demo:
+                _fut_software = _executor.submit(check_software, url)
             def _run_shopper_guarded():
                 try:
                     _bot_res = _fut_bot.result(timeout=45)
@@ -109,10 +148,156 @@ def run_audit(url, pagespeed_timeout=20):
                 if _bot_det:
                     return {"ran": False, "error": "bot wall detected"}
                 return run_shopper(url, run_dir, audit_id)
-            _fut_shopper = _shopper_executor.submit(_run_shopper_guarded)
+            _is_demo = False
+            try:
+                _is_demo = "demo" in _host
+            except Exception:
+                _is_demo = False
+            def _run_catalog_guarded():
+                try:
+                    _bot_res = _fut_bot.result(timeout=45)
+                except (_FuturesTimeoutError, TimeoutError):
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "timed out"}
+                except Exception as _exc:
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
+                try:
+                    _bot_det = isinstance(_bot_res, dict) and _bot_res.get("detected") is True
+                except Exception:
+                    _bot_det = False
+                if _bot_det:
+                    return {"error": "bot wall detected"}
+                if _is_demo:
+                    return {"error": "demo host"}
+                return read_catalog(url, audit_id)
+            def _run_wordpress_guarded():
+                try:
+                    _bot_res = _fut_bot.result(timeout=45)
+                except (_FuturesTimeoutError, TimeoutError):
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "timed out"}
+                except Exception as _exc:
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
+                try:
+                    _bot_det = isinstance(_bot_res, dict) and _bot_res.get("detected") is True
+                except Exception:
+                    _bot_det = False
+                if _bot_det:
+                    return {"error": "bot wall detected"}
+                return check_wordpress(url)
+            def _run_sitewide_chain_guarded():
+                try:
+                    _bot_res = _fut_bot.result(timeout=45)
+                except (_FuturesTimeoutError, TimeoutError):
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "timed out"}
+                except Exception as _exc:
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
+                try:
+                    _bot_det = isinstance(_bot_res, dict) and _bot_res.get("detected") is True
+                except Exception:
+                    _bot_det = False
+                if _bot_det:
+                    return {"sitewide": {"error": "bot wall detected"}, "reading": {"error": "bot wall detected"}}
+                if _is_demo:
+                    return {"sitewide": {"error": "demo host"}, "reading": {"error": "demo host"}}
+                _sw_res = run_sitewide(url)
+                _rd_res = read_extra(url, _sw_res, audit_id)
+                return {"sitewide": _sw_res, "reading": _rd_res}
+            _catalog_executor = ThreadPoolExecutor(max_workers=1)
+            _wordpress_executor = ThreadPoolExecutor(max_workers=1)
+            _sitewide_executor = ThreadPoolExecutor(max_workers=1)
+            _fut_catalog = _catalog_executor.submit(_run_catalog_guarded)
+            _fut_wordpress = _wordpress_executor.submit(_run_wordpress_guarded)
+            _fut_sitewide_chain = _sitewide_executor.submit(_run_sitewide_chain_guarded)
             _fut_ps = None
             if not _is_local:
                 _fut_ps = _executor.submit(run_pagespeed, url, pagespeed_timeout)
+            _browser_gate_done = False
+            try:
+                _gate_remaining = 12.0 - float(time.perf_counter() - _stage_a_start_perf)
+                if _gate_remaining < 0.0:
+                    _gate_remaining = 0.0
+                _browser_gate_result = _fut_browser.result(timeout=_gate_remaining)
+                _browser_gate_done = True
+            except Exception:
+                pass
+            _stage_b_start_perf = time.perf_counter()
+            _step_seconds["quiet_measure"] = float(_stage_b_start_perf - _stage_a_start_perf)
+            _fut_render = _executor.submit(run_render_checks, url, run_dir)
+            _fut_shopper = _shopper_executor.submit(_run_shopper_guarded)
+            _site_brief = ""
+            try:
+                _brief_title = ""
+                _brief_desc = ""
+                _brief_text = ""
+                _brief_browser_src = None
+                try:
+                    _brief_browser_src = _browser_gate_result
+                except Exception:
+                    _brief_browser_src = None
+                if _brief_browser_src is None:
+                    try:
+                        if _fut_browser.done():
+                            _brief_browser_src = _fut_browser.result(timeout=0)
+                    except Exception:
+                        _brief_browser_src = None
+                _brief_seo_src = None
+                try:
+                    _brief_seo_src = _fut_seo.result(timeout=3)
+                except Exception:
+                    _brief_seo_src = None
+                def _brief_find(_src, _keys):
+                    try:
+                        _stack = [_src]
+                        _seen = set()
+                        while _stack:
+                            _obj = _stack.pop()
+                            if id(_obj) in _seen:
+                                continue
+                            if isinstance(_obj, (dict, list)):
+                                _seen.add(id(_obj))
+                            if isinstance(_obj, dict):
+                                for _k in _keys:
+                                    _v = _obj.get(_k)
+                                    if isinstance(_v, str) and _v.strip():
+                                        return _v.strip()
+                                for _v in _obj.values():
+                                    if isinstance(_v, (dict, list)):
+                                        _stack.append(_v)
+                            elif isinstance(_obj, list):
+                                for _v in _obj:
+                                    if isinstance(_v, (dict, list)):
+                                        _stack.append(_v)
+                    except Exception:
+                        pass
+                    return ""
+                _brief_title = _brief_find(_brief_seo_src, ("title", "page_title", "meta_title", "og_title"))
+                if not _brief_title:
+                    _brief_title = _brief_find(_brief_browser_src, ("title", "page_title", "meta_title", "og_title"))
+                _brief_desc = _brief_find(_brief_seo_src, ("description", "meta_description", "search_description", "desc", "og_description"))
+                if not _brief_desc:
+                    _brief_desc = _brief_find(_brief_browser_src, ("description", "meta_description", "search_description", "og_description"))
+                if isinstance(_brief_browser_src, dict):
+                    _bv = _brief_browser_src.get("page_text")
+                    if isinstance(_bv, str):
+                        _brief_text = _bv
+                    elif _bv is not None:
+                        _brief_text = str(_bv)
+                if not _brief_text:
+                    _brief_text = _brief_find(_brief_browser_src, ("visible_text", "visible_page_text"))
+                try:
+                    _brief_text = _brief_text[:500]
+                except Exception:
+                    _brief_text = ""
+                _brief_lines = []
+                if _brief_title:
+                    _brief_lines.append(str(_brief_title))
+                if _brief_desc:
+                    _brief_lines.append(str(_brief_desc))
+                if _brief_text:
+                    _brief_lines.append(str(_brief_text))
+                _site_brief = "\n".join(_brief_lines)
+            except Exception:
+                _site_brief = ""
+            _fut_crawl_early = _crawl_executor.submit(crawl_site, url, run_dir, audit_id, site_brief=_site_brief)
             try:
                 _http_result = _fut_http.result(timeout=45)
             except (_FuturesTimeoutError, TimeoutError):
@@ -149,6 +334,21 @@ def run_audit(url, pagespeed_timeout=20):
                 _browser_result = {"error": "timed out"}
             except Exception as _exc:
                 _browser_result = {"error": str(_exc)}
+            try:
+                _tls_result = _fut_tls.result(timeout=45)
+            except (_FuturesTimeoutError, TimeoutError):
+                _tls_result = {"error": "timed out"}
+            except Exception as _exc:
+                _tls_result = {"error": str(_exc)}
+            if _is_demo:
+                _software_result = {"error": "demo host"}
+            else:
+                try:
+                    _software_result = _fut_software.result(timeout=45)
+                except (_FuturesTimeoutError, TimeoutError):
+                    _software_result = {"error": "timed out"}
+                except Exception as _exc:
+                    _software_result = {"error": str(_exc)}
             if _is_local:
                 _pagespeed_result = {"score": None, "top_issues": [], "error": "not reachable from the public internet"}
             else:
@@ -178,6 +378,10 @@ def run_audit(url, pagespeed_timeout=20):
             _trust_result = {"error": "not available"}
         if not isinstance(_browser_result, dict):
             _browser_result = {"error": "not available"}
+        if not isinstance(_tls_result, dict):
+            _tls_result = {"error": "not available"}
+        if not isinstance(_software_result, dict):
+            _software_result = {"error": "not available"}
         _ssl = _http_result.get("ssl")
         if _ssl is None:
             _ssl = {"error": "not available"}
@@ -204,6 +408,8 @@ def run_audit(url, pagespeed_timeout=20):
             "seo": _seo_result,
             "trust": _trust_result,
             "browser": _browser_result,
+            "tls": _tls_result,
+            "software": _software_result,
         }
         facts = _facts
         _vision_start = time.perf_counter()
@@ -291,7 +497,10 @@ def run_audit(url, pagespeed_timeout=20):
         facts["visual"] = _visual
         if _fut_shopper is not None:
             try:
-                _shopper_result = _fut_shopper.result(timeout=15)
+                _wait_shopper = 25.0 - float(time.perf_counter() - _stage_b_start_perf)
+                if _wait_shopper < 0.0:
+                    _wait_shopper = 0.0
+                _shopper_result = _fut_shopper.result(timeout=_wait_shopper)
             except Exception as _exc:
                 if _fut_shopper.done():
                     _shopper_result = {"ran": False, "error": str(_exc)}
@@ -303,7 +512,10 @@ def run_audit(url, pagespeed_timeout=20):
         facts["shopper"] = _shopper_result
         if _fut_crawl_early is not None:
             try:
-                _crawl_result = _fut_crawl_early.result(timeout=15)
+                _wait_crawl = 25.0 - float(time.perf_counter() - _stage_b_start_perf)
+                if _wait_crawl < 0.0:
+                    _wait_crawl = 0.0
+                _crawl_result = _fut_crawl_early.result(timeout=_wait_crawl)
             except Exception as _exc:
                 if _fut_crawl_early.done():
                     _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
@@ -314,12 +526,119 @@ def run_audit(url, pagespeed_timeout=20):
             _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
         facts["more_pages"] = _crawl_result
         _more_pages = _crawl_result
+        if _fut_catalog is not None:
+            try:
+                _wait_catalog = 22.0 - float(time.perf_counter() - _stage_b_start_perf)
+                if _wait_catalog < 0.0:
+                    _wait_catalog = 0.0
+                _catalog_result = _fut_catalog.result(timeout=_wait_catalog)
+            except Exception as _exc:
+                if _fut_catalog.done():
+                    _catalog_result = {"error": str(_exc)}
+                else:
+                    _catalog_result = {"error": "did not finish in time"}
+        if not isinstance(_catalog_result, dict):
+            _catalog_result = {"error": "not available"}
+        facts["catalog"] = _catalog_result
+        if _fut_wordpress is not None:
+            try:
+                _wait_wordpress = 22.0 - float(time.perf_counter() - _stage_b_start_perf)
+                if _wait_wordpress < 0.0:
+                    _wait_wordpress = 0.0
+                _wordpress_result = _fut_wordpress.result(timeout=_wait_wordpress)
+            except Exception as _exc:
+                if _fut_wordpress.done():
+                    _wordpress_result = {"error": str(_exc)}
+                else:
+                    _wordpress_result = {"error": "did not finish in time"}
+        if not isinstance(_wordpress_result, dict):
+            _wordpress_result = {"error": "not available"}
+        facts["wordpress"] = _wordpress_result
+        if _fut_sitewide_chain is not None:
+            try:
+                _wait_chain = 22.0 - float(time.perf_counter() - _stage_b_start_perf)
+                if _wait_chain < 0.0:
+                    _wait_chain = 0.0
+                _chain_result = _fut_sitewide_chain.result(timeout=_wait_chain)
+                if isinstance(_chain_result, dict):
+                    _sw_val = _chain_result.get("sitewide")
+                    if _sw_val is None:
+                        _sw_val = _chain_result.get("sitewide_result")
+                    _rd_val = _chain_result.get("reading")
+                    if _rd_val is None:
+                        _rd_val = _chain_result.get("reading_result")
+                    if _rd_val is None:
+                        _rd_val = _chain_result.get("extra")
+                    _sitewide_result = _sw_val if isinstance(_sw_val, dict) else {"error": "not available"}
+                    _reading_result = _rd_val if isinstance(_rd_val, dict) else {"error": "not available"}
+                else:
+                    _sitewide_result = {"error": "not available"}
+                    _reading_result = {"error": "not available"}
+            except Exception as _exc:
+                if _fut_sitewide_chain.done():
+                    _sitewide_result = {"error": str(_exc)}
+                    _reading_result = {"error": str(_exc)}
+                else:
+                    _sitewide_result = {"error": "did not finish in time"}
+                    _reading_result = {"error": "did not finish in time"}
+        if not isinstance(_sitewide_result, dict):
+            _sitewide_result = {"error": "not available"}
+        if not isinstance(_reading_result, dict):
+            _reading_result = {"error": "not available"}
+        facts["sitewide"] = _sitewide_result
+        facts["reading"] = _reading_result
         try:
             _first_findings = build_findings(facts)
             _second_findings = build_extra_findings(facts)
             _merged_findings = merge_findings(_first_findings, _second_findings)
+            _third_findings = build_pro_findings(facts)
+            _merged_findings = merge_findings(_merged_findings, _third_findings)
             if isinstance(_merged_findings, dict):
                 facts.update(_merged_findings)
+        except Exception:
+            pass
+        try:
+            facts["grade"] = compute_grade(facts)
+        except Exception:
+            pass
+        try:
+            _grade_val = facts.get("grade") if isinstance(facts, dict) else None
+            _grade_str = ""
+            if isinstance(_grade_val, str):
+                _grade_str = _grade_val.strip().upper()
+            elif isinstance(_grade_val, dict):
+                for _gk in ("grade", "level", "overall", "label", "rating", "score_label", "value"):
+                    _gv = _grade_val.get(_gk)
+                    if isinstance(_gv, str) and _gv.strip():
+                        _grade_str = _gv.strip().upper()
+                        break
+                if not _grade_str:
+                    for _gv in _grade_val.values():
+                        if isinstance(_gv, str) and _gv.strip().upper() in ("GOOD", "EXCELLENT"):
+                            _grade_str = _gv.strip().upper()
+                            break
+            if _grade_str in ("GOOD", "EXCELLENT"):
+                facts["recommendation"] = "keep"
+                _findings_count_rec = 0
+                try:
+                    _fl_rec = facts.get("findings")
+                    if isinstance(_fl_rec, (list, dict)):
+                        _findings_count_rec = len(_fl_rec)
+                    elif isinstance(_fl_rec, int) and not isinstance(_fl_rec, bool):
+                        _findings_count_rec = int(_fl_rec)
+                    elif isinstance(_fl_rec, str) and _fl_rec.strip().isdigit():
+                        _findings_count_rec = int(_fl_rec.strip())
+                    if _findings_count_rec < 0:
+                        _findings_count_rec = 0
+                except Exception:
+                    _findings_count_rec = 0
+                if _findings_count_rec == 0:
+                    facts["recommendation_reason"] = "The site is in good shape and nothing needs fixing."
+                else:
+                    _low_rec = 20 * _findings_count_rec + 20
+                    _high_rec = 100 * _findings_count_rec + 100
+                    _item_word = "item" if _findings_count_rec == 1 else "items"
+                    facts["recommendation_reason"] = f"The site is in good shape; the {_findings_count_rec} minor {_item_word} would cost about ${_low_rec} to ${_high_rec} to tidy up."
         except Exception:
             pass
         _step_seconds["vision"] = float(time.perf_counter() - _vision_start)
@@ -532,12 +851,176 @@ def run_audit(url, pagespeed_timeout=20):
                             break
         except Exception:
             pass
-        _executor2 = ThreadPoolExecutor(max_workers=5)
+        _pick_en_result = {}
+        _pick_es_result = {}
+        _takes_en = []
+        _takes_es = []
+        _cards_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
+        _cards = {}
+        _cards_findings = []
+        _skip_checks = ["mobile_viewport_meta", "visual_glitch", "mobile_overflow", "small_text", "small_tap_targets", "images_alt", "dead_links", "unnamed_controls"]
+        try:
+            for _qt in _quote_targets:
+                _qn = None
+                if isinstance(_qt, dict):
+                    _qn = _qt.get("check") or _qt.get("check_name") or _qt.get("rule")
+                elif isinstance(_qt, str):
+                    _qn = _qt
+                if isinstance(_qn, str) and _qn and _qn not in _skip_checks:
+                    _skip_checks.append(_qn)
+        except Exception:
+            pass
+        _checklist_map = {}
+        try:
+            _cl_sources = []
+            if isinstance(facts, dict):
+                for _ck in ("checklist", "checklist_items", "check_list", "checks", "check_catalog"):
+                    if _ck in facts:
+                        _cl_sources.append(facts.get(_ck))
+                _stack = [(facts, 0)]
+                _seen_ids = set()
+                while _stack:
+                    _obj, _depth = _stack.pop()
+                    if _depth > 3:
+                        continue
+                    if id(_obj) in _seen_ids:
+                        continue
+                    if isinstance(_obj, (dict, list)):
+                        _seen_ids.add(id(_obj))
+                    if isinstance(_obj, dict):
+                        for _k, _v in _obj.items():
+                            if isinstance(_k, str) and "checklist" in _k.lower():
+                                try:
+                                    if _v not in _cl_sources:
+                                        _cl_sources.append(_v)
+                                except Exception:
+                                    pass
+                            if isinstance(_v, (dict, list)):
+                                _stack.append((_v, _depth + 1))
+                    elif isinstance(_obj, list):
+                        for _v in _obj:
+                            if isinstance(_v, (dict, list)):
+                                _stack.append((_v, _depth + 1))
+            def _cl_add(_src):
+                if isinstance(_src, dict):
+                    for _rk, _rv in _src.items():
+                        if not isinstance(_rk, str) or not _rk:
+                            continue
+                        if isinstance(_rv, str) and _rv.strip() and _rk not in _checklist_map:
+                            _checklist_map[_rk] = _rv
+                        elif isinstance(_rv, dict):
+                            for _lk in ("label", "plain_label", "plain", "title", "name", "text", "display_name", "checklist_label"):
+                                _lv = _rv.get(_lk)
+                                if isinstance(_lv, str) and _lv.strip() and _rk not in _checklist_map:
+                                    _checklist_map[_rk] = _lv
+                                    break
+                            _er2 = _rv.get("rule") or _rv.get("check") or _rv.get("id")
+                            if isinstance(_er2, str) and _er2 and _er2 not in _checklist_map:
+                                for _lk in ("label", "plain_label", "plain", "title", "name", "text", "display_name", "checklist_label"):
+                                    _lv = _rv.get(_lk)
+                                    if isinstance(_lv, str) and _lv.strip() and _lv.strip() != _er2:
+                                        _checklist_map[_er2] = _lv
+                                        break
+                elif isinstance(_src, list):
+                    for _entry in _src:
+                        if not isinstance(_entry, dict):
+                            continue
+                        _er = None
+                        for _rk in ("rule", "check", "check_name", "id", "key", "slug"):
+                            _ev = _entry.get(_rk)
+                            if isinstance(_ev, str) and _ev.strip():
+                                _er = _ev.strip()
+                                break
+                        if not _er or _er in _checklist_map:
+                            continue
+                        for _lk in ("label", "plain_label", "plain", "title", "name", "text", "display_name", "checklist_label"):
+                            _lv = _entry.get(_lk)
+                            if isinstance(_lv, str) and _lv.strip() and _lv.strip() != _er:
+                                _checklist_map[_er] = _lv
+                                break
+            for _src in _cl_sources:
+                _cl_add(_src)
+            if not _checklist_map and isinstance(facts, dict):
+                _stack2 = [(facts, 0)]
+                _seen2 = set()
+                while _stack2:
+                    _obj, _depth = _stack2.pop()
+                    if _depth > 4 or id(_obj) in _seen2:
+                        continue
+                    if isinstance(_obj, (dict, list)):
+                        _seen2.add(id(_obj))
+                    if isinstance(_obj, dict):
+                        _er = None
+                        for _rk in ("rule", "check", "check_name", "id", "key", "slug"):
+                            _ev = _obj.get(_rk)
+                            if isinstance(_ev, str) and _ev.strip():
+                                _er = _ev.strip()
+                                break
+                        if _er and _er not in _checklist_map:
+                            for _lk in ("label", "plain_label", "plain", "title", "name", "text", "display_name", "checklist_label"):
+                                _lv = _obj.get(_lk)
+                                if isinstance(_lv, str) and _lv.strip() and _lv.strip() != _er:
+                                    _checklist_map[_er] = _lv
+                                    break
+                        for _v in _obj.values():
+                            if isinstance(_v, (dict, list)):
+                                _stack2.append((_v, _depth + 1))
+                    elif isinstance(_obj, list):
+                        for _v in _obj:
+                            if isinstance(_v, (dict, list)):
+                                _stack2.append((_v, _depth + 1))
+        except Exception:
+            _checklist_map = {}
+        try:
+            for _f in _findings_list:
+                if not isinstance(_f, dict):
+                    _cards_findings.append(_f)
+                    continue
+                _copy = dict(_f)
+                _rule = ""
+                for _rk in ("rule", "check", "check_name", "id", "key", "slug", "name", "kind", "type"):
+                    _rv = _copy.get(_rk)
+                    if isinstance(_rv, str) and _rv.strip():
+                        _rule = _rv.strip()
+                        break
+                _title = None
+                for _ck in ("checklist_entry", "checklist", "check_entry"):
+                    _cv = _copy.get(_ck)
+                    if isinstance(_cv, dict):
+                        for _lk in ("label", "plain_label", "title", "name", "text", "display_name"):
+                            _lv = _cv.get(_lk)
+                            if isinstance(_lv, str) and _lv.strip():
+                                _title = _lv
+                                break
+                    elif isinstance(_cv, str) and _cv.strip():
+                        _title = _cv
+                    if _title:
+                        break
+                if not _title and _rule and _rule in _checklist_map:
+                    _title = _checklist_map[_rule]
+                if not _title:
+                    for _lk in ("plain_label", "label", "checklist_label"):
+                        _lv = _copy.get(_lk)
+                        if isinstance(_lv, str) and _lv.strip():
+                            _title = _lv
+                            break
+                if not _title and _rule:
+                    _title = _rule.replace("_", " ")
+                if not _title:
+                    _title = ""
+                _copy["title"] = _title
+                _cards_findings.append(_copy)
+        except Exception:
+            _cards_findings = _findings_list
+        _executor2 = ThreadPoolExecutor(max_workers=7)
         try:
             _fut_en = _executor2.submit(write_report, facts, "en", audit_id)
             _fut_es = _executor2.submit(write_report, facts, "es", audit_id)
             _fut_fix = _executor2.submit(write_fix_patches, _findings_list, url, audit_id)
-            _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links, visual_issues=_visual_issues, visual_screenshot=_visual_screenshot, quote_targets=_quote_targets)
+            _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links, visual_issues=_visual_issues, visual_screenshot=_visual_screenshot, quote_targets=_quote_targets, time_budget=15)
+            _fut_cards = _executor2.submit(draw_cards, _cards_findings, run_dir, audit_id, _skip_checks)
+            _fut_pick_en = _executor2.submit(pick_top_takes, _findings_list, [], url, "en", audit_id)
+            _fut_pick_es = _executor2.submit(pick_top_takes, _findings_list, [], url, "es", audit_id)
             try:
                 _rep_en = _fut_en.result(timeout=75)
             except (_FuturesTimeoutError, TimeoutError):
@@ -557,16 +1040,60 @@ def run_audit(url, pagespeed_timeout=20):
             except Exception:
                 _fix_result = {}
             try:
-                _evidence_result = _fut_evidence.result(timeout=45)
+                _evidence_result = _fut_evidence.result(timeout=18)
             except (_FuturesTimeoutError, TimeoutError):
                 _evidence_result = {}
             except Exception:
                 _evidence_result = {}
+            try:
+                _cards_result = _fut_cards.result(timeout=18)
+            except (_FuturesTimeoutError, TimeoutError):
+                _cards_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
+            except Exception:
+                _cards_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
+            try:
+                _pick_en_result = _fut_pick_en.result(timeout=75)
+            except (_FuturesTimeoutError, TimeoutError):
+                _pick_en_result = {}
+            except Exception:
+                _pick_en_result = {}
+            try:
+                _pick_es_result = _fut_pick_es.result(timeout=75)
+            except (_FuturesTimeoutError, TimeoutError):
+                _pick_es_result = {}
+            except Exception:
+                _pick_es_result = {}
         finally:
             try:
                 _executor2.shutdown(wait=False)
             except Exception:
                 pass
+        if not isinstance(_cards_result, dict):
+            _cards_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
+        _cards = _cards_result.get("cards") if isinstance(_cards_result, dict) else {}
+        if not isinstance(_cards, dict):
+            _cards = {}
+        try:
+            _cards_result["cards"] = _cards
+        except Exception:
+            pass
+        if not isinstance(_pick_en_result, dict):
+            _pick_en_result = {}
+        if not isinstance(_pick_es_result, dict):
+            _pick_es_result = {}
+        _takes_en = []
+        _takes_es = []
+        try:
+            _tv_en = _pick_en_result.get("takes")
+            if isinstance(_tv_en, list):
+                _takes_en = _tv_en
+            _tv_es = _pick_es_result.get("takes")
+            if isinstance(_tv_es, list):
+                _takes_es = _tv_es
+        except Exception:
+            _takes_en = []
+            _takes_es = []
+        _takes_result = {"en": _takes_en, "es": _takes_es}
         if not isinstance(_crawl_result, dict):
             _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
         _more_pages = _crawl_result
@@ -638,6 +1165,17 @@ def run_audit(url, pagespeed_timeout=20):
                     _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
                     _more_pages = _crawl_result
                     _crawl_still_running = False
+        _cards_calls = 0
+        try:
+            if isinstance(_cards_result, dict):
+                _ccards = _cards_result.get("calls")
+                if _ccards is not None and not isinstance(_ccards, bool):
+                    try:
+                        _cards_calls = int(_ccards)
+                    except Exception:
+                        _cards_calls = 0
+        except Exception:
+            _cards_calls = 0
         _ember_calls = 4
         _cost_total = 0.0
         _crawl_calls = 0
@@ -672,7 +1210,36 @@ def run_audit(url, pagespeed_timeout=20):
                         _shopper_calls = int(_sc)
                     except Exception:
                         _shopper_calls = 0
-            _ember_calls = int(_ok_count + 2 + _fix_count + 2 + _crawl_calls + 1 + _privacy_calls + _shopper_calls)
+            _catalog_calls = 0
+            _reading_calls = 0
+            try:
+                if isinstance(_catalog_result, dict):
+                    _ccat = _catalog_result.get("calls")
+                    if _ccat is not None and not isinstance(_ccat, bool):
+                        _catalog_calls = int(_ccat)
+                if isinstance(_reading_result, dict):
+                    _crd = _reading_result.get("calls")
+                    if _crd is not None and not isinstance(_crd, bool):
+                        _reading_calls = int(_crd)
+            except Exception:
+                _catalog_calls = 0
+                _reading_calls = 0
+            _report_calls = 0
+            try:
+                for _rep in (_rep_en, _rep_es):
+                    _rc = None
+                    if isinstance(_rep, dict):
+                        _rc = _rep.get("calls")
+                    if _rc is not None and not isinstance(_rc, bool):
+                        try:
+                            _report_calls += int(_rc)
+                        except Exception:
+                            _report_calls += 1
+                    else:
+                        _report_calls += 1
+            except Exception:
+                _report_calls = 2
+            _ember_calls = int(_ok_count + _report_calls + _fix_count + 2 + _crawl_calls + 1 + _privacy_calls + _shopper_calls + _catalog_calls + _reading_calls + 2 + _cards_calls)
         except Exception:
             _ember_calls = 4
             _fix_count = int(len(_fix_code)) if isinstance(_fix_code, dict) else 0
@@ -731,6 +1298,38 @@ def run_audit(url, pagespeed_timeout=20):
                             pass
         except Exception:
             pass
+        try:
+            for _extra_res in (_catalog_result, _reading_result):
+                if isinstance(_extra_res, dict):
+                    _v = _extra_res.get("estimated_cost_usd")
+                    if _v is not None and not isinstance(_v, bool):
+                        try:
+                            _cost_total += float(_v)
+                        except Exception:
+                            pass
+        except Exception:
+            pass
+        try:
+            for _pick_res in (_pick_en_result, _pick_es_result):
+                if isinstance(_pick_res, dict):
+                    _v = _pick_res.get("estimated_cost_usd")
+                    if _v is not None and not isinstance(_v, bool):
+                        try:
+                            _cost_total += float(_v)
+                        except Exception:
+                            pass
+        except Exception:
+            pass
+        try:
+            if isinstance(_cards_result, dict):
+                _v = _cards_result.get("estimated_cost_usd")
+                if _v is not None and not isinstance(_v, bool):
+                    try:
+                        _cost_total += float(_v)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
         _elapsed = round(float(time.perf_counter() - _start_perf), 1)
         if not isinstance(_elapsed, float):
             _elapsed = float(_elapsed)
@@ -744,6 +1343,7 @@ def run_audit(url, pagespeed_timeout=20):
                 "vision": float(_step_seconds["vision"]),
                 "report": float(_step_seconds["report"]),
                 "verify": float(_step_seconds.get("verify", 0.0)),
+                "quiet_measure": float(_step_seconds.get("quiet_measure", 0.0)),
             },
             "ember_calls": int(_ember_calls),
             "ember_cost_usd": round(float(_cost_total), 6),
@@ -752,9 +1352,13 @@ def run_audit(url, pagespeed_timeout=20):
             "reports": reports,
             "fix_code": _fix_code,
             "evidence": _evidence,
+            "cards": _cards,
             "more_pages": _more_pages,
             "verification": _verification,
             "shopper": _shopper_result,
+            "catalog": _catalog_result,
+            "takes": _takes_result,
+            "grade": facts.get("grade") if isinstance(facts, dict) else None,
         }
         try:
             run_dir.mkdir(parents=True, exist_ok=True)
@@ -848,7 +1452,7 @@ def run_audit(url, pagespeed_timeout=20):
             except Exception:
                 pass
             try:
-                for _extra_res in (_content_result, _privacy_result, _shopper_result):
+                for _extra_res in (_content_result, _privacy_result, _shopper_result, _catalog_result, _reading_result):
                     if isinstance(_extra_res, dict):
                         _v = _extra_res.get("estimated_cost_usd")
                         if _v is not None and not isinstance(_v, bool):
@@ -858,6 +1462,34 @@ def run_audit(url, pagespeed_timeout=20):
                                 pass
             except Exception:
                 pass
+            try:
+                for _pick_res in (_pick_en_result, _pick_es_result):
+                    if isinstance(_pick_res, dict):
+                        _v = _pick_res.get("estimated_cost_usd")
+                        if _v is not None and not isinstance(_v, bool):
+                            try:
+                                _cost_total += float(_v)
+                            except Exception:
+                                pass
+            except Exception:
+                pass
+            _cards_calls = 0
+            try:
+                if isinstance(_cards_result, dict):
+                    _ccards = _cards_result.get("calls")
+                    if _ccards is not None and not isinstance(_ccards, bool):
+                        _cards_calls = int(_ccards)
+                    _v = _cards_result.get("estimated_cost_usd")
+                    if _v is not None and not isinstance(_v, bool):
+                        try:
+                            _cost_total += float(_v)
+                        except Exception:
+                            pass
+            except Exception:
+                pass
+            _cards = _cards_result.get("cards") if isinstance(_cards_result, dict) else {}
+            if not isinstance(_cards, dict):
+                _cards = {}
             _privacy_calls = 0
             _shopper_calls = 0
             try:
@@ -869,6 +1501,34 @@ def run_audit(url, pagespeed_timeout=20):
                         _shopper_calls = int(_sc)
             except Exception:
                 pass
+            _catalog_calls = 0
+            _reading_calls = 0
+            try:
+                if isinstance(_catalog_result, dict):
+                    _ccat = _catalog_result.get("calls")
+                    if _ccat is not None and not isinstance(_ccat, bool):
+                        _catalog_calls = int(_ccat)
+                if isinstance(_reading_result, dict):
+                    _crd = _reading_result.get("calls")
+                    if _crd is not None and not isinstance(_crd, bool):
+                        _reading_calls = int(_crd)
+            except Exception:
+                pass
+            _report_calls = 0
+            try:
+                for _rep in (_reports.get("en"), _reports.get("es")):
+                    _rc = None
+                    if isinstance(_rep, dict):
+                        _rc = _rep.get("calls")
+                    if _rc is not None and not isinstance(_rc, bool):
+                        try:
+                            _report_calls += int(_rc)
+                        except Exception:
+                            _report_calls += 1
+                    else:
+                        _report_calls += 1
+            except Exception:
+                _report_calls = 2
             _result = {
                 "audit_id": _audit_id,
                 "url": _url,
@@ -879,17 +1539,22 @@ def run_audit(url, pagespeed_timeout=20):
                     "vision": float(_step_seconds.get("vision", 0.0)),
                     "report": float(_step_seconds.get("report", 0.0)),
                     "verify": float(_step_seconds.get("verify", 0.0)),
+                    "quiet_measure": float(_step_seconds.get("quiet_measure", 0.0)),
                 },
-                "ember_calls": int(_ok_count + 2 + len(_fix_code) + 2 + _crawl_calls + 1 + _privacy_calls + _shopper_calls),
+                "ember_calls": int(_ok_count + _report_calls + len(_fix_code) + 2 + _crawl_calls + 1 + _privacy_calls + _shopper_calls + _catalog_calls + _reading_calls + 2 + _cards_calls),
                 "ember_cost_usd": round(float(_cost_total), 6),
                 "model": "muse-ember-1.0",
                 "facts": _facts,
                 "reports": _reports,
                 "fix_code": _fix_code,
                 "evidence": _evidence,
+                "cards": _cards,
                 "more_pages": _more_pages,
                 "verification": _verification,
                 "shopper": _shopper_result if isinstance(_shopper_result, dict) else {"ran": False, "error": "not available"},
+                "catalog": _catalog_result if isinstance(_catalog_result, dict) else {"error": "not available"},
+                "takes": _takes_result if isinstance(_takes_result, dict) else {"en": [], "es": []},
+                "grade": _facts.get("grade") if isinstance(_facts, dict) else None,
             }
             try:
                 _run_dir.mkdir(parents=True, exist_ok=True)
@@ -906,7 +1571,7 @@ def run_audit(url, pagespeed_timeout=20):
                 "url": "",
                 "run_dir": str(RUNS_DIR),
                 "elapsed_seconds": 0.0,
-                "step_seconds": {"measure": 0.0, "vision": 0.0, "report": 0.0, "verify": 0.0},
+                "step_seconds": {"measure": 0.0, "vision": 0.0, "report": 0.0, "verify": 0.0, "quiet_measure": 0.0},
                 "ember_calls": 4,
                 "ember_cost_usd": 0.0,
                 "model": "muse-ember-1.0",
@@ -914,9 +1579,13 @@ def run_audit(url, pagespeed_timeout=20):
                 "reports": {"en": {"error": "not available"}, "es": {"error": "not available"}},
                 "fix_code": {},
                 "evidence": _evidence if isinstance(_evidence, dict) else {},
+                "cards": _cards if isinstance(_cards, dict) else {},
                 "more_pages": {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"},
                 "verification": {"en": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}, "es": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}},
                 "shopper": {"ran": False, "error": "not available"},
+                "catalog": _catalog_result if isinstance(_catalog_result, dict) else {"error": "not available"},
+                "takes": {"en": [], "es": []},
+                "grade": {},
             }
     finally:
         try:
@@ -927,6 +1596,21 @@ def run_audit(url, pagespeed_timeout=20):
         try:
             if _crawl_executor is not None:
                 _crawl_executor.shutdown(wait=False)
+        except Exception:
+            pass
+        try:
+            if _catalog_executor is not None:
+                _catalog_executor.shutdown(wait=False)
+        except Exception:
+            pass
+        try:
+            if _wordpress_executor is not None:
+                _wordpress_executor.shutdown(wait=False)
+        except Exception:
+            pass
+        try:
+            if _sitewide_executor is not None:
+                _sitewide_executor.shutdown(wait=False)
         except Exception:
             pass
 

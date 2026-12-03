@@ -280,41 +280,41 @@ async def guard_async_context(context):
                 target_url = _extract_url(route, request)
                 try:
                     allowed = await asyncio.to_thread(is_allowed, target_url)
-                except Exception:
+                except BaseException:
                     _increment_blocked()
                     try:
                         await _route_abort_async(route)
-                    except Exception:
+                    except BaseException:
                         pass
                     return
                 if allowed:
                     try:
                         await _route_continue_async(route)
-                    except Exception:
+                    except BaseException:
                         _increment_blocked()
                         try:
                             await _route_abort_async(route)
-                        except Exception:
+                        except BaseException:
                             pass
                 else:
                     _increment_blocked()
                     try:
                         await _route_abort_async(route)
-                    except Exception:
+                    except BaseException:
                         pass
-            except Exception:
+            except BaseException:
                 try:
                     await _route_abort_async(route)
-                except Exception:
+                except BaseException:
                     pass
 
         try:
             result = context.route("**/*", _handler)
             if inspect.isawaitable(result):
                 await result
-        except Exception:
+        except BaseException:
             pass
-    except Exception:
+    except BaseException:
         pass
     return None
 
@@ -327,39 +327,39 @@ def guard_sync_context(context):
                 target_url = _extract_url(route, request)
                 try:
                     allowed = is_allowed(target_url)
-                except Exception:
+                except BaseException:
                     _increment_blocked()
                     try:
                         _route_abort_sync(route)
-                    except Exception:
+                    except BaseException:
                         pass
                     return
                 if allowed:
                     try:
                         _route_continue_sync(route)
-                    except Exception:
+                    except BaseException:
                         _increment_blocked()
                         try:
                             _route_abort_sync(route)
-                        except Exception:
+                        except BaseException:
                             pass
                 else:
                     _increment_blocked()
                     try:
                         _route_abort_sync(route)
-                    except Exception:
+                    except BaseException:
                         pass
-            except Exception:
+            except BaseException:
                 try:
                     _route_abort_sync(route)
-                except Exception:
+                except BaseException:
                     pass
 
         try:
             context.route("**/*", _handler)
-        except Exception:
+        except BaseException:
             pass
-    except Exception:
+    except BaseException:
         pass
     return None
 

@@ -2,6 +2,7 @@ import datetime
 import html
 import re
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import unquote, urlparse
 
 import requests
@@ -46,6 +47,25 @@ _USER_AGENT = (
 
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9])")
 
+_DKIM_SELECTORS = [
+    "google",
+    "default",
+    "selector1",
+    "selector2",
+    "k1",
+    "k2",
+    "s1",
+    "s2",
+    "dkim",
+    "mail",
+    "smtp",
+    "shopify",
+    "mandrill",
+    "mailjet",
+    "sendgrid",
+    "zoho",
+]
+
 
 def _default_result(error):
     try:
@@ -61,7 +81,19 @@ def _default_result(error):
                 "consumer_mailbox": [],
                 "domains_without_mail": [],
             },
-            "email_auth": {"spf": False, "dmarc": "missing", "checked_domain": ""},
+            "email_auth": {
+                "spf": False,
+                "dmarc": "missing",
+                "checked_domain": "",
+                "spf_record": "",
+                "spf_all": "",
+                "spf_lookups": 0,
+                "dmarc_record": "",
+                "dmarc_reports": False,
+                "dkim_selectors_found": [],
+                "mx_hosts": [],
+                "mail_provider": "",
+            },
             "domain": {"expires_on": "", "days_left": None, "name": ""},
             "error": error,
         }
@@ -75,7 +107,19 @@ def _default_result(error):
                 "consumer_mailbox": [],
                 "domains_without_mail": [],
             },
-            "email_auth": {"spf": False, "dmarc": "missing", "checked_domain": ""},
+            "email_auth": {
+                "spf": False,
+                "dmarc": "missing",
+                "checked_domain": "",
+                "spf_record": "",
+                "spf_all": "",
+                "spf_lookups": 0,
+                "dmarc_record": "",
+                "dmarc_reports": False,
+                "dkim_selectors_found": [],
+                "mx_hosts": [],
+                "mail_provider": "",
+            },
             "domain": {"expires_on": "", "days_left": None, "name": ""},
             "error": "error",
         }
@@ -377,21 +421,151 @@ def _emails_info(text):
         }
 
 
+def _spf_all_value(record):
+    try:
+        if not record:
+            return ""
+        allowed = ("-all", "~all", "?all", "+all")
+        tokens = str(record).split()
+        for token in reversed(tokens):
+            cleaned = token.strip().lower().strip(";,")
+            if cleaned in allowed:
+                return cleaned
+        return ""
+    except Exception:
+        return ""
+
+
+def _spf_lookups_count(record):
+    try:
+        if not record:
+            return 0
+        found = set()
+        for token in str(record).split():
+            text = token.strip().lower()
+            base = text.lstrip("-+?~")
+            if base.startswith("include:") or base == "include":
+                found.add("include")
+            elif base.startswith("exists:") or base == "exists":
+                found.add("exists")
+            elif base.startswith("redirect=") or base == "redirect":
+                found.add("redirect")
+            elif base == "ptr" or base.startswith("ptr:") or base.startswith("ptr/"):
+                found.add("ptr")
+            elif base == "a" or base.startswith("a:") or base.startswith("a/"):
+                found.add("a")
+            elif base == "mx" or base.startswith("mx:") or base.startswith("mx/"):
+                found.add("mx")
+        return len(found)
+    except Exception:
+        return 0
+
+
+def _mx_hosts_from_records(records):
+    try:
+        hosts = []
+        seen = set()
+        for record in records or []:
+            if not isinstance(record, str):
+                continue
+            parts = record.strip().split()
+            if not parts:
+                continue
+            host = parts[-1].strip().lower().rstrip(".")
+            if not host or host in seen:
+                continue
+            seen.add(host)
+            hosts.append(host)
+            if len(hosts) >= 5:
+                break
+        return hosts
+    except Exception:
+        return []
+
+
+def _mail_provider(hosts):
+    try:
+        if not hosts:
+            return ""
+        for host in hosts:
+            text = str(host).lower()
+            if "google" in text:
+                return "Google"
+            if "outlook" in text or "office365" in text or "microsoft" in text:
+                return "Microsoft"
+            if "zoho" in text:
+                return "Zoho"
+            if "proton" in text:
+                return "Proton"
+        return "other"
+    except Exception:
+        return ""
+
+
+def _empty_email_auth(checked_domain):
+    return {
+        "spf": False,
+        "dmarc": "missing",
+        "checked_domain": checked_domain or "",
+        "spf_record": "",
+        "spf_all": "",
+        "spf_lookups": 0,
+        "dmarc_record": "",
+        "dmarc_reports": False,
+        "dkim_selectors_found": [],
+        "mx_hosts": [],
+        "mail_provider": "",
+    }
+
+
 def _email_auth(domain):
     try:
         candidates = _candidate_domains(domain)
         if not candidates:
-            return {"spf": False, "dmarc": "missing", "checked_domain": ""}
+            return _empty_email_auth("")
         shortest = candidates[-1]
+        spf_by = {}
+        dmarc_by = {}
+        try:
+            with ThreadPoolExecutor(max_workers=10) as executor:
+                futures = {}
+                for candidate in candidates:
+                    futures[executor.submit(_dns_lookup, candidate, "TXT")] = (
+                        "spf",
+                        candidate,
+                    )
+                    futures[
+                        executor.submit(_dns_lookup, "_dmarc." + candidate, "TXT")
+                    ] = ("dmarc", candidate)
+                for future, meta in list(futures.items()):
+                    kind, candidate = meta
+                    try:
+                        values = future.result()
+                    except Exception:
+                        values = []
+                    if not isinstance(values, list):
+                        values = []
+                    if kind == "spf":
+                        spf_by[candidate] = values
+                    else:
+                        dmarc_by[candidate] = values
+        except Exception:
+            for candidate in candidates:
+                spf_by[candidate] = _dns_lookup(candidate, "TXT")
+                dmarc_by[candidate] = _dns_lookup("_dmarc." + candidate, "TXT")
         spf = False
         spf_domain = None
+        spf_record = ""
         for candidate in candidates:
-            txt_records = _dns_lookup(candidate, "TXT")
+            txt_records = spf_by.get(candidate) or []
             found_spf = False
             for record in txt_records:
+                if not isinstance(record, str):
+                    continue
                 cleaned = record.replace('"', "").strip()
                 if cleaned.lower().startswith("v=spf1"):
                     found_spf = True
+                    spf_record = cleaned
                     break
             if found_spf:
                 spf = True
@@ -399,16 +573,29 @@ def _email_auth(domain):
                 break
         dmarc = "missing"
         dmarc_domain = None
+        dmarc_record = ""
+        dmarc_reports = False
         for candidate in candidates:
-            dmarc_records = _dns_lookup("_dmarc." + candidate, "TXT")
+            dmarc_records = dmarc_by.get(candidate) or []
             if not dmarc_records:
                 continue
-            combined = " ".join(dmarc_records).lower()
+            combined = " ".join(
+                str(item).replace('"', "").strip()
+                for item in dmarc_records
+                if isinstance(item, str)
+            ).lower()
             match = re.search(r"p\s*=\s*(none|quarantine|reject)", combined)
             if match:
                 dmarc = match.group(1)
             else:
                 dmarc = "missing"
+            for item in dmarc_records:
+                if isinstance(item, str) and item.strip():
+                    dmarc_record = item.replace('"', "").strip()
+                    break
+            dmarc_reports = bool(
+                re.search(r"rua\s*=\s*mailto:", combined, re.IGNORECASE)
+            )
             dmarc_domain = candidate
             break
         found_domains = []
@@ -423,14 +610,67 @@ def _email_auth(domain):
                     checked_domain = candidate
         else:
             checked_domain = shortest
-        return {"spf": spf, "dmarc": dmarc, "checked_domain": checked_domain}
+        dkim_by = {}
+        mx_records = []
+        if checked_domain:
+            try:
+                with ThreadPoolExecutor(max_workers=10) as executor:
+                    futures = {}
+                    for selector in _DKIM_SELECTORS:
+                        futures[
+                            executor.submit(
+                                _dns_lookup,
+                                selector + "._domainkey." + checked_domain,
+                                "TXT",
+                            )
+                        ] = ("dkim", selector)
+                    futures[
+                        executor.submit(_dns_lookup, checked_domain, "MX")
+                    ] = ("mx", None)
+                    for future, meta in list(futures.items()):
+                        kind, selector = meta
+                        try:
+                            values = future.result()
+                        except Exception:
+                            values = []
+                        if not isinstance(values, list):
+                            values = []
+                        if kind == "dkim":
+                            dkim_by[selector] = values
+                        else:
+                            mx_records = values
+            except Exception:
+                for selector in _DKIM_SELECTORS:
+                    dkim_by[selector] = _dns_lookup(
+                        selector + "._domainkey." + checked_domain, "TXT"
+                    )
+                mx_records = _dns_lookup(checked_domain, "MX")
+        dkim_selectors_found = [
+            selector
+            for selector in _DKIM_SELECTORS
+            if dkim_by.get(selector)
+        ]
+        mx_hosts = _mx_hosts_from_records(mx_records)
+        return {
+            "spf": spf,
+            "dmarc": dmarc,
+            "checked_domain": checked_domain,
+            "spf_record": spf_record,
+            "spf_all": _spf_all_value(spf_record),
+            "spf_lookups": _spf_lookups_count(spf_record),
+            "dmarc_record": dmarc_record,
+            "dmarc_reports": bool(dmarc_reports),
+            "dkim_selectors_found": dkim_selectors_found,
+            "mx_hosts": mx_hosts,
+            "mail_provider": _mail_provider(mx_hosts),
+        }
     except Exception:
         try:
             fallback = _candidate_domains(domain)
             checked = fallback[-1] if fallback else ""
         except Exception:
             checked = ""
-        return {"spf": False, "dmarc": "missing", "checked_domain": checked}
+        return _empty_email_auth(checked)
 
 
 def _domain_expiry(domain):

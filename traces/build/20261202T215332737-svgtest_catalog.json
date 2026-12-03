@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T21:53:32.737365-05:00",
+  "purpose": "build",
+  "name": "svgtest_catalog",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "medium",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "You draw ONE evidence card for a website inspection report, as a single SVG image. Return only the SVG code inside one code block, no explanation.\nThe card illustrates one measured problem so that a business owner understands it at a glance, with the same visual weight as a photograph.\nRules for the drawing:\n- Canvas 840 by 640 units. Background: warm off-white paper (#f5f0e6). Colours allowed: near-black ink (#161616), inspection red (#b3261e), mid grey (#8a8578), pale tint (#ede6d8), and green (#2e6b3e) only for something that passed. No gradients, no shadows, no rounded corners larger than 4.\n- Type: headlines in Georgia serif; every number, address and label in a monospace face. Smallest text 22 units.\n- One clear picture idea, drawn large with simple shapes: for example a browser address bar with a warning, a bar measured against a limit line, a list of rows with marks, an envelope with a sender, a search result preview, a calendar date. Not a wall of text: at most 30 words in the whole card.\n- Use ONLY the facts given below. Every number and name in the drawing must come from them. Do not invent anything.\n- No scripts, no links, no images from outside, no foreign objects, no animation. Plain shapes and text only.\n\nTHE PROBLEM\nTitle: Payment requests are listed as products\nWhat was measured:\n- 132 of 2,833 listings are payment requests, not goods\n- 23 of them can still be bought by anyone\n"
+    }
+  ],
+  "response_text": "```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"840\" height=\"640\" viewBox=\"0 0 840 640\">\n  <rect x=\"0\" y=\"0\" width=\"840\" height=\"640\" fill=\"#f5f0e6\"/>\n  <rect x=\"16\" y=\"16\" width=\"808\" height=\"608\" fill=\"none\" stroke=\"#161616\" stroke-width=\"3\"/>\n  <text x=\"60\" y=\"76\" font-family=\"Georgia, serif\" font-size=\"46\" fill=\"#161616\">Payment requests are</text>\n  <text x=\"60\" y=\"126\" font-family=\"Georgia, serif\" font-size=\"46\" fill=\"#161616\">listed as products</text>\n  <rect x=\"60\" y=\"146\" width=\"720\" height=\"4\" fill=\"#161616\"/>\n  <text x=\"60\" y=\"188\" font-family=\"'Courier New', monospace\" font-size=\"22\" fill=\"#161616\">2,833 LISTINGS</text>\n  <rect x=\"60\" y=\"202\" width=\"720\" height=\"58\" fill=\"#ede6d8\" stroke=\"#161616\" stroke-width=\"3\"/>\n  <rect x=\"746\" y=\"202\" width=\"34\" height=\"58\" fill=\"#b3261e\"/>\n  <rect x=\"60\" y=\"202\" width=\"720\" height=\"58\" fill=\"none\" stroke=\"#161616\" stroke-width=\"3\"/>\n  <line x1=\"763\" y1=\"260\" x2=\"763\" y2=\"288\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n  <text x=\"780\" y=\"320\" text-anchor=\"end\" font-family=\"'Courier New', monospace\" font-weight=\"bold\" font-size=\"26\" fill=\"#b3261e\">132 PAYMENT REQUESTS — NOT GOODS</text>\n  <text x=\"60\" y=\"372\" font-family=\"'Courier New', monospace\" font-size=\"22\" fill=\"#161616\">OF THE 132</text>\n  <rect x=\"60\" y=\"386\" width=\"720\" height=\"58\" fill=\"#ede6d8\"/>\n  <rect x=\"60\" y=\"386\" width=\"126\" height=\"58\" fill=\"#b3261e\"/>\n  <rect x=\"60\" y=\"386\" width=\"720\" height=\"58\" fill=\"none\" stroke=\"#161616\" stroke-width=\"3\"/>\n  <line x1=\"123\" y1=\"444\" x2=\"123\" y2=\"472\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n  <text x=\"420\" y=\"512\" text-anchor=\"middle\" font-family=\"'Courier New', monospace\" font-weight=\"bold\" font-size=\"28\" fill=\"#b3261e\">23 CAN STILL BE BOUGHT BY ANYONE</text>\n  <rect x=\"60\" y=\"540\" width=\"720\" height=\"4\" fill=\"#161616\"/>\n</svg>\n```",
+  "usage": {
+    "input_tokens": 346,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 3515,
+    "output_tokens_details": {
+      "reasoning_tokens": 2853
+    },
+    "total_tokens": 3861
+  },
+  "prompt_tokens": 346,
+  "completion_tokens": 3515,
+  "elapsed_seconds": 10.84,
+  "estimated_cost_usd": 0.001792
+}

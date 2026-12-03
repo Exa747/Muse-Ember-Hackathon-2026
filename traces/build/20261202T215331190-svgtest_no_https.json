@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T21:53:31.190922-05:00",
+  "purpose": "build",
+  "name": "svgtest_no_https",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "medium",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "You draw ONE evidence card for a website inspection report, as a single SVG image. Return only the SVG code inside one code block, no explanation.\nThe card illustrates one measured problem so that a business owner understands it at a glance, with the same visual weight as a photograph.\nRules for the drawing:\n- Canvas 840 by 640 units. Background: warm off-white paper (#f5f0e6). Colours allowed: near-black ink (#161616), inspection red (#b3261e), mid grey (#8a8578), pale tint (#ede6d8), and green (#2e6b3e) only for something that passed. No gradients, no shadows, no rounded corners larger than 4.\n- Type: headlines in Georgia serif; every number, address and label in a monospace face. Smallest text 22 units.\n- One clear picture idea, drawn large with simple shapes: for example a browser address bar with a warning, a bar measured against a limit line, a list of rows with marks, an envelope with a sender, a search result preview, a calendar date. Not a wall of text: at most 30 words in the whole card.\n- Use ONLY the facts given below. Every number and name in the drawing must come from them. Do not invent anything.\n- No scripts, no links, no images from outside, no foreign objects, no animation. Plain shapes and text only.\n\nTHE PROBLEM\nTitle: The site does not use a secure connection\nWhat was measured:\n- the page does not use a secure connection\n- address shown by the browser: http://riveraplumbing.example\n- browsers label the page: Not secure\n"
+    }
+  ],
+  "response_text": "```svg\n<svg width=\"840\" height=\"640\" viewBox=\"0 0 840 640\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"840\" height=\"640\" fill=\"#f5f0e6\"/>\n  <rect x=\"40\" y=\"36\" width=\"760\" height=\"8\" fill=\"#b3261e\"/>\n  <text x=\"40\" y=\"108\" font-family=\"Georgia, serif\" font-size=\"46\" fill=\"#161616\">The site does not use</text>\n  <text x=\"40\" y=\"162\" font-family=\"Georgia, serif\" font-size=\"46\" fill=\"#b3261e\">a secure connection</text>\n  <rect x=\"40\" y=\"192\" width=\"760\" height=\"368\" rx=\"4\" fill=\"#ede6d8\" stroke=\"#161616\" stroke-width=\"4\"/>\n  <rect x=\"40\" y=\"192\" width=\"760\" height=\"64\" rx=\"4\" fill=\"#161616\"/>\n  <circle cx=\"72\" cy=\"224\" r=\"11\" fill=\"#b3261e\"/>\n  <circle cx=\"104\" cy=\"224\" r=\"11\" fill=\"#8a8578\"/>\n  <circle cx=\"136\" cy=\"224\" r=\"11\" fill=\"#8a8578\"/>\n  <text x=\"70\" y=\"296\" font-family=\"Courier New, monospace\" font-size=\"22\" fill=\"#8a8578\">ADDRESS SHOWN BY THE BROWSER</text>\n  <rect x=\"70\" y=\"310\" width=\"700\" height=\"78\" rx=\"4\" fill=\"#f5f0e6\" stroke=\"#161616\" stroke-width=\"3\"/>\n  <rect x=\"92\" y=\"342\" width=\"34\" height=\"28\" fill=\"none\" stroke=\"#b3261e\" stroke-width=\"4\"/>\n  <path d=\"M 101 342 L 101 330 A 9 9 0 0 1 118 328\" fill=\"none\" stroke=\"#b3261e\" stroke-width=\"4\"/>\n  <circle cx=\"109\" cy=\"354\" r=\"4\" fill=\"#b3261e\"/>\n  <text x=\"145\" y=\"360\" font-family=\"Courier New, monospace\" font-size=\"26\" fill=\"#161616\">http://riveraplumbing.example</text>\n  <text x=\"70\" y=\"432\" font-family=\"Courier New, monospace\" font-size=\"22\" fill=\"#8a8578\">BROWSERS LABEL THE PAGE</text>\n  <rect x=\"70\" y=\"446\" width=\"360\" height=\"78\" rx=\"4\" fill=\"#b3261e\"/>\n  <polygon points=\"102,464 124,502 80,502\" fill=\"none\" stroke=\"#f5f0e6\" stroke-width=\"3\"/>\n  <line x1=\"102\" y1=\"476\" x2=\"102\" y2=\"490\" stroke=\"#f5f0e6\" stroke-width=\"4\"/>\n  <circle cx=\"102\" cy=\"497\" r=\"3\" fill=\"#f5f0e6\"/>\n  <text x=\"140\" y=\"500\" font-family=\"Courier New, monospace\" font-size=\"38\" fill=\"#f5f0e6\">Not secure</text>\n  <text x=\"40\" y=\"606\" font-family=\"Courier New, monospace\" font-size=\"22\" fill=\"#161616\">PAGE DOES NOT USE A SECURE CONNECTION</text>\n</svg>\n```",
+  "usage": {
+    "input_tokens": 353,
+    "input_tokens_details": {
+      "cached_tokens": 230
+    },
+    "output_tokens": 3348,
+    "output_tokens_details": {
+      "reasoning_tokens": 2572
+    },
+    "total_tokens": 3701
+  },
+  "prompt_tokens": 353,
+  "completion_tokens": 3348,
+  "elapsed_seconds": 9.29,
+  "estimated_cost_usd": 0.001709
+}

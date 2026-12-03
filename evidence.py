@@ -3,6 +3,7 @@ import base64
 import math
 import os
 import threading
+import time
 
 from netguard import guard_async_context
 from playwright.async_api import async_playwright
@@ -767,8 +768,15 @@ async def _screenshot_cropped(page, path, rect):
     await page.screenshot(path=path)
 
 
-async def _capture_async(url, out_dir, checks, dead_links, visual_issues=None, visual_screenshot=None, quote_targets=None):
-    results = {}
+async def _capture_async(url, out_dir, checks, dead_links, visual_issues=None, visual_screenshot=None, quote_targets=None, time_budget=22, _results=None):
+    results = _results if isinstance(_results, dict) else {}
+    try:
+        _budget = float(time_budget)
+    except Exception:
+        _budget = 22.0
+    if _budget < 0:
+        _budget = 0.0
+    _deadline = time.monotonic() + _budget
     drawable_issues = _parse_visual_issues(visual_issues)[:3]
     visual_shot_path = _existing_file(visual_screenshot)
     parsed_quotes = _parse_quote_targets(quote_targets)
@@ -777,6 +785,8 @@ async def _capture_async(url, out_dir, checks, dead_links, visual_issues=None, v
             browser = await playwright.chromium.launch(headless=True)
             try:
                 for check in checks:
+                    if time.monotonic() >= _deadline:
+                        break
                     page = None
                     context = None
                     try:
@@ -960,6 +970,8 @@ async def _capture_async(url, out_dir, checks, dead_links, visual_issues=None, v
                             except Exception:
                                 pass
                 for target in parsed_quotes:
+                    if time.monotonic() >= _deadline:
+                        break
                     qcheck = target.get("check")
                     qurl = target.get("url")
                     qquote = target.get("quote")
@@ -1029,32 +1041,37 @@ async def _capture_async(url, out_dir, checks, dead_links, visual_issues=None, v
     return results
 
 
-def _run_capture(url, out_dir, checks, dead_links, visual_issues=None, visual_screenshot=None, quote_targets=None):
+def _run_capture(url, out_dir, checks, dead_links, visual_issues=None, visual_screenshot=None, quote_targets=None, time_budget=22):
     try:
         try:
-            asyncio.get_running_loop()
-        except RuntimeError:
-            return asyncio.run(_capture_async(url, out_dir, checks, dead_links, visual_issues, visual_screenshot, quote_targets))
+            _budget = float(time_budget)
+        except Exception:
+            _budget = 22.0
+        if _budget < 0:
+            _budget = 0.0
+        shared = {}
         outcome = {}
 
         def runner():
             try:
-                outcome["value"] = asyncio.run(_capture_async(url, out_dir, checks, dead_links, visual_issues, visual_screenshot, quote_targets))
+                outcome["value"] = asyncio.run(_capture_async(url, out_dir, checks, dead_links, visual_issues, visual_screenshot, quote_targets, time_budget=_budget, _results=shared))
             except Exception:
-                outcome["value"] = {}
+                outcome["value"] = dict(shared)
 
-        thread = threading.Thread(target=runner)
+        thread = threading.Thread(target=runner, daemon=True)
         thread.start()
-        thread.join()
+        thread.join(timeout=_budget)
+        if thread.is_alive():
+            return dict(shared)
         value = outcome.get("value")
         if isinstance(value, dict):
             return value
-        return {}
+        return dict(shared)
     except Exception:
         return {}
 
 
-def capture_evidence(url, out_dir, findings, dead_links, visual_issues=None, visual_screenshot=None, quote_targets=None):
+def capture_evidence(url, out_dir, findings, dead_links, visual_issues=None, visual_screenshot=None, quote_targets=None, time_budget=22):
     try:
         normalized_url = _with_scheme(url) if isinstance(url, str) else ""
         parsed_quotes = _parse_quote_targets(quote_targets)
@@ -1082,7 +1099,7 @@ def capture_evidence(url, out_dir, findings, dead_links, visual_issues=None, vis
             os.makedirs(out_dir_str, exist_ok=True)
         except Exception:
             return {}
-        result = _run_capture(normalized_url, out_dir_str, checks, normalized_dead, visual_issues, visual_screenshot, quote_targets)
+        result = _run_capture(normalized_url, out_dir_str, checks, normalized_dead, visual_issues, visual_screenshot, quote_targets, time_budget=time_budget)
         if not isinstance(result, dict):
             return {}
         return result

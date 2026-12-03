@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T21:53:32.407847-05:00",
+  "purpose": "build",
+  "name": "svgtest_email_fake",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "medium",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "You draw ONE evidence card for a website inspection report, as a single SVG image. Return only the SVG code inside one code block, no explanation.\nThe card illustrates one measured problem so that a business owner understands it at a glance, with the same visual weight as a photograph.\nRules for the drawing:\n- Canvas 840 by 640 units. Background: warm off-white paper (#f5f0e6). Colours allowed: near-black ink (#161616), inspection red (#b3261e), mid grey (#8a8578), pale tint (#ede6d8), and green (#2e6b3e) only for something that passed. No gradients, no shadows, no rounded corners larger than 4.\n- Type: headlines in Georgia serif; every number, address and label in a monospace face. Smallest text 22 units.\n- One clear picture idea, drawn large with simple shapes: for example a browser address bar with a warning, a bar measured against a limit line, a list of rows with marks, an envelope with a sender, a search result preview, a calendar date. Not a wall of text: at most 30 words in the whole card.\n- Use ONLY the facts given below. Every number and name in the drawing must come from them. Do not invent anything.\n- No scripts, no links, no images from outside, no foreign objects, no animation. Plain shapes and text only.\n\nTHE PROBLEM\nTitle: Email in the business's name can be faked\nWhat was measured:\n- no rule tells mail services to reject fake mail (DMARC policy: none)\n- sender list ends in a soft rule (~all)\n- checked on example-store.com\n"
+    }
+  ],
+  "response_text": "```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"840\" height=\"640\" viewBox=\"0 0 840 640\">\n<rect x=\"0\" y=\"0\" width=\"840\" height=\"640\" fill=\"#f5f0e6\"/>\n<rect x=\"0\" y=\"0\" width=\"840\" height=\"8\" fill=\"#161616\"/>\n<text x=\"48\" y=\"66\" font-family=\"Georgia, serif\" font-size=\"44\" fill=\"#161616\">Email in the business's name</text>\n<text x=\"48\" y=\"118\" font-family=\"Georgia, serif\" font-size=\"44\" fill=\"#b3261e\">can be faked</text>\n<rect x=\"48\" y=\"136\" width=\"744\" height=\"8\" fill=\"#b3261e\"/>\n<rect x=\"48\" y=\"168\" width=\"744\" height=\"240\" fill=\"#ede6d8\" stroke=\"#161616\" stroke-width=\"6\"/>\n<path d=\"M48 168 L420 288 L792 168\" fill=\"none\" stroke=\"#8a8578\" stroke-width=\"4\"/>\n<path d=\"M48 408 L300 300\" fill=\"none\" stroke=\"#8a8578\" stroke-width=\"3\"/>\n<path d=\"M792 408 L540 300\" fill=\"none\" stroke=\"#8a8578\" stroke-width=\"3\"/>\n<g transform=\"rotate(-6 650 232)\">\n<rect x=\"536\" y=\"198\" width=\"228\" height=\"68\" fill=\"#f5f0e6\" stroke=\"#b3261e\" stroke-width=\"5\"/>\n<text x=\"650\" y=\"242\" text-anchor=\"middle\" font-family=\"Courier New, monospace\" font-size=\"26\" font-weight=\"bold\" fill=\"#b3261e\">NOT REJECTED</text>\n</g>\n<text x=\"84\" y=\"352\" font-family=\"Courier New, monospace\" font-size=\"30\" fill=\"#161616\">example-store.com</text>\n<rect x=\"84\" y=\"372\" width=\"280\" height=\"6\" fill=\"#8a8578\"/>\n<rect x=\"48\" y=\"436\" width=\"360\" height=\"84\" fill=\"#f5f0e6\" stroke=\"#161616\" stroke-width=\"4\"/>\n<rect x=\"432\" y=\"436\" width=\"360\" height=\"84\" fill=\"#f5f0e6\" stroke=\"#161616\" stroke-width=\"4\"/>\n<text x=\"72\" y=\"490\" font-family=\"Courier New, monospace\" font-size=\"26\" fill=\"#161616\">DMARC POLICY: <tspan fill=\"#b3261e\" font-weight=\"bold\">none</tspan></text>\n<text x=\"456\" y=\"490\" font-family=\"Courier New, monospace\" font-size=\"26\" fill=\"#161616\">SENDER LIST END: <tspan fill=\"#b3261e\" font-weight=\"bold\">~all</tspan></text>\n<text x=\"48\" y=\"560\" font-family=\"Courier New, monospace\" font-size=\"24\" fill=\"#161616\">no rule tells mail services to reject fake mail</text>\n<text x=\"48\" y=\"602\" font-family=\"Courier New, monospace\" font-size=\"24\" fill=\"#8a8578\">checked on example-store.com</text>\n<rect x=\"0\" y=\"632\" width=\"840\" height=\"8\" fill=\"#161616\"/>\n</svg>\n```",
+  "usage": {
+    "input_tokens": 357,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 3685,
+    "output_tokens_details": {
+      "reasoning_tokens": 2912
+    },
+    "total_tokens": 4042
+  },
+  "prompt_tokens": 357,
+  "completion_tokens": 3685,
+  "elapsed_seconds": 10.51,
+  "estimated_cost_usd": 0.001878
+}

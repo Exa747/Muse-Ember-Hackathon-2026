@@ -222,6 +222,8 @@ def run_http_checks(url):
                 signals.append("phone link")
             if any(h.startswith("mailto:") or h.lower().startswith("mailto:") for h in hrefs):
                 signals.append("email link")
+            if any("/cdn-cgi/l/email-protection" in h for h in hrefs):
+                signals.append("email link (hidden from robots by a protection service)")
             if any("wa.me" in h or "whatsapp" in h or "wa.me" in h.lower() or "whatsapp" in h.lower() for h in hrefs):
                 signals.append("whatsapp link")
             if parser.has_form_with_field:
@@ -264,6 +266,8 @@ def run_http_checks(url):
                 except Exception:
                     continue
                 if scheme not in ("http", "https"):
+                    continue
+                if "/cdn-cgi/l/email-protection" in href_str or "/cdn-cgi/l/email-protection" in resolved:
                     continue
                 if resolved in seen:
                     continue

@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-12-03T02:46:07.312138+00:00",
+  "purpose": "vision_desktop_1536x864_v3",
+  "audit_id": "20261202-214542-215ee3",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web designer looking at a screenshot of the first screen of a small-business website on a desktop screen 1536x864. Judge it the way a human web designer and a real customer would. Report only what is visible in the image and never guess about things you cannot see, such as pages, text, or content that are not visible in the screenshot. Look for: overlapping text or elements, content cut off or spilling off the screen edge, broken or uneven spacing and alignment, text too small or too low-contrast to read, stretched or missing images, clutter, an outdated or template-looking design, missing clear call to action (phone, contact, quote), and whether a customer would trust this business. Answer with ONLY one JSON object with exactly these keys: \"looks_broken\" (true only for a visible defect such as overlap, cut-off content, broken layout or unreadable text), \"quality_score\" (integer 1 to 10, where 10 is a polished professional design), \"first_impression\" (one plain sentence, at most 25 words, as a customer would say it), \"issues\" (list of at most 5 objects {\"what\": plain sentence of at most 20 words, \"where\": short location such as \"top banner\", \"severity\": \"SUPER_HIGH\" for visible breakage, \"MEDIUM\" for hurts trust or readability, \"LOW\" for polish, \"box\": [left, top, width, height] as four whole numbers from 0 to 100 in the order left, top, width, height, each a percentage of the image width or height, giving the region of the screenshot where the problem is visible}). An empty issues list is correct when the screen looks fine.",
+  "image_files": [
+    "runs/\20261202-214542-215ee3\\desktop_1536x864.png"
+  ],
+  "response_text": "{\"looks_broken\": true, \"quality_score\": 2, \"first_impression\": \"It looks old and unfinished, with a hidden business name, placeholder boxes, and text too faint to read.\", \"issues\": [{\"what\": \"Yellow special deal banner overlaps and hides the Rivera Plumbing business name heading.\", \"where\": \"top header\", \"severity\": \"SUPER_HIGH\", \"box\": [30, 7, 28, 5]}, {\"what\": \"Text on the right is cut off mid-word as 'DRA' at the screen edge.\", \"where\": \"middle banner\", \"severity\": \"SUPER_HIGH\", \"box\": [71, 22, 12, 3]}, {\"what\": \"Body text is very small and light grey on white, making it hard to read.\", \"where\": \"intro paragraphs\", \"severity\": \"MEDIUM\", \"box\": [20, 15, 61, 20]}, {\"what\": \"Grey placeholder boxes labeled SHOP, TRUCK and WATER HEATERS replace real photos.\", \"where\": \"center and lower page\", \"severity\": \"MEDIUM\", \"box\": [43, 27, 13, 33]}, {\"what\": \"Banner says call today but no phone number or contact details are visible.\", \"where\": \"top header\", \"severity\": \"MEDIUM\", \"box\": [18, 0, 64, 13]}]}",
+  "prompt_tokens": 2076,
+  "completion_tokens": 1085,
+  "elapsed_seconds": 3.72,
+  "estimated_cost_usd": 0.00075,
+  "http_status": 200,
+  "error": null
+}

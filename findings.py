@@ -76,11 +76,11 @@ def build_findings(facts):
                 "findings": [],
                 "passed": [],
                 "not_checked": [
-                    {"check": "ssl", "reason": "SSL data is missing."},
-                    {"check": "links", "reason": "Links data is missing."},
-                    {"check": "pagespeed_mobile", "reason": "PageSpeed data is missing."},
-                    {"check": "render", "reason": "Render data is missing."},
-                    {"check": "visual", "reason": "No visual data is available."},
+                    {"check": "ssl", "reason": "could not be checked because the needed information is missing."},
+                    {"check": "links", "reason": "could not be checked because the needed information is missing."},
+                    {"check": "pagespeed_mobile", "reason": "could not be checked because the needed information is missing."},
+                    {"check": "render", "reason": "could not be checked because the needed information is missing."},
+                    {"check": "visual", "reason": "could not be checked because the needed information is missing."},
                 ],
                 "checklist": _fallback_checklist(),
                 "repair_total_low_usd": 0,
@@ -167,6 +167,14 @@ def _clean_screen_names(text):
             lambda m: "the " + m.group(1) + " pixel screen",
             result,
         )
+        result = result.replace("_", " ")
+        result = re.sub(r"\btrue\b", "yes", result, flags=re.IGNORECASE)
+        result = re.sub(r"\bfalse\b", "no", result, flags=re.IGNORECASE)
+        result = re.sub(r"\bnone\b", "nothing", result, flags=re.IGNORECASE)
+        result = re.sub(r"\bnull\b", "nothing", result, flags=re.IGNORECASE)
+        result = result.replace(":", " ")
+        result = re.sub(r"\s+", " ", result)
+        result = result.strip()
         return result
     except Exception:
         return str(text)
@@ -191,30 +199,120 @@ def _bot_wall_reason(data):
             return None
         if bot_wall.get("detected") is not True:
             return None
-        reason = bot_wall.get("reason")
-        if reason is None or str(reason) == "":
-            reason_text = "unknown reason"
-        else:
-            reason_text = str(reason)
-        return "a bot wall or human check blocked the page: " + reason_text
+        return "could not be checked because a human check blocked the page"
     except Exception:
         return None
 
 
+def _phone_visual_state(item):
+    try:
+        if not isinstance(item, dict):
+            return None
+        for key in ("kind", "device", "device_kind", "type", "screen_kind", "screen", "category"):
+            try:
+                value = item.get(key)
+                if isinstance(value, str):
+                    lowered = value.strip().lower()
+                    if lowered in ("phone", "mobile", "iphone", "android", "smartphone"):
+                        return True
+                    if lowered in ("desktop", "laptop", "computer", "tablet", "ipad"):
+                        return False
+            except Exception:
+                continue
+        for key in ("viewport_width", "width", "w"):
+            try:
+                value = item.get(key)
+                if _is_number(value):
+                    if float(value) <= 480:
+                        return True
+                    if float(value) >= 768:
+                        return False
+            except Exception:
+                continue
+        name = item.get("name")
+        if isinstance(name, str):
+            lowered = name.lower()
+            if "phone" in lowered or "iphone" in lowered or "android" in lowered or "mobile" in lowered or "smartphone" in lowered:
+                return True
+            if "desktop" in lowered or "laptop" in lowered or "computer" in lowered or "tablet" in lowered or "ipad" in lowered:
+                return False
+            numbers = re.findall(r"\d+", lowered)
+            if numbers:
+                try:
+                    first = int(numbers[0])
+                    if first <= 480:
+                        return True
+                    if first >= 768:
+                        return False
+                except Exception:
+                    pass
+        return None
+    except Exception:
+        return None
+
+
+def _visual_glitch_severity(visual_ok):
+    try:
+        items = []
+        if isinstance(visual_ok, list):
+            for item in visual_ok:
+                try:
+                    if isinstance(item, dict):
+                        items.append(item)
+                except Exception:
+                    continue
+        explicit_phone = []
+        unknown_items = []
+        for item in items:
+            state = _phone_visual_state(item)
+            if state is True:
+                explicit_phone.append(item)
+            elif state is None:
+                unknown_items.append(item)
+        if explicit_phone:
+            phone_items = explicit_phone
+        else:
+            phone_items = unknown_items
+        broken_phone = 0
+        scores = []
+        for item in phone_items:
+            try:
+                if item.get("looks_broken") is True:
+                    broken_phone += 1
+                score = item.get("quality_score")
+                if _is_number(score):
+                    scores.append(float(score))
+            except Exception:
+                continue
+        if broken_phone >= 2 and scores:
+            ordered = sorted(scores)
+            count = len(ordered)
+            middle = count // 2
+            if count % 2 == 1:
+                median = ordered[middle]
+            else:
+                median = (ordered[middle - 1] + ordered[middle]) / 2.0
+            if median <= 4:
+                return "SUPER_HIGH"
+        return "MEDIUM"
+    except Exception:
+        return "MEDIUM"
+
+
 def _fallback_checklist():
     reasons = {
-        "ssl_https": "SSL data is missing.",
-        "ssl_cert": "SSL data is missing.",
-        "mobile_viewport_meta": "Render data is missing.",
-        "mobile_overflow": "Render data is missing.",
-        "visual_glitch": "No visual data is available.",
-        "visual_quality": "No visual data is available.",
-        "pagespeed_mobile": "PageSpeed data is missing.",
-        "quote_path": "Not checked.",
-        "dead_links": "Links data is missing.",
-        "small_text": "Render data is missing.",
-        "small_tap_targets": "Render data is missing.",
-        "images_alt": "Render data is missing.",
+        "ssl_https": "could not be checked because the needed information is missing.",
+        "ssl_cert": "could not be checked because the needed information is missing.",
+        "mobile_viewport_meta": "could not be checked because the needed information is missing.",
+        "mobile_overflow": "could not be checked because the needed information is missing.",
+        "visual_glitch": "could not be checked because the needed information is missing.",
+        "visual_quality": "could not be checked because the needed information is missing.",
+        "pagespeed_mobile": "could not be checked because the needed information is missing.",
+        "quote_path": "could not be checked because the needed information is missing.",
+        "dead_links": "could not be checked because the needed information is missing.",
+        "small_text": "could not be checked because the needed information is missing.",
+        "small_tap_targets": "could not be checked because the needed information is missing.",
+        "images_alt": "could not be checked because the needed information is missing.",
     }
     entries = []
     for check, label, severity in _CHECKLIST_DEFS:
@@ -222,7 +320,7 @@ def _fallback_checklist():
             {
                 "label": label,
                 "status": "not_checked",
-                "measured": reasons.get(check, "Not checked."),
+                "measured": reasons.get(check, "could not be checked."),
                 "severity": severity,
                 "category": _CATEGORIES.get(check, "Accessibility"),
             }
@@ -267,7 +365,7 @@ def _build_checklist(data, findings, passed, not_checked):
         bot_reason = _bot_wall_reason(data_safe)
         measured_map = {}
         for check, label, severity in _CHECKLIST_DEFS:
-            measured_map[check] = "Not checked."
+            measured_map[check] = "could not be checked."
 
         # SSL measured.
         try:
@@ -276,24 +374,24 @@ def _build_checklist(data, findings, passed, not_checked):
                 https = ssl.get("https")
                 redirects = _as_int(ssl.get("redirects"), 0)
                 if https:
-                    measured_map["ssl_https"] = "HTTPS used with " + str(redirects) + " redirect(s) observed"
+                    measured_map["ssl_https"] = "the page uses a secure connection"
                 else:
-                    measured_map["ssl_https"] = "HTTPS not used with " + str(redirects) + " redirect(s) observed"
+                    measured_map["ssl_https"] = "the page does not use a secure connection"
                 if https is False:
-                    measured_map["ssl_cert"] = "Not checked because HTTPS is not used."
+                    measured_map["ssl_cert"] = "could not be checked because the page does not use a secure connection."
                 elif isinstance(ssl.get("cert_valid"), bool):
                     if ssl.get("cert_valid"):
-                        measured_map["ssl_cert"] = "certificate valid with " + str(redirects) + " redirect(s) observed"
+                        measured_map["ssl_cert"] = "the page has a good security certificate"
                     else:
-                        measured_map["ssl_cert"] = "certificate invalid with " + str(redirects) + " redirect(s) observed"
+                        measured_map["ssl_cert"] = "the page does not have a good security certificate"
                 else:
-                    measured_map["ssl_cert"] = nc_reason("ssl", "SSL data is missing.")
+                    measured_map["ssl_cert"] = nc_reason("ssl", "could not be checked because the needed information is missing.")
             else:
-                reason = nc_reason("ssl", "SSL data is missing.")
+                reason = nc_reason("ssl", "could not be checked because the needed information is missing.")
                 measured_map["ssl_https"] = reason
                 measured_map["ssl_cert"] = reason
         except Exception:
-            reason = nc_reason("ssl", "SSL data is missing.")
+            reason = nc_reason("ssl", "could not be checked because the needed information is missing.")
             measured_map["ssl_https"] = reason
             measured_map["ssl_cert"] = reason
 
@@ -301,11 +399,11 @@ def _build_checklist(data, findings, passed, not_checked):
         try:
             links = data_safe.get("links")
             if isinstance(links, dict) and links.get("error") is None and isinstance(links.get("dead"), list):
-                measured_map["dead_links"] = str(len(links.get("dead"))) + " of " + str(_as_int(links.get("checked"), 0)) + " links dead"
+                measured_map["dead_links"] = str(len(links.get("dead"))) + " of " + str(_as_int(links.get("checked"), 0)) + " links are broken"
             else:
-                measured_map["dead_links"] = nc_reason("links", "Links data is missing.")
+                measured_map["dead_links"] = nc_reason("links", "could not be checked because the needed information is missing.")
         except Exception:
-            measured_map["dead_links"] = nc_reason("links", "Links data is missing.")
+            measured_map["dead_links"] = nc_reason("links", "could not be checked because the needed information is missing.")
 
         # PageSpeed measured.
         try:
@@ -313,11 +411,11 @@ def _build_checklist(data, findings, passed, not_checked):
             if isinstance(pagespeed, dict) and pagespeed.get("error") is None and _is_number(pagespeed.get("score")):
                 score = pagespeed.get("score")
                 score_text = str(int(score)) if float(score).is_integer() else str(score)
-                measured_map["pagespeed_mobile"] = "score " + score_text + " of 100"
+                measured_map["pagespeed_mobile"] = "the speed on phones is " + score_text + " out of 100"
             else:
-                measured_map["pagespeed_mobile"] = nc_reason("pagespeed_mobile", "PageSpeed data is missing.")
+                measured_map["pagespeed_mobile"] = nc_reason("pagespeed_mobile", "could not be checked because the needed information is missing.")
         except Exception:
-            measured_map["pagespeed_mobile"] = nc_reason("pagespeed_mobile", "PageSpeed data is missing.")
+            measured_map["pagespeed_mobile"] = nc_reason("pagespeed_mobile", "could not be checked because the needed information is missing.")
 
         # Render measured.
         try:
@@ -331,16 +429,16 @@ def _build_checklist(data, findings, passed, not_checked):
                             base_text = str(int(base_font)) if float(base_font).is_integer() else str(base_font)
                         else:
                             base_text = "0"
-                        measured_map["mobile_viewport_meta"] = "viewport meta tag missing with base font size " + base_text + " px"
+                        measured_map["mobile_viewport_meta"] = "the page does not tell phones how to scale and the text is " + base_text + " pixels on phones"
                     else:
                         base_font = render.get("base_font_px")
                         if _is_number(base_font):
                             base_text = str(int(base_font)) if float(base_font).is_integer() else str(base_font)
-                            measured_map["mobile_viewport_meta"] = "viewport meta tag present with base font size " + base_text + " px"
+                            measured_map["mobile_viewport_meta"] = "the page tells phones how to scale and the text is " + base_text + " pixels on phones"
                         else:
-                            measured_map["mobile_viewport_meta"] = "viewport meta tag present"
+                            measured_map["mobile_viewport_meta"] = "the page tells phones how to scale"
                 else:
-                    measured_map["mobile_viewport_meta"] = nc_reason("render", "Render data is missing.")
+                    measured_map["mobile_viewport_meta"] = nc_reason("render", "could not be checked because the needed information is missing.")
                 phone_viewports = []
                 viewports = render.get("viewports")
                 if isinstance(viewports, list):
@@ -380,28 +478,28 @@ def _build_checklist(data, findings, passed, not_checked):
                                 max_small_tap = small_tap
                         except Exception:
                             continue
-                    measured_map["mobile_overflow"] = str(overflow_count) + " of " + str(len(phone_viewports)) + " phone sizes overflow"
-                    measured_map["small_text"] = str(small_text_count) + " of " + str(len(phone_viewports)) + " phone sizes have small text above the limit, up to " + str(max_small_text) + " small text element(s)"
-                    measured_map["small_tap_targets"] = str(small_tap_count) + " of " + str(len(phone_viewports)) + " phone sizes have small tap targets above the limit, up to " + str(max_small_tap) + " small tap target(s)"
+                    measured_map["mobile_overflow"] = str(overflow_count) + " of " + str(len(phone_viewports)) + " phone sizes scroll sideways"
+                    measured_map["small_text"] = str(small_text_count) + " of " + str(len(phone_viewports)) + " phone sizes have text that is too small, with up to " + str(max_small_text) + " pieces of small text"
+                    measured_map["small_tap_targets"] = str(small_tap_count) + " of " + str(len(phone_viewports)) + " phone sizes have pieces that are too small to tap, with up to " + str(max_small_tap) + " pieces that are too small to tap"
                 else:
-                    reason = nc_reason("render", "No phone viewport data is available.")
+                    reason = nc_reason("render", "could not be checked because the needed information is missing.")
                     measured_map["mobile_overflow"] = reason
                     measured_map["small_text"] = reason
                     measured_map["small_tap_targets"] = reason
                 images_without_alt = render.get("images_without_alt")
                 if _is_number(images_without_alt):
-                    measured_map["images_alt"] = str(_as_int(images_without_alt, 0)) + " of " + str(_as_int(render.get("images_total"), 0)) + " images missing alt text"
+                    measured_map["images_alt"] = str(_as_int(images_without_alt, 0)) + " of " + str(_as_int(render.get("images_total"), 0)) + " images have no description"
                 else:
-                    measured_map["images_alt"] = nc_reason("render", "Render data is missing.")
+                    measured_map["images_alt"] = nc_reason("render", "could not be checked because the needed information is missing.")
             else:
-                reason = nc_reason("render", "Render data is missing.")
+                reason = nc_reason("render", "could not be checked because the needed information is missing.")
                 measured_map["mobile_viewport_meta"] = reason
                 measured_map["mobile_overflow"] = reason
                 measured_map["small_text"] = reason
                 measured_map["small_tap_targets"] = reason
                 measured_map["images_alt"] = reason
         except Exception:
-            reason = nc_reason("render", "Render data is missing.")
+            reason = nc_reason("render", "could not be checked because the needed information is missing.")
             measured_map["mobile_viewport_meta"] = reason
             measured_map["mobile_overflow"] = reason
             measured_map["small_text"] = reason
@@ -409,6 +507,7 @@ def _build_checklist(data, findings, passed, not_checked):
             measured_map["images_alt"] = reason
 
         # Visual measured.
+        visual_glitch_severity = "MEDIUM"
         try:
             if bot_reason is not None:
                 measured_map["visual_glitch"] = bot_reason
@@ -424,10 +523,11 @@ def _build_checklist(data, findings, passed, not_checked):
                         except Exception:
                             continue
                 if not visual_ok:
-                    reason = nc_reason("visual", "No visual data is available.")
+                    reason = nc_reason("visual", "could not be checked because the needed information is missing.")
                     measured_map["visual_glitch"] = reason
                     measured_map["visual_quality"] = reason
                 else:
+                    visual_glitch_severity = _visual_glitch_severity(visual_ok)
                     broken = []
                     for item in visual_ok:
                         try:
@@ -437,7 +537,7 @@ def _build_checklist(data, findings, passed, not_checked):
                             continue
                     measured_map["visual_glitch"] = str(len(broken)) + " of " + str(len(visual_ok)) + " screen sizes look broken"
                     if broken:
-                        measured_map["visual_quality"] = "Not checked because screen sizes look broken."
+                        measured_map["visual_quality"] = "could not be checked because some screen sizes look broken."
                     else:
                         scores = []
                         for item in visual_ok:
@@ -449,11 +549,11 @@ def _build_checklist(data, findings, passed, not_checked):
                                 continue
                         if scores:
                             average = sum(scores) / float(len(scores))
-                            measured_map["visual_quality"] = "average quality " + format(round(average, 1), ".1f") + " of 10 across " + str(len(visual_ok)) + " screen sizes"
+                            measured_map["visual_quality"] = "the look is " + format(round(average, 1), ".1f") + " out of 10 on average across " + str(len(visual_ok)) + " screen sizes"
                         else:
-                            measured_map["visual_quality"] = "No visual quality scores available."
+                            measured_map["visual_quality"] = "the look could not be measured"
         except Exception:
-            reason = nc_reason("visual", "No visual data is available.")
+            reason = nc_reason("visual", "could not be checked because the needed information is missing.")
             measured_map["visual_glitch"] = reason
             measured_map["visual_quality"] = reason
 
@@ -464,13 +564,13 @@ def _build_checklist(data, findings, passed, not_checked):
                 if quote_path.get("found") is False:
                     signals = quote_path.get("signals")
                     signals_count = len(signals) if isinstance(signals, list) else 0
-                    measured_map["quote_path"] = "0 quote paths found from " + str(signals_count) + " signal(s)"
+                    measured_map["quote_path"] = "0 ways to get in touch were found after checking " + str(signals_count) + " places"
                 else:
-                    measured_map["quote_path"] = "quote path found"
+                    measured_map["quote_path"] = "a way to get in touch was found"
             else:
-                measured_map["quote_path"] = "Quote path data is missing."
+                measured_map["quote_path"] = "could not be checked because the needed information is missing."
         except Exception:
-            measured_map["quote_path"] = "Quote path data is missing."
+            measured_map["quote_path"] = "could not be checked because the needed information is missing."
 
         entries = []
         for check, label, severity in _CHECKLIST_DEFS:
@@ -482,12 +582,15 @@ def _build_checklist(data, findings, passed, not_checked):
                 status = "not_checked"
             if bot_reason is not None and check in ("visual_glitch", "visual_quality"):
                 status = "not_checked"
+            effective_severity = severity
+            if check == "visual_glitch" and check in finding_checks:
+                effective_severity = visual_glitch_severity
             entries.append(
                 {
                     "label": label,
                     "status": status,
-                    "measured": _clean_screen_names(str(measured_map.get(check, "Not checked."))),
-                    "severity": severity,
+                    "measured": _clean_screen_names(str(measured_map.get(check, "could not be checked."))),
+                    "severity": effective_severity,
                     "category": _CATEGORIES.get(check, "Accessibility"),
                 }
             )
@@ -526,7 +629,7 @@ def _build_findings_impl(facts):
                         if len(proof_list) >= 6:
                             break
                         try:
-                            text = str(item).replace("\n", " ").replace("\r", " ").strip()
+                            text = _clean_screen_names(str(item).replace("\n", " ").replace("\r", " ").strip())
                             if text:
                                 proof_list.append(text[:200])
                         except Exception:
@@ -573,21 +676,21 @@ def _build_findings_impl(facts):
     try:
         ssl = data.get("ssl")
         if not isinstance(ssl, dict):
-            add_not_checked("ssl", "SSL data is missing.")
+            add_not_checked("ssl", "could not be checked because the needed information is missing.")
         elif ssl.get("error") is not None:
-            add_not_checked("ssl", "SSL check failed: " + str(ssl.get("error")) + ".")
+            add_not_checked("ssl", "could not be checked because the needed information is missing.")
         else:
             https = ssl.get("https")
             if not isinstance(https, bool):
-                add_not_checked("ssl", "SSL data is missing.")
+                add_not_checked("ssl", "could not be checked because the needed information is missing.")
             else:
                 redirects = _as_int(ssl.get("redirects"), 0)
                 if https is False:
                     add_finding(
                         "ssl_https",
                         "SUPER_HIGH",
-                        "The site does not use HTTPS with " + str(redirects) + " redirect(s) observed.",
-                        proof=["https: false", "redirects: " + str(redirects)],
+                        "the page does not use a secure connection.",
+                        proof=["the page does not use a secure connection", "the page was sent to a secure address " + str(redirects) + " times"],
                     )
                 else:
                     add_passed("ssl_https")
@@ -597,25 +700,25 @@ def _build_findings_impl(facts):
                             add_finding(
                                 "ssl_cert",
                                 "SUPER_HIGH",
-                                "The SSL certificate is not valid with " + str(redirects) + " redirect(s) observed.",
-                                proof=["cert_valid: false", "redirects: " + str(redirects)],
+                                "the page does not have a good security certificate.",
+                                proof=["the page does not have a good security certificate", "the page was sent to a secure address " + str(redirects) + " times"],
                             )
                         else:
                             add_passed("ssl_cert")
     except Exception:
-        add_not_checked("ssl", "SSL data is missing.")
+        add_not_checked("ssl", "could not be checked because the needed information is missing.")
 
     # Links section.
     try:
         links = data.get("links")
         if not isinstance(links, dict):
-            add_not_checked("links", "Links data is missing.")
+            add_not_checked("links", "could not be checked because the needed information is missing.")
         elif links.get("error") is not None:
-            add_not_checked("links", "Links check failed: " + str(links.get("error")) + ".")
+            add_not_checked("links", "could not be checked because the needed information is missing.")
         else:
             dead = links.get("dead")
             if not isinstance(dead, list):
-                add_not_checked("links", "Links data is missing.")
+                add_not_checked("links", "could not be checked because the needed information is missing.")
             else:
                 checked = _as_int(links.get("checked"), 0)
                 if len(dead) >= 1:
@@ -630,8 +733,8 @@ def _build_findings_impl(facts):
                                 urls.append(str(item))
                         except Exception:
                             pass
-                    urls_text = ", ".join(urls) if urls else "no URLs listed"
-                    proof = ["links checked: " + str(checked)]
+                    urls_text = ", ".join(urls) if urls else "nothing listed"
+                    proof = [str(checked) + " links were checked"]
                     try:
                         for item in dead:
                             if len(proof) >= 6:
@@ -650,88 +753,64 @@ def _build_findings_impl(facts):
                                         if item.get(key) is not None:
                                             status = item.get(key)
                                             break
-                                    text = "dead link: " + str(url)
+                                    text = "a broken link is " + str(url)
                                     if status is not None:
-                                        text = text + " (" + str(status) + ")"
+                                        text = text + " and the number was " + str(status)
                                     proof.append(text)
                                 elif item is not None:
-                                    proof.append("dead link: " + str(item))
+                                    proof.append("a broken link is " + str(item))
                             except Exception:
                                 continue
                     except Exception:
                         pass
+                    fact_text = str(len(dead)) + " of " + str(checked) + " links are broken"
+                    if urls:
+                        fact_text = fact_text + ", such as " + urls_text
+                    fact_text = fact_text + "."
                     add_finding(
                         "dead_links",
                         "LOW",
-                        str(len(dead))
-                        + " dead link(s) found out of "
-                        + str(checked)
-                        + " link(s) checked, including "
-                        + urls_text
-                        + ".",
+                        fact_text,
                         proof=proof,
                     )
                 else:
                     add_passed("dead_links")
     except Exception:
-        add_not_checked("links", "Links data is missing.")
+        add_not_checked("links", "could not be checked because the needed information is missing.")
 
     # PageSpeed section.
     try:
         pagespeed = data.get("pagespeed_mobile")
         if not isinstance(pagespeed, dict):
-            add_not_checked("pagespeed_mobile", "PageSpeed data is missing.")
+            add_not_checked("pagespeed_mobile", "could not be checked because the needed information is missing.")
         elif pagespeed.get("error") is not None:
-            add_not_checked("pagespeed_mobile", "PageSpeed check failed: " + str(pagespeed.get("error")) + ".")
+            add_not_checked("pagespeed_mobile", "could not be checked because the needed information is missing.")
         else:
             score = pagespeed.get("score")
             if not _is_number(score):
-                add_not_checked("pagespeed_mobile", "PageSpeed score is missing.")
+                add_not_checked("pagespeed_mobile", "could not be checked because the needed information is missing.")
             elif float(score) < 90:
-                issues = pagespeed.get("top_issues")
-                issue_texts = []
-                if isinstance(issues, list):
-                    for item in issues:
-                        if item is not None:
-                            issue_texts.append(str(item))
-                issues_text = ", ".join(issue_texts) if issue_texts else "no top issues listed"
                 score_text = str(int(score)) if float(score).is_integer() else str(score)
-                proof = ["score: " + score_text]
-                try:
-                    if isinstance(issues, list):
-                        for item in issues:
-                            if len(proof) >= 6:
-                                break
-                            if item is None:
-                                continue
-                            value = _proof_value(item)
-                            if value:
-                                proof.append("top issue: " + value)
-                except Exception:
-                    pass
+                proof = ["the speed on phones is " + score_text + " out of 100"]
                 add_finding(
                     "pagespeed_mobile",
                     "MEDIUM",
-                    "Mobile PageSpeed score is "
-                    + score_text
-                    + " out of 100 with top issues: "
-                    + issues_text
-                    + ".",
+                    "the speed on phones is " + score_text + " out of 100, so the page is slow on phones.",
                     proof=proof,
                 )
             else:
                 add_passed("pagespeed_mobile")
     except Exception:
-        add_not_checked("pagespeed_mobile", "PageSpeed data is missing.")
+        add_not_checked("pagespeed_mobile", "could not be checked because the needed information is missing.")
 
     # Render section.
     phone_viewports = []
     try:
         render = data.get("render")
         if not isinstance(render, dict):
-            add_not_checked("render", "Render data is missing.")
+            add_not_checked("render", "could not be checked because the needed information is missing.")
         elif render.get("error") is not None:
-            add_not_checked("render", "Render check failed: " + str(render.get("error")) + ".")
+            add_not_checked("render", "could not be checked because the needed information is missing.")
         else:
             viewport_meta = render.get("viewport_meta")
             if isinstance(viewport_meta, bool):
@@ -744,10 +823,8 @@ def _build_findings_impl(facts):
                     add_finding(
                         "mobile_viewport_meta",
                         "SUPER_HIGH",
-                        "The mobile viewport meta tag is missing with 0 found and a base font size of "
-                        + base_text
-                        + " px.",
-                        proof=["viewport_meta: false", "base font size: " + base_text + " px"],
+                        "the page does not tell phones how to scale and the text is " + base_text + " pixels on phones.",
+                        proof=["the page does not tell phones how to scale", "the text is " + base_text + " pixels on phones"],
                     )
                 else:
                     add_passed("mobile_viewport_meta")
@@ -794,8 +871,8 @@ def _build_findings_impl(facts):
 
                 if overflow_viewports:
                     proof = [
-                        "phones with sideways scrolling: " + str(len(overflow_viewports)) + " of " + str(len(phone_viewports)),
-                        "wide elements: up to " + str(max_wide),
+                        str(len(overflow_viewports)) + " of " + str(len(phone_viewports)) + " phone sizes scroll sideways",
+                        "up to " + str(max_wide) + " pieces are too wide",
                     ]
                     try:
                         for viewport in overflow_viewports:
@@ -804,7 +881,7 @@ def _build_findings_impl(facts):
                             try:
                                 name = viewport.get("name")
                                 if name is not None:
-                                    proof.append("overflow screen: " + str(name))
+                                    proof.append("a phone size that scrolls sideways is " + _plain_screen_label(str(name)))
                             except Exception:
                                 continue
                     except Exception:
@@ -812,12 +889,7 @@ def _build_findings_impl(facts):
                     add_finding(
                         "mobile_overflow",
                         "SUPER_HIGH",
-                        str(len(overflow_viewports))
-                        + " of "
-                        + str(len(phone_viewports))
-                        + " phone screen size(s) have horizontal overflow with up to "
-                        + str(max_wide)
-                        + " wide element(s).",
+                        str(len(overflow_viewports)) + " of " + str(len(phone_viewports)) + " phone sizes scroll sideways, with up to " + str(max_wide) + " pieces that are too wide.",
                         proof=proof,
                     )
                 else:
@@ -827,14 +899,11 @@ def _build_findings_impl(facts):
                     add_finding(
                         "small_text",
                         "LOW",
-                        str(small_text_count)
-                        + " phone screen size(s) have up to "
-                        + str(max_small_text)
-                        + " small text element(s), above the limit of 5.",
+                        str(small_text_count) + " of " + str(len(phone_viewports)) + " phone sizes have text that is too small, with up to " + str(max_small_text) + " pieces of small text.",
                         proof=[
-                            "phones with small text: " + str(small_text_count) + " of " + str(len(phone_viewports)),
-                            "small text elements: up to " + str(max_small_text),
-                            "small text limit: 5",
+                            str(small_text_count) + " of " + str(len(phone_viewports)) + " phone sizes have text that is too small",
+                            "up to " + str(max_small_text) + " pieces of small text",
+                            "more than 5 pieces counts as too small",
                         ],
                     )
                 else:
@@ -844,14 +913,11 @@ def _build_findings_impl(facts):
                     add_finding(
                         "small_tap_targets",
                         "LOW",
-                        str(small_tap_count)
-                        + " phone screen size(s) have up to "
-                        + str(max_small_tap)
-                        + " small tap target(s), above the limit of 5.",
+                        str(small_tap_count) + " of " + str(len(phone_viewports)) + " phone sizes have pieces that are too small to tap, with up to " + str(max_small_tap) + " pieces that are too small to tap.",
                         proof=[
-                            "phones with small tap targets: " + str(small_tap_count) + " of " + str(len(phone_viewports)),
-                            "small tap targets: up to " + str(max_small_tap),
-                            "small tap target limit: 5",
+                            str(small_tap_count) + " of " + str(len(phone_viewports)) + " phone sizes have pieces that are too small to tap",
+                            "up to " + str(max_small_tap) + " pieces that are too small to tap",
+                            "more than 5 pieces counts as too small",
                         ],
                     )
                 else:
@@ -864,16 +930,13 @@ def _build_findings_impl(facts):
                     add_finding(
                         "images_alt",
                         "LOW",
-                        str(_as_int(images_without_alt, 0))
-                        + " of "
-                        + str(images_total)
-                        + " image(s) are missing alt text.",
-                        proof=["images missing alt text: " + str(_as_int(images_without_alt, 0)) + " of " + str(images_total)],
+                        str(_as_int(images_without_alt, 0)) + " of " + str(images_total) + " images have no description.",
+                        proof=[str(_as_int(images_without_alt, 0)) + " of " + str(images_total) + " images have no description"],
                     )
                 else:
                     add_passed("images_alt")
     except Exception:
-        add_not_checked("render", "Render data is missing.")
+        add_not_checked("render", "could not be checked because the needed information is missing.")
 
     # Visual section.
     try:
@@ -890,7 +953,7 @@ def _build_findings_impl(facts):
         if bot_reason_visual is not None:
             add_not_checked("visual", bot_reason_visual)
         elif not visual_ok:
-            add_not_checked("visual", "No visual data is available.")
+            add_not_checked("visual", "could not be checked because the needed information is missing.")
         else:
             broken = []
             for item in visual_ok:
@@ -903,26 +966,15 @@ def _build_findings_impl(facts):
             if broken:
                 has_glitch = True
                 names = []
-                whats = []
                 for item in broken:
                     try:
                         name = item.get("name")
                         if name is not None:
                             names.append(_plain_screen_label(str(name)))
-                        issues = item.get("issues")
-                        if isinstance(issues, list):
-                            for issue in issues:
-                                if len(whats) >= 3:
-                                    break
-                                if isinstance(issue, dict) and issue.get("what") is not None:
-                                    whats.append(str(issue.get("what")))
-                        if len(whats) >= 3:
-                            pass
                     except Exception:
                         continue
-                names_text = ", ".join(names) if names else "unknown screen size"
-                whats_text = ", ".join(whats[:3]) if whats else "no issue details listed"
-                proof = ["broken screens: " + str(len(broken)) + " of " + str(len(visual_ok))]
+                names_text = ", ".join(names) if names else "an unknown screen size"
+                proof = [str(len(broken)) + " of " + str(len(visual_ok)) + " screen sizes look broken"]
                 try:
                     for item in broken:
                         if len(proof) >= 6:
@@ -930,30 +982,15 @@ def _build_findings_impl(facts):
                         try:
                             name = item.get("name")
                             if name is not None:
-                                proof.append("broken screen: " + str(name))
-                                if len(proof) >= 6:
-                                    break
-                            issues = item.get("issues")
-                            if isinstance(issues, list):
-                                for issue in issues:
-                                    if len(proof) >= 6:
-                                        break
-                                    value = _proof_value(issue)
-                                    if value:
-                                        proof.append("issue: " + value)
+                                proof.append("a screen size that looks broken is " + _plain_screen_label(str(name)))
                         except Exception:
                             continue
                 except Exception:
                     pass
                 add_finding(
                     "visual_glitch",
-                    "SUPER_HIGH",
-                    str(len(broken))
-                    + " screen size(s) look broken: "
-                    + names_text
-                    + ", with issues including "
-                    + whats_text
-                    + ".",
+                    _visual_glitch_severity(visual_ok),
+                    str(len(broken)) + " of " + str(len(visual_ok)) + " screen sizes look broken, such as " + names_text + ".",
                     proof=proof,
                 )
             else:
@@ -972,64 +1009,46 @@ def _build_findings_impl(facts):
                     average = sum(scores) / float(len(scores))
                     if average < 6:
                         proof = [
-                            "average quality: " + format(round(average, 1), ".1f") + " of 10",
-                            "screen sizes checked: " + str(len(visual_ok)),
+                            "the look is " + format(round(average, 1), ".1f") + " out of 10 on average",
+                            str(len(visual_ok)) + " screen sizes were checked",
                         ]
                         try:
                             for value in scores:
                                 if len(proof) >= 6:
                                     break
                                 text = str(int(value)) if float(value).is_integer() else str(value)
-                                proof.append("quality score: " + text)
+                                proof.append("the look is " + text + " out of 10 on a screen size")
                         except Exception:
                             pass
                         add_finding(
                             "visual_quality",
                             "MEDIUM",
-                            "Average visual quality is "
-                            + format(round(average, 1), ".1f")
-                            + " out of 10 across "
-                            + str(len(visual_ok))
-                            + " screen size(s).",
+                            "the look is " + format(round(average, 1), ".1f") + " out of 10 on average across " + str(len(visual_ok)) + " screen sizes.",
                             proof=proof,
                         )
                     else:
                         add_passed("visual_quality")
     except Exception:
-        add_not_checked("visual", "No visual data is available.")
+        add_not_checked("visual", "could not be checked because the needed information is missing.")
 
     # Quote path section.
     try:
         quote_path = data.get("quote_path")
         if not isinstance(quote_path, dict):
-            add_not_checked("quote_path", "Quote path data is missing.")
+            add_not_checked("quote_path", "could not be checked because the needed information is missing.")
         elif quote_path.get("error") is not None:
-            add_not_checked("quote_path", "Quote path check failed: " + str(quote_path.get("error")) + ".")
+            add_not_checked("quote_path", "could not be checked because the needed information is missing.")
         else:
             found = quote_path.get("found")
             if isinstance(found, bool):
                 if found is False:
                     signals = quote_path.get("signals")
                     signals_count = len(signals) if isinstance(signals, list) else 0
-                    proof = ["quote paths found: 0", "signals checked: " + str(signals_count)]
-                    try:
-                        if isinstance(signals, list):
-                            for item in signals:
-                                if len(proof) >= 6:
-                                    break
-                                if item is None:
-                                    continue
-                                value = _proof_value(item)
-                                if value:
-                                    proof.append("signal: " + value)
-                    except Exception:
-                        pass
+                    proof = ["0 ways to get in touch were found", str(signals_count) + " places were checked"]
                     add_finding(
                         "quote_path",
                         "MEDIUM",
-                        "The quote path check found 0 quote paths from "
-                        + str(signals_count)
-                        + " signal(s).",
+                        "no way to get in touch was found after checking " + str(signals_count) + " places.",
                         proof=proof,
                     )
                 else:

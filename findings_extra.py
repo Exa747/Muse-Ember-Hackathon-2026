@@ -7,7 +7,7 @@ _RULES = [
     ("customer_journey", "Visitor can reach the goal", "Getting in touch", "SUPER_HIGH", 200, 800),
     ("mail_domain_dead", "Email domains have mail servers", "Getting in touch", "MEDIUM", 30, 120),
     ("consumer_mailbox", "No consumer email mailbox is used", "Trust", "LOW", 50, 150),
-    ("email_authentication", "Email authentication is set up", "Trust", "LOW", 50, 200),
+    ("email_authentication", "Email in the business's name cannot be faked", "Trust", "LOW", 50, 200),
     ("user_list_exposed", "User list is not exposed", "Security", "MEDIUM", 50, 150),
     ("security_headers", "Security headers are present", "Security", "LOW", 100, 300),
     ("software_version_shown", "Software version is not shown", "Security", "LOW", 30, 100),
@@ -235,16 +235,16 @@ def _build_impl(facts):
     if blocks_all is None:
         add("search_hidden", "not_checked", "Data missing or error")
     elif blocks_all:
-        add("search_hidden", "fail", "blocks_all: true", "The robots file blocks all search engines from the site.", proof=["blocks_all: true"])
+        add("search_hidden", "fail", "search engines are blocked from the whole site", "The robots file blocks all search engines from the site.", proof=["search engines are blocked from the whole site"])
     else:
-        add("search_hidden", "pass", "blocks_all: false")
+        add("search_hidden", "pass", "search engines can read the site")
 
     domain_obj = _nested(trust, "domain")
     days = domain_obj.get("days_left") if domain_obj is not None else None
     if not _is_number(days):
         add("domain_expiry", "not_checked", "Data missing or error")
     else:
-        measured = "days_left: " + _fmt_num(days)
+        measured = "domain is paid for another " + _fmt_num(days) + " days"
         if days < 90:
             severity = "SUPER_HIGH" if days < 30 else "MEDIUM"
             name = _clean(domain_obj.get("name")) if domain_obj is not None else ""
@@ -252,8 +252,8 @@ def _build_impl(facts):
             fact = prefix + _fmt_num(days) + " days."
             proof = []
             if name:
-                proof.append("domain: " + name)
-            proof.append("days_left: " + _fmt_num(days))
+                proof.append("domain is named " + name)
+            proof.append("domain is paid for another " + _fmt_num(days) + " days")
             add("domain_expiry", "fail", measured, fact, severity, proof=proof)
         else:
             add("domain_expiry", "pass", measured)
@@ -263,8 +263,16 @@ def _build_impl(facts):
     if trackers is None:
         add("trackers_before_consent", "not_checked", "Data missing or error")
     else:
-        consent_text = "true" if consent_found is True else "false" if consent_found is False else "unknown"
-        measured = "trackers: " + str(len(trackers)) + ", consent_banner_found: " + consent_text
+        if consent_found is True:
+            consent_clause = "a permission banner was found"
+            consent_proof = "a permission banner was found"
+        elif consent_found is False:
+            consent_clause = "no permission banner was found"
+            consent_proof = "no permission banner was found"
+        else:
+            consent_clause = "the permission banner was not checked"
+            consent_proof = "the permission banner was not checked"
+        measured = str(len(trackers)) + " trackers loaded before permission was given, " + consent_clause
         if len(trackers) > 0:
             names = [_tracker_label(item) for item in trackers]
             names = [item for item in names if item]
@@ -282,20 +290,20 @@ def _build_impl(facts):
                     t_name = _clean(item.get("name"))
                     t_host = _clean(item.get("host"))
                     if t_name and t_host:
-                        proof.append(t_name + ": " + t_host)
+                        proof.append(t_name + " from " + t_host + " loaded before permission")
                     elif t_name:
-                        proof.append(t_name + ": present")
+                        proof.append(t_name + " loaded before permission")
                     elif t_host:
-                        proof.append(t_host + ": present")
+                        proof.append(t_host + " loaded before permission")
                     else:
                         label = _item_label(item)
                         if label:
-                            proof.append(label + ": present")
+                            proof.append(label + " loaded before permission")
                 else:
                     label = _tracker_label(item)
                     if label:
-                        proof.append(label + ": present")
-            proof.append("consent_banner_found: " + consent_text)
+                        proof.append(label + " loaded before permission")
+            proof.append(consent_proof)
             add("trackers_before_consent", "fail", measured, fact, proof=proof)
         else:
             add("trackers_before_consent", "pass", measured)
@@ -323,7 +331,7 @@ def _build_impl(facts):
     elif browser is None or "privacy_link" not in browser:
         add("privacy_policy_missing", "not_checked", "Data missing or error")
     elif _is_empty_value(browser.get("privacy_link")):
-        add("privacy_policy_missing", "fail", "privacy_link: empty", "No privacy policy link was found on the page.", proof=["privacy_link: empty"])
+        add("privacy_policy_missing", "fail", "no privacy policy link was found on the page", "No privacy policy link was found on the page.", proof=["no privacy policy link was found on the page"])
     else:
         raw_privacy = facts.get("privacy") if isinstance(facts, dict) else None
         raw_found = _as_bool(raw_privacy.get("found")) if isinstance(raw_privacy, dict) else None
@@ -335,11 +343,11 @@ def _build_impl(facts):
                 error_text = _fmt_num(raw_error)
             else:
                 error_text = _clean(str(raw_error))
-            measured = "privacy policy link does not open: " + error_text
+            measured = "privacy policy link does not open, error " + error_text
             fact = "The privacy policy link does not open: " + error_text + "."
-            add("privacy_policy_missing", "fail", measured, fact, proof=["privacy_link: " + error_text])
+            add("privacy_policy_missing", "fail", measured, fact, proof=["privacy policy link does not open, error " + error_text])
         else:
-            add("privacy_policy_missing", "pass", "privacy_link: present")
+            add("privacy_policy_missing", "pass", "privacy policy link was found on the page")
 
     if privacy is None:
         add("privacy_policy_unfinished", "not_checked", "Data missing or error")
@@ -350,7 +358,7 @@ def _build_impl(facts):
         if found is None:
             add("privacy_policy_unfinished", "not_checked", "Data missing or error")
         elif found is False:
-            add("privacy_policy_unfinished", "pass", "found: false")
+            add("privacy_policy_unfinished", "pass", "no privacy policy was found")
         elif unfinished is None:
             add("privacy_policy_unfinished", "not_checked", "Data missing or error")
         elif unfinished:
@@ -367,13 +375,13 @@ def _build_impl(facts):
                         items.append(problem)
             if items:
                 fact = "The privacy policy looks unfinished, for example " + ", ".join(items) + "."
-                proof = ["privacy policy issue: " + item for item in items]
+                proof = ["privacy policy looks unfinished, for example " + item for item in items]
             else:
                 fact = "The privacy policy looks unfinished."
-                proof = ["looks_unfinished: true"]
-            add("privacy_policy_unfinished", "fail", "looks_unfinished: true", fact, proof=proof)
+                proof = ["privacy policy looks unfinished"]
+            add("privacy_policy_unfinished", "fail", "privacy policy looks unfinished", fact, proof=proof)
         else:
-            add("privacy_policy_unfinished", "pass", "looks_unfinished: false")
+            add("privacy_policy_unfinished", "pass", "privacy policy looks finished")
 
     if shopper is None:
         add("customer_journey", "not_checked", "Data missing or error")
@@ -382,13 +390,13 @@ def _build_impl(facts):
         if ran is None:
             add("customer_journey", "not_checked", "Data missing or error")
         elif ran is False:
-            add("customer_journey", "pass", "ran: false")
+            add("customer_journey", "pass", "visitor journey was not run")
         else:
             reached = _as_bool(shopper.get("reached_goal"))
             if reached is None:
                 add("customer_journey", "not_checked", "Data missing or error")
             elif reached:
-                add("customer_journey", "pass", "reached_goal: true")
+                add("customer_journey", "pass", "a visitor reached a way to get in touch")
             else:
                 goal = _clean(shopper.get("goal")).rstrip(".")
                 steps_raw = shopper.get("steps_taken")
@@ -397,12 +405,12 @@ def _build_impl(facts):
                 goal_text = goal if goal else "the stated goal"
                 stuck_text = stuck if stuck else "no reason was recorded"
                 fact = 'The visitor did not reach the goal "' + goal_text + '" in ' + steps_text + " steps and stopped because " + stuck_text + "."
-                measured = "reached_goal: false, steps_taken: " + steps_text
-                proof = ["reached_goal: false", "steps_taken: " + steps_text]
+                measured = "visitor did not reach the goal in " + steps_text + " steps"
+                proof = ["visitor did not reach the goal", "visitor took " + steps_text + " steps"]
                 if goal:
-                    proof.append("goal: " + goal)
+                    proof.append("goal was " + goal)
                 if stuck:
-                    proof.append("stuck_reason: " + stuck)
+                    proof.append("visitor stopped because " + stuck)
                 add("customer_journey", "fail", measured, fact, proof=proof)
 
     emails_obj = _nested(trust, "emails")
@@ -413,17 +421,17 @@ def _build_impl(facts):
         labels = [_item_label(item) for item in domains]
         labels = [item for item in labels if item]
         list_text = ", ".join(labels) if labels else "unknown domains"
-        proof = [label + ": no mail server" for label in labels] if labels else ["domains_without_mail: " + str(len(domains))]
-        add("mail_domain_dead", "fail", "domains_without_mail: " + str(len(domains)), "Mail is not set up for domains " + list_text + ".", proof=proof)
+        proof = [label + " has no mail server" for label in labels] if labels else [str(len(domains)) + " domains have no mail server"]
+        add("mail_domain_dead", "fail", str(len(domains)) + " domains have no mail server", "Mail is not set up for domains " + list_text + ".", proof=proof)
     else:
-        add("mail_domain_dead", "pass", "domains_without_mail: 0")
+        add("mail_domain_dead", "pass", "0 domains have no mail server")
 
     if emails_obj is None or "consumer_mailbox" not in emails_obj:
         add("consumer_mailbox", "not_checked", "Data missing or error")
     else:
         value = emails_obj.get("consumer_mailbox")
         if _is_empty_value(value):
-            add("consumer_mailbox", "pass", "consumer_mailbox: empty")
+            add("consumer_mailbox", "pass", "no consumer mailbox is used")
         else:
             if isinstance(value, list):
                 labels = [_item_label(item) for item in value]
@@ -443,8 +451,8 @@ def _build_impl(facts):
                 fact = "A consumer mailbox is used for contact: " + detail + "."
             else:
                 fact = "A consumer mailbox is used for contact."
-            proof = ["consumer_mailbox: " + detail] if detail else ["consumer_mailbox: present"]
-            add("consumer_mailbox", "fail", "consumer_mailbox: present", fact, proof=proof)
+            proof = ["consumer mailbox is " + detail] if detail else ["a consumer mailbox is used"]
+            add("consumer_mailbox", "fail", "a consumer mailbox is used", fact, proof=proof)
 
     auth = _nested(trust, "email_auth")
     if auth is None:
@@ -471,25 +479,29 @@ def _build_impl(facts):
                     dmarc_checked = candidate
                     break
         dmarc_bad = dmarc_text in ("missing", "none") or dmarc_raw is False
-        spf_text = "true" if spf is True else "false" if spf is False else "unknown"
-        dmarc_display = dmarc_text if dmarc_text else "unknown"
-        measured = "spf: " + spf_text + ", dmarc: " + dmarc_display
         if spf is False or dmarc_bad:
-            parts = []
+            missing_parts = []
             proof = []
             if spf is False:
-                parts.append("SPF is false")
-                proof.append("spf: false")
+                missing_parts.append("SPF is missing")
+                proof.append("sender identity check is missing")
             if dmarc_bad:
-                parts.append("DMARC is " + dmarc_display)
+                missing_parts.append("DMARC is missing")
                 if dmarc_checked:
-                    proof.append("DMARC policy: " + dmarc_display + " (checked on " + dmarc_checked + ")")
+                    proof.append("receiver rejection check is missing for " + dmarc_checked)
                 else:
-                    proof.append("DMARC policy: " + dmarc_display)
-            fact = "Email authentication is incomplete because " + " and ".join(parts) + "."
-            add("email_authentication", "fail", measured, fact, proof=proof)
+                    proof.append("receiver rejection check is missing")
+            if len(missing_parts) == 2:
+                missing_text = "SPF is missing and DMARC is missing"
+            elif missing_parts:
+                missing_text = missing_parts[0]
+            else:
+                missing_text = "the email checks are missing"
+            fact = "Email pretending to come from this domain can reach people's inboxes because nothing tells mail services to reject it, and " + missing_text + "."
+            measured = "email pretending to come from this domain can reach inboxes, " + missing_text.lower()
+            add("email_authentication", "fail", measured, fact, "MEDIUM", proof=proof)
         elif spf is True and dmarc_raw is not None and dmarc_text not in ("", "missing", "none"):
-            add("email_authentication", "pass", measured)
+            add("email_authentication", "pass", "email sender and receiver checks are set up")
         else:
             add("email_authentication", "not_checked", "Data missing or error")
 
@@ -500,9 +512,9 @@ def _build_impl(facts):
         if exposed is None:
             add("user_list_exposed", "not_checked", "Data missing or error")
         elif exposed:
-            add("user_list_exposed", "fail", "wordpress_users_exposed: true", "The WordPress user list is exposed.", proof=["wordpress_users_exposed: true"])
+            add("user_list_exposed", "fail", "user list is exposed", "The WordPress user list is exposed.", proof=["user list is exposed"])
         else:
-            add("user_list_exposed", "pass", "wordpress_users_exposed: false")
+            add("user_list_exposed", "pass", "user list is not exposed")
 
     sec = _nested(trust, "security_headers")
     missing_headers = _as_items(sec.get("missing")) if sec is not None else None
@@ -512,10 +524,10 @@ def _build_impl(facts):
         labels = [_item_label(item) for item in missing_headers]
         labels = [item for item in labels if item]
         list_text = ", ".join(labels) if labels else "unknown headers"
-        proof = [label + ": missing" for label in labels] if labels else ["missing_headers: " + str(len(missing_headers))]
-        add("security_headers", "fail", "missing: " + str(len(missing_headers)), "Security headers are missing: " + list_text + ".", proof=proof)
+        proof = [label + " is missing" for label in labels] if labels else [str(len(missing_headers)) + " safety headers are missing"]
+        add("security_headers", "fail", str(len(missing_headers)) + " safety headers are missing", "Security headers are missing: " + list_text + ".", proof=proof)
     else:
-        add("security_headers", "pass", "missing: " + str(len(missing_headers)))
+        add("security_headers", "pass", str(len(missing_headers)) + " safety headers are missing")
 
     cms = _nested(trust, "cms")
     if cms is None or "version_disclosed" not in cms:
@@ -523,7 +535,7 @@ def _build_impl(facts):
     else:
         value = cms.get("version_disclosed")
         if _is_empty_value(value):
-            add("software_version_shown", "pass", "version_disclosed: empty")
+            add("software_version_shown", "pass", "software version is not shown")
         else:
             if isinstance(value, list):
                 labels = [_item_label(item) for item in value]
@@ -550,10 +562,10 @@ def _build_impl(facts):
             else:
                 fact = "The software version is shown on the site."
             if detail:
-                proof = [(name + " version: " + detail) if name else ("version_disclosed: " + detail)]
+                proof = [(name + " version is " + detail) if name else ("software version is " + detail)]
             else:
-                proof = ["version_disclosed: present"]
-            add("software_version_shown", "fail", "version_disclosed: present", fact, proof=proof)
+                proof = ["software version is shown"]
+            add("software_version_shown", "fail", "software version is shown", fact, proof=proof)
 
     if browser is None or "mixed_content" not in browser:
         add("mixed_content", "not_checked", "Data missing or error")
@@ -569,9 +581,9 @@ def _build_impl(facts):
         if count is None:
             add("mixed_content", "not_checked", "Data missing or error")
         elif count > 0:
-            add("mixed_content", "fail", "mixed_content: " + _fmt_num(count), "Mixed content was loaded " + _fmt_num(count) + " times on the page.", proof=["mixed_content: " + _fmt_num(count)])
+            add("mixed_content", "fail", _fmt_num(count) + " mixed content items were loaded", "Mixed content was loaded " + _fmt_num(count) + " times on the page.", proof=[_fmt_num(count) + " mixed content items were loaded"])
         else:
-            add("mixed_content", "pass", "mixed_content: " + _fmt_num(count))
+            add("mixed_content", "pass", _fmt_num(count) + " mixed content items were loaded")
 
     if browser is None or "layout_shift" not in browser:
         add("layout_shift", "not_checked", "Data missing or error")
@@ -580,9 +592,10 @@ def _build_impl(facts):
         if not _is_number(raw):
             add("layout_shift", "not_checked", "Data missing or error")
         elif raw > 0.1:
-            add("layout_shift", "fail", "layout_shift: " + _fmt_num(raw), "The layout shift score was " + _fmt_num(raw) + " on the page.", proof=["layout_shift: " + _fmt_num(raw)])
+            measured = "layout moves while loading (" + _fmt_num(raw) + ", limit 0.1)"
+            add("layout_shift", "fail", measured, "The layout shift score was " + _fmt_num(raw) + " on the page.", proof=[measured])
         else:
-            add("layout_shift", "pass", "layout_shift: " + _fmt_num(raw))
+            add("layout_shift", "pass", "layout barely moves while loading (" + _fmt_num(raw) + ", limit 0.1)")
 
     if browser is None or "lcp_seconds" not in browser or browser.get("lcp_seconds") is None:
         add("slow_first_view", "not_checked", "Data missing or error")
@@ -590,20 +603,20 @@ def _build_impl(facts):
         raw = browser.get("lcp_seconds")
         load_raw = browser.get("load_seconds") if browser is not None else None
         load_text = _fmt_num(load_raw) if _is_number(load_raw) else "unknown"
-        measured = "lcp_seconds: " + (_fmt_num(raw) if _is_number(raw) else "unknown") + ", load_seconds: " + load_text
         if not _is_number(raw):
             add("slow_first_view", "not_checked", "Data missing or error")
         elif raw > 4.0:
+            measured = "main content appeared after " + _fmt_num(raw) + " seconds, page load took " + load_text + " seconds"
             if _is_number(load_raw):
                 fact = "Main content took " + _fmt_num(raw) + " seconds to appear, and the page load took " + load_text + " seconds."
             else:
                 fact = "Main content took " + _fmt_num(raw) + " seconds to appear, and the page load took " + load_text + " seconds."
-            proof = ["lcp_seconds: " + _fmt_num(raw)]
+            proof = ["main content appeared after " + _fmt_num(raw) + " seconds"]
             if _is_number(load_raw):
-                proof.append("load_seconds: " + load_text)
+                proof.append("page load took " + load_text + " seconds")
             add("slow_first_view", "fail", measured, fact, proof=proof)
         else:
-            add("slow_first_view", "pass", measured)
+            add("slow_first_view", "pass", "main content appeared after " + _fmt_num(raw) + " seconds, page load took " + load_text + " seconds")
 
     if browser is None or "transfer_kb" not in browser:
         add("page_weight", "not_checked", "Data missing or error")
@@ -612,9 +625,9 @@ def _build_impl(facts):
         if not _is_number(raw):
             add("page_weight", "not_checked", "Data missing or error")
         elif raw > 3000:
-            add("page_weight", "fail", "transfer_kb: " + _fmt_num(raw), "The page transfer was " + _fmt_num(raw) + " KB.", proof=["page weight: " + _fmt_num(raw) + " KB"])
+            add("page_weight", "fail", "page weighs " + _fmt_num(raw) + " KB", "The page transfer was " + _fmt_num(raw) + " KB.", proof=["page weighs " + _fmt_num(raw) + " KB"])
         else:
-            add("page_weight", "pass", "transfer_kb: " + _fmt_num(raw))
+            add("page_weight", "pass", "page weighs " + _fmt_num(raw) + " KB")
 
     if browser is None:
         add("browser_errors", "not_checked", "Data missing or error")
@@ -626,26 +639,26 @@ def _build_impl(facts):
         elif (console_errors is not None and len(console_errors) > 0) or (failed_requests is not None and len(failed_requests) > 0):
             c_count = len(console_errors) if console_errors else 0
             f_count = len(failed_requests) if failed_requests else 0
-            measured = "console_errors: " + str(c_count) + ", failed_requests: " + str(f_count)
+            measured = str(c_count) + " console errors and " + str(f_count) + " failed requests were recorded"
             fact = "The browser recorded " + str(c_count) + " console errors and " + str(f_count) + " failed requests."
             proof = []
             if console_errors:
                 for item in console_errors:
                     label = _item_label(item)
                     if label:
-                        proof.append("console_error: " + label)
+                        proof.append("console error was " + label)
             if failed_requests:
                 for item in failed_requests:
                     label = _item_label(item)
                     if label:
-                        proof.append("failed_request: " + label)
+                        proof.append("failed request was " + label)
             if not proof:
                 proof.append(measured)
             add("browser_errors", "fail", measured, fact, proof=proof)
         else:
             c_count = len(console_errors) if console_errors else 0
             f_count = len(failed_requests) if failed_requests else 0
-            add("browser_errors", "pass", "console_errors: " + str(c_count) + ", failed_requests: " + str(f_count))
+            add("browser_errors", "pass", str(c_count) + " console errors and " + str(f_count) + " failed requests were recorded")
 
     if seo is None or "meta_description" not in seo:
         add("meta_description", "not_checked", "Data missing or error")
@@ -662,9 +675,9 @@ def _build_impl(facts):
         if present is None:
             add("meta_description", "not_checked", "Data missing or error")
         elif present is False:
-            add("meta_description", "fail", "present: false", "The page has no meta description.", proof=["meta_description: missing"])
+            add("meta_description", "fail", "no meta description was found", "The page has no meta description.", proof=["meta description is missing"])
         else:
-            add("meta_description", "pass", "present: true")
+            add("meta_description", "pass", "meta description was found")
 
     if seo is None or "title" not in seo:
         add("page_title", "not_checked", "Data missing or error")
@@ -682,18 +695,18 @@ def _build_impl(facts):
         if length is None:
             add("page_title", "not_checked", "Data missing or error")
         elif length < 10 or length > 70:
-            add("page_title", "fail", "length: " + _fmt_num(length), "The page title length is " + _fmt_num(length) + " characters.", proof=["title length: " + _fmt_num(length) + " characters"])
+            add("page_title", "fail", "page title is " + _fmt_num(length) + " characters long", "The page title length is " + _fmt_num(length) + " characters.", proof=["page title is " + _fmt_num(length) + " characters long"])
         else:
-            add("page_title", "pass", "length: " + _fmt_num(length))
+            add("page_title", "pass", "page title is " + _fmt_num(length) + " characters long")
 
     if seo is None or not _is_number(seo.get("h1_count")):
         add("heading_structure", "not_checked", "Data missing or error")
     else:
         count = seo.get("h1_count")
         if count != 1:
-            add("heading_structure", "fail", "h1_count: " + _fmt_num(count), "The page has " + _fmt_num(count) + " main headings.", proof=["h1_count: " + _fmt_num(count)])
+            add("heading_structure", "fail", "page has " + _fmt_num(count) + " main headings", "The page has " + _fmt_num(count) + " main headings.", proof=["page has " + _fmt_num(count) + " main headings"])
         else:
-            add("heading_structure", "pass", "h1_count: " + _fmt_num(count))
+            add("heading_structure", "pass", "page has " + _fmt_num(count) + " main headings")
 
     sd = _nested(seo, "structured_data")
     if sd is None or not _is_number(sd.get("blocks")):
@@ -701,24 +714,34 @@ def _build_impl(facts):
     else:
         blocks = sd.get("blocks")
         invalid = sd.get("invalid_blocks") if _is_number(sd.get("invalid_blocks")) else 0
-        measured = "blocks: " + _fmt_num(blocks) + ", invalid_blocks: " + _fmt_num(invalid)
+        measured = _fmt_num(blocks) + " blocks found, " + _fmt_num(invalid) + " invalid blocks"
         if blocks == 0 or invalid > 0:
-            add("structured_data", "fail", measured, "Structured data has " + _fmt_num(blocks) + " blocks and " + _fmt_num(invalid) + " invalid blocks.", proof=["blocks: " + _fmt_num(blocks), "invalid_blocks: " + _fmt_num(invalid)])
+            add("structured_data", "fail", measured, "Structured data has " + _fmt_num(blocks) + " blocks and " + _fmt_num(invalid) + " invalid blocks.", proof=[_fmt_num(blocks) + " structured data blocks found", _fmt_num(invalid) + " invalid structured data blocks"])
         else:
             add("structured_data", "pass", measured)
 
     robots_present = _as_bool(robots.get("present")) if robots is not None else None
     sitemap_obj = _nested(seo, "sitemap")
     sitemap_present = _as_bool(sitemap_obj.get("present")) if sitemap_obj is not None else None
-    robots_text = "true" if robots_present is True else "false" if robots_present is False else "unknown"
-    sitemap_text = "true" if sitemap_present is True else "false" if sitemap_present is False else "unknown"
-    measured = "robots_txt present: " + robots_text + ", sitemap present: " + sitemap_text
+    if robots_present is True:
+        robots_phrase = "robots file was found"
+    elif robots_present is False:
+        robots_phrase = "robots file was not found"
+    else:
+        robots_phrase = "robots file was not checked"
+    if sitemap_present is True:
+        sitemap_phrase = "sitemap was found"
+    elif sitemap_present is False:
+        sitemap_phrase = "sitemap was not found"
+    else:
+        sitemap_phrase = "sitemap was not checked"
+    measured = robots_phrase + ", " + sitemap_phrase
     if robots_present is False or sitemap_present is False:
         proof = []
         if robots_present is False:
-            proof.append("robots_txt present: false")
+            proof.append("robots file is missing")
         if sitemap_present is False:
-            proof.append("sitemap present: false")
+            proof.append("sitemap is missing")
         add("sitemap", "fail", measured, "The site is missing the robots file or the sitemap.", proof=proof)
     elif robots_present is True and sitemap_present is True:
         add("sitemap", "pass", measured)
@@ -735,10 +758,10 @@ def _build_impl(facts):
         list_text = ", ".join(labels) if labels else "unknown links"
         all_labels = [_item_label(item) for item in to_home]
         all_labels = [item for item in all_labels if item]
-        proof = [label + ": home page" for label in all_labels] if all_labels else ["to_home_page: " + str(len(to_home))]
-        add("social_links", "fail", "to_home_page: " + str(len(to_home)), "Social links point to the home page: " + list_text + ".", proof=proof)
+        proof = [label + " points to the home page" for label in all_labels] if all_labels else [str(len(to_home)) + " social links point to the home page"]
+        add("social_links", "fail", str(len(to_home)) + " social links point to the home page", "Social links point to the home page: " + list_text + ".", proof=proof)
     else:
-        add("social_links", "pass", "to_home_page: 0")
+        add("social_links", "pass", "0 social links point to the home page")
 
     if browser is None:
         add("unnamed_controls", "not_checked", "Data missing or error")
@@ -756,13 +779,18 @@ def _build_impl(facts):
             add("unnamed_controls", "not_checked", "Data missing or error")
         else:
             total = counts["unnamed_links"] + counts["unnamed_buttons"] + counts["inputs_without_label"] + counts["duplicate_ids"]
-            measured = "total: " + _fmt_num(total)
+            measured = _fmt_num(total) + " unnamed controls were found"
             if total > 0:
                 fact = "Unnamed controls total " + _fmt_num(total) + ", with " + _fmt_num(counts["unnamed_links"]) + " unnamed links, " + _fmt_num(counts["unnamed_buttons"]) + " unnamed buttons, " + _fmt_num(counts["inputs_without_label"]) + " inputs without a label and " + _fmt_num(counts["duplicate_ids"]) + " duplicate ids."
                 proof = []
-                for key in keys:
-                    if counts[key] > 0:
-                        proof.append(key + ": " + _fmt_num(counts[key]))
+                if counts["unnamed_links"] > 0:
+                    proof.append(_fmt_num(counts["unnamed_links"]) + " unnamed links")
+                if counts["unnamed_buttons"] > 0:
+                    proof.append(_fmt_num(counts["unnamed_buttons"]) + " unnamed buttons")
+                if counts["inputs_without_label"] > 0:
+                    proof.append(_fmt_num(counts["inputs_without_label"]) + " inputs without a label")
+                if counts["duplicate_ids"] > 0:
+                    proof.append(_fmt_num(counts["duplicate_ids"]) + " duplicate ids")
                 if not proof:
                     proof.append(measured)
                 add("unnamed_controls", "fail", measured, fact, proof=proof)
@@ -794,13 +822,13 @@ def _build_impl(facts):
             values = quotes(chosen, 3)
             if values:
                 fact = 'Placeholder text remains on the page, for example "' + '", "'.join(values) + '".'
-                proof = ['placeholder: "' + value + '"' for value in values]
+                proof = ['placeholder text example "' + value + '" on the page' for value in values]
             else:
                 fact = "Placeholder text remains on the page."
-                proof = ["issues: " + str(len(chosen))]
-            add("content_placeholders", "fail", "issues: " + str(len(chosen)), fact, proof=proof)
+                proof = [str(len(chosen)) + " placeholder content issues were found"]
+            add("content_placeholders", "fail", str(len(chosen)) + " placeholder content issues were found", fact, proof=proof)
         else:
-            add("content_placeholders", "pass", "issues: 0")
+            add("content_placeholders", "pass", "0 placeholder content issues were found")
 
         chosen = selected(("missing_basic",))
         if chosen:
@@ -811,52 +839,52 @@ def _build_impl(facts):
                     values.append(value)
             if values:
                 fact = "Basic content is missing: " + "; ".join(values) + "."
-                proof = ["missing_basic: " + value for value in values]
+                proof = ["basic content is missing, for example " + value for value in values]
             else:
                 fact = "Basic content is missing."
-                proof = ["issues: " + str(len(chosen))]
-            add("content_missing_basics", "fail", "issues: " + str(len(chosen)), fact, proof=proof)
+                proof = [str(len(chosen)) + " basic content issues were found"]
+            add("content_missing_basics", "fail", str(len(chosen)) + " basic content issues were found", fact, proof=proof)
         else:
-            add("content_missing_basics", "pass", "issues: 0")
+            add("content_missing_basics", "pass", "0 basic content issues were found")
 
         chosen = selected(("typo",))
         if chosen:
             values = quotes(chosen, 3)
             if values:
                 fact = 'Typos were found on the page, for example "' + '", "'.join(values) + '".'
-                proof = ['typo: "' + value + '"' for value in values]
+                proof = ['typo example "' + value + '" on the page' for value in values]
             else:
                 fact = "Typos were found on the page."
-                proof = ["issues: " + str(len(chosen))]
-            add("content_typos", "fail", "issues: " + str(len(chosen)), fact, proof=proof)
+                proof = [str(len(chosen)) + " typo issues were found"]
+            add("content_typos", "fail", str(len(chosen)) + " typo issues were found", fact, proof=proof)
         else:
-            add("content_typos", "pass", "issues: 0")
+            add("content_typos", "pass", "0 typo issues were found")
 
         chosen = selected(("untranslated",))
         if chosen:
             values = quotes(chosen, 2)
             if values:
                 fact = 'Untranslated text was found on the page, for example "' + '", "'.join(values) + '".'
-                proof = ['untranslated: "' + value + '"' for value in values]
+                proof = ['untranslated text example "' + value + '" on the page' for value in values]
             else:
                 fact = "Untranslated text was found on the page."
-                proof = ["issues: " + str(len(chosen))]
-            add("content_untranslated", "fail", "issues: " + str(len(chosen)), fact, proof=proof)
+                proof = [str(len(chosen)) + " untranslated content issues were found"]
+            add("content_untranslated", "fail", str(len(chosen)) + " untranslated content issues were found", fact, proof=proof)
         else:
-            add("content_untranslated", "pass", "issues: 0")
+            add("content_untranslated", "pass", "0 untranslated content issues were found")
 
         chosen = selected(("outdated",))
         if chosen:
             values = quotes(chosen, 2)
             if values:
                 fact = 'Outdated text was found on the page, for example "' + '", "'.join(values) + '".'
-                proof = ['outdated: "' + value + '"' for value in values]
+                proof = ['outdated text example "' + value + '" on the page' for value in values]
             else:
                 fact = "Outdated text was found on the page."
-                proof = ["issues: " + str(len(chosen))]
-            add("content_outdated", "fail", "issues: " + str(len(chosen)), fact, proof=proof)
+                proof = [str(len(chosen)) + " outdated content issues were found"]
+            add("content_outdated", "fail", str(len(chosen)) + " outdated content issues were found", fact, proof=proof)
         else:
-            add("content_outdated", "pass", "issues: 0")
+            add("content_outdated", "pass", "0 outdated content issues were found")
 
     more_pages = facts.get("more_pages") if isinstance(facts, dict) else None
     pages = _as_list(more_pages.get("pages")) if isinstance(more_pages, dict) else None
@@ -875,10 +903,10 @@ def _build_impl(facts):
                 broken.append(url + " (" + _fmt_num(status) + ")")
         if broken:
             fact = "Inner pages did not open: " + ", ".join(broken[:3]) + "."
-            proof = ["dead link: " + entry for entry in broken]
-            add("inner_pages_broken", "fail", "broken: " + str(len(broken)) + " of " + str(total_pages), fact, proof=proof)
+            proof = ["broken link " + entry for entry in broken]
+            add("inner_pages_broken", "fail", str(len(broken)) + " of " + str(total_pages) + " links are broken", fact, proof=proof)
         else:
-            add("inner_pages_broken", "pass", "broken: 0 of " + str(total_pages))
+            add("inner_pages_broken", "pass", "0 of " + str(total_pages) + " links are broken")
 
         search_bad = []
         search_proof = []
@@ -891,16 +919,16 @@ def _build_impl(facts):
                 search_bad.append(url)
                 reasons = []
                 if meta_present is not True:
-                    reasons.append("meta_description: missing")
+                    reasons.append("meta description is missing")
                 if not h1_ok:
-                    reasons.append("h1_count: " + (_fmt_num(h1_count) if _is_number(h1_count) else "unknown"))
-                search_proof.append(url + ": " + ", ".join(reasons))
+                    reasons.append("main heading count is " + (_fmt_num(h1_count) if _is_number(h1_count) else "unknown"))
+                search_proof.append(url + " has " + " and ".join(reasons))
         if search_bad:
             names = ", ".join(search_bad[:2])
             fact = str(len(search_bad)) + " of " + str(total_pages) + " inner pages have no meta description or do not have exactly one h1: " + names + "."
-            add("inner_pages_search", "fail", "bad: " + str(len(search_bad)) + " of " + str(total_pages), fact, proof=search_proof)
+            add("inner_pages_search", "fail", str(len(search_bad)) + " of " + str(total_pages) + " inner pages have search problems", fact, proof=search_proof)
         else:
-            add("inner_pages_search", "pass", "bad: 0 of " + str(total_pages))
+            add("inner_pages_search", "pass", "0 of " + str(total_pages) + " inner pages have search problems")
 
         content_bad = []
         for entry in page_entries:
@@ -921,10 +949,10 @@ def _build_impl(facts):
                         content_bad.append('"' + text + '" on ' + url)
         if content_bad:
             fact = "Inner pages contain placeholder, template or typo text, for example " + ", ".join(content_bad[:3]) + "."
-            proof = ["inner page content: " + entry for entry in content_bad]
-            add("inner_pages_content", "fail", "issues: " + str(len(content_bad)), fact, proof=proof)
+            proof = ["inner page content issue, " + entry for entry in content_bad]
+            add("inner_pages_content", "fail", str(len(content_bad)) + " inner page content issues were found", fact, proof=proof)
         else:
-            add("inner_pages_content", "pass", "issues: 0")
+            add("inner_pages_content", "pass", "0 inner page content issues were found")
 
     return {"findings": findings, "checklist": checklist, "passed": passed, "not_checked": not_checked}
 

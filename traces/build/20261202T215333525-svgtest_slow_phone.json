@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T21:53:33.525697-05:00",
+  "purpose": "build",
+  "name": "svgtest_slow_phone",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "medium",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "You draw ONE evidence card for a website inspection report, as a single SVG image. Return only the SVG code inside one code block, no explanation.\nThe card illustrates one measured problem so that a business owner understands it at a glance, with the same visual weight as a photograph.\nRules for the drawing:\n- Canvas 840 by 640 units. Background: warm off-white paper (#f5f0e6). Colours allowed: near-black ink (#161616), inspection red (#b3261e), mid grey (#8a8578), pale tint (#ede6d8), and green (#2e6b3e) only for something that passed. No gradients, no shadows, no rounded corners larger than 4.\n- Type: headlines in Georgia serif; every number, address and label in a monospace face. Smallest text 22 units.\n- One clear picture idea, drawn large with simple shapes: for example a browser address bar with a warning, a bar measured against a limit line, a list of rows with marks, an envelope with a sender, a search result preview, a calendar date. Not a wall of text: at most 30 words in the whole card.\n- Use ONLY the facts given below. Every number and name in the drawing must come from them. Do not invent anything.\n- No scripts, no links, no images from outside, no foreign objects, no animation. Plain shapes and text only.\n\nTHE PROBLEM\nTitle: Main content takes too long on a slow phone\nWhat was measured:\n- main content appeared after 11.1 seconds on a simulated slow phone\n- the limit is 4 seconds\n"
+    }
+  ],
+  "response_text": "```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"840\" height=\"640\" viewBox=\"0 0 840 640\">\n  <rect width=\"840\" height=\"640\" fill=\"#f5f0e6\"/>\n  <rect x=\"60\" y=\"48\" width=\"14\" height=\"112\" fill=\"#b3261e\"/>\n  <text x=\"96\" y=\"92\" font-family=\"Georgia, serif\" font-size=\"48\" fill=\"#161616\">Main content takes too long</text>\n  <text x=\"96\" y=\"146\" font-family=\"Georgia, serif\" font-size=\"48\" fill=\"#161616\">on a slow phone</text>\n  <rect x=\"60\" y=\"182\" width=\"720\" height=\"3\" fill=\"#161616\"/>\n  <text x=\"60\" y=\"224\" font-family=\"'Courier New', monospace\" font-size=\"24\" letter-spacing=\"2\" fill=\"#161616\">MEASURED ON A SIMULATED SLOW PHONE</text>\n  <rect x=\"60\" y=\"240\" width=\"720\" height=\"320\" fill=\"#ede6d8\"/>\n  <text x=\"80\" y=\"285\" font-family=\"'Courier New', monospace\" font-size=\"24\" letter-spacing=\"2\" fill=\"#161616\">MAIN CONTENT</text>\n  <rect x=\"80\" y=\"310\" width=\"610\" height=\"100\" fill=\"#b3261e\"/>\n  <rect x=\"80\" y=\"310\" width=\"610\" height=\"100\" fill=\"none\" stroke=\"#8a8578\" stroke-width=\"3\"/>\n  <rect x=\"296\" y=\"295\" width=\"8\" height=\"145\" fill=\"#161616\"/>\n  <text x=\"675\" y=\"377\" text-anchor=\"end\" font-family=\"'Courier New', monospace\" font-size=\"36\" font-weight=\"bold\" fill=\"#f5f0e6\">11.1 SECONDS</text>\n  <text x=\"300\" y=\"475\" text-anchor=\"middle\" font-family=\"'Courier New', monospace\" font-size=\"26\" font-weight=\"bold\" fill=\"#161616\">LIMIT 4 SECONDS</text>\n</svg>\n```",
+  "usage": {
+    "input_tokens": 345,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 3792,
+    "output_tokens_details": {
+      "reasoning_tokens": 3300
+    },
+    "total_tokens": 4137
+  },
+  "prompt_tokens": 345,
+  "completion_tokens": 3792,
+  "elapsed_seconds": 11.63,
+  "estimated_cost_usd": 0.00193
+}

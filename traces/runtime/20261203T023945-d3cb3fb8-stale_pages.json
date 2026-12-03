@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:39:45.446533+00:00",
+  "purpose": "stale_pages",
+  "audit_id": "20261202-213846-a05b68",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "Judge whether these pages look like stale leftovers a visitor should not find.\nStale means past promotions, default or template pages, tests and drafts.\nData: numbered addresses and titles:\n1. https://www.fourstarcargo.com/sample-page/ | Title: Sample Page | Four Star Cargo\nAnswer with only a JSON list of objects with \"number\" and \"reason\" for the pages that look like leftovers a visitor should not find.\nOnly use numbers from the list above. Do not add any other text.",
+  "image_files": [],
+  "response_text": "[{\"number\":1,\"reason\":\"Sample Page is a default WordPress template page\"}]",
+  "prompt_tokens": 114,
+  "completion_tokens": 279,
+  "elapsed_seconds": 5.41,
+  "estimated_cost_usd": 0.000151,
+  "http_status": 200,
+  "error": null
+}

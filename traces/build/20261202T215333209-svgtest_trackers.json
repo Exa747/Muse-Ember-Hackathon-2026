@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T21:53:33.209053-05:00",
+  "purpose": "build",
+  "name": "svgtest_trackers",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "medium",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "You draw ONE evidence card for a website inspection report, as a single SVG image. Return only the SVG code inside one code block, no explanation.\nThe card illustrates one measured problem so that a business owner understands it at a glance, with the same visual weight as a photograph.\nRules for the drawing:\n- Canvas 840 by 640 units. Background: warm off-white paper (#f5f0e6). Colours allowed: near-black ink (#161616), inspection red (#b3261e), mid grey (#8a8578), pale tint (#ede6d8), and green (#2e6b3e) only for something that passed. No gradients, no shadows, no rounded corners larger than 4.\n- Type: headlines in Georgia serif; every number, address and label in a monospace face. Smallest text 22 units.\n- One clear picture idea, drawn large with simple shapes: for example a browser address bar with a warning, a bar measured against a limit line, a list of rows with marks, an envelope with a sender, a search result preview, a calendar date. Not a wall of text: at most 30 words in the whole card.\n- Use ONLY the facts given below. Every number and name in the drawing must come from them. Do not invent anything.\n- No scripts, no links, no images from outside, no foreign objects, no animation. Plain shapes and text only.\n\nTHE PROBLEM\nTitle: Tracking services load before any consent\nWhat was measured:\n- Google Tag Manager contacted before any choice\n- Meta Pixel contacted before any choice\n- TikTok Pixel contacted before any choice\n- Google Analytics contacted before any choice\n- no consent banner was found\n"
+    }
+  ],
+  "response_text": "```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"840\" height=\"640\" viewBox=\"0 0 840 640\">\n<rect x=\"0\" y=\"0\" width=\"840\" height=\"640\" fill=\"#f5f0e6\"/>\n<text x=\"40\" y=\"58\" font-family=\"Georgia, serif\" font-size=\"44\" fill=\"#161616\">Tracking services load</text>\n<text x=\"40\" y=\"106\" font-family=\"Georgia, serif\" font-size=\"44\" fill=\"#161616\">before any consent</text>\n<rect x=\"40\" y=\"124\" width=\"120\" height=\"6\" fill=\"#b3261e\"/>\n<rect x=\"40\" y=\"150\" width=\"760\" height=\"320\" fill=\"#ede6d8\" stroke=\"#161616\" stroke-width=\"3\"/>\n<rect x=\"40\" y=\"150\" width=\"760\" height=\"46\" fill=\"#161616\"/>\n<circle cx=\"70\" cy=\"173\" r=\"9\" fill=\"#f5f0e6\"/>\n<circle cx=\"102\" cy=\"173\" r=\"9\" fill=\"#8a8578\"/>\n<circle cx=\"134\" cy=\"173\" r=\"9\" fill=\"#b3261e\"/>\n<rect x=\"170\" y=\"161\" width=\"460\" height=\"24\" rx=\"4\" fill=\"#f5f0e6\"/>\n<text x=\"770\" y=\"240\" text-anchor=\"end\" font-family=\"Courier New, monospace\" font-size=\"22\" fill=\"#b3261e\">CONTACTED BEFORE ANY CHOICE</text>\n<text x=\"70\" y=\"287\" font-family=\"Courier New, monospace\" font-size=\"26\" fill=\"#161616\">Google Tag Manager</text>\n<circle cx=\"730\" cy=\"278\" r=\"17\" fill=\"none\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n<line x1=\"720\" y1=\"268\" x2=\"740\" y2=\"288\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n<line x1=\"740\" y1=\"268\" x2=\"720\" y2=\"288\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n<line x1=\"70\" y1=\"303\" x2=\"770\" y2=\"303\" stroke=\"#8a8578\" stroke-width=\"1\"/>\n<text x=\"70\" y=\"337\" font-family=\"Courier New, monospace\" font-size=\"26\" fill=\"#161616\">Meta Pixel</text>\n<circle cx=\"730\" cy=\"328\" r=\"17\" fill=\"none\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n<line x1=\"720\" y1=\"318\" x2=\"740\" y2=\"338\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n<line x1=\"740\" y1=\"318\" x2=\"720\" y2=\"338\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n<line x1=\"70\" y1=\"353\" x2=\"770\" y2=\"353\" stroke=\"#8a8578\" stroke-width=\"1\"/>\n<text x=\"70\" y=\"387\" font-family=\"Courier New, monospace\" font-size=\"26\" fill=\"#161616\">TikTok Pixel</text>\n<circle cx=\"730\" cy=\"378\" r=\"17\" fill=\"none\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n<line x1=\"720\" y1=\"368\" x2=\"740\" y2=\"388\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n<line x1=\"740\" y1=\"368\" x2=\"720\" y2=\"388\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n<line x1=\"70\" y1=\"403\" x2=\"770\" y2=\"403\" stroke=\"#8a8578\" stroke-width=\"1\"/>\n<text x=\"70\" y=\"437\" font-family=\"Courier New, monospace\" font-size=\"26\" fill=\"#161616\">Google Analytics</text>\n<circle cx=\"730\" cy=\"428\" r=\"17\" fill=\"none\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n<line x1=\"720\" y1=\"418\" x2=\"740\" y2=\"438\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n<line x1=\"740\" y1=\"418\" x2=\"720\" y2=\"438\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n<rect x=\"40\" y=\"492\" width=\"760\" height=\"108\" rx=\"4\" fill=\"#ede6d8\" stroke=\"#b3261e\" stroke-width=\"3\" stroke-dasharray=\"10 7\"/>\n<text x=\"420\" y=\"556\" text-anchor=\"middle\" font-family=\"Courier New, monospace\" font-size=\"26\" fill=\"#b3261e\">No consent banner was found</text>\n</svg>\n```",
+  "usage": {
+    "input_tokens": 359,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 3900,
+    "output_tokens_details": {
+      "reasoning_tokens": 2806
+    },
+    "total_tokens": 4259
+  },
+  "prompt_tokens": 359,
+  "completion_tokens": 3900,
+  "elapsed_seconds": 11.31,
+  "estimated_cost_usd": 0.001986
+}

@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T21:53:32.790428-05:00",
+  "purpose": "build",
+  "name": "svgtest_meta",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "medium",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "You draw ONE evidence card for a website inspection report, as a single SVG image. Return only the SVG code inside one code block, no explanation.\nThe card illustrates one measured problem so that a business owner understands it at a glance, with the same visual weight as a photograph.\nRules for the drawing:\n- Canvas 840 by 640 units. Background: warm off-white paper (#f5f0e6). Colours allowed: near-black ink (#161616), inspection red (#b3261e), mid grey (#8a8578), pale tint (#ede6d8), and green (#2e6b3e) only for something that passed. No gradients, no shadows, no rounded corners larger than 4.\n- Type: headlines in Georgia serif; every number, address and label in a monospace face. Smallest text 22 units.\n- One clear picture idea, drawn large with simple shapes: for example a browser address bar with a warning, a bar measured against a limit line, a list of rows with marks, an envelope with a sender, a search result preview, a calendar date. Not a wall of text: at most 30 words in the whole card.\n- Use ONLY the facts given below. Every number and name in the drawing must come from them. Do not invent anything.\n- No scripts, no links, no images from outside, no foreign objects, no animation. Plain shapes and text only.\n\nTHE PROBLEM\nTitle: Pages have no description for search engines\nWhat was measured:\n- 3 of 3 inner pages have no search description\n- page title: Products - Example Store\n"
+    }
+  ],
+  "response_text": "```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"840\" height=\"640\" viewBox=\"0 0 840 640\">\n  <rect width=\"840\" height=\"640\" fill=\"#f5f0e6\"/>\n  <text x=\"40\" y=\"72\" font-family=\"Georgia, serif\" font-size=\"44\" font-weight=\"bold\" fill=\"#161616\">Pages have no description</text>\n  <text x=\"40\" y=\"122\" font-family=\"Georgia, serif\" font-size=\"44\" font-weight=\"bold\" fill=\"#161616\">for search engines</text>\n  <rect x=\"40\" y=\"142\" width=\"760\" height=\"6\" fill=\"#b3261e\"/>\n  <text x=\"40\" y=\"186\" font-family=\"'Courier New', monospace\" font-size=\"28\" font-weight=\"bold\" fill=\"#b3261e\">3 OF 3 INNER PAGES</text>\n  <rect x=\"40\" y=\"210\" width=\"760\" height=\"280\" rx=\"4\" fill=\"#ede6d8\" stroke=\"#161616\" stroke-width=\"3\"/>\n  <circle cx=\"728\" cy=\"248\" r=\"20\" fill=\"none\" stroke=\"#161616\" stroke-width=\"4\"/>\n  <line x1=\"743\" y1=\"263\" x2=\"762\" y2=\"282\" stroke=\"#161616\" stroke-width=\"5\"/>\n  <text x=\"70\" y=\"256\" font-family=\"'Courier New', monospace\" font-size=\"22\" fill=\"#8a8578\">SEARCH RESULT</text>\n  <text x=\"70\" y=\"310\" font-family=\"Georgia, serif\" font-size=\"34\" fill=\"#161616\">Products - Example Store</text>\n  <rect x=\"70\" y=\"338\" width=\"700\" height=\"96\" fill=\"#f5f0e6\" stroke=\"#b3261e\" stroke-width=\"3\" stroke-dasharray=\"10 8\"/>\n  <line x1=\"96\" y1=\"360\" x2=\"130\" y2=\"410\" stroke=\"#b3261e\" stroke-width=\"7\"/>\n  <line x1=\"130\" y1=\"360\" x2=\"96\" y2=\"410\" stroke=\"#b3261e\" stroke-width=\"7\"/>\n  <text x=\"164\" y=\"397\" font-family=\"'Courier New', monospace\" font-size=\"34\" font-weight=\"bold\" fill=\"#b3261e\">NO DESCRIPTION</text>\n  <g>\n    <rect x=\"40\" y=\"522\" width=\"240\" height=\"80\" rx=\"4\" fill=\"#ede6d8\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n    <line x1=\"142\" y1=\"542\" x2=\"178\" y2=\"582\" stroke=\"#b3261e\" stroke-width=\"6\"/>\n    <line x1=\"178\" y1=\"542\" x2=\"142\" y2=\"582\" stroke=\"#b3261e\" stroke-width=\"6\"/>\n    <text x=\"56\" y=\"584\" font-family=\"'Courier New', monospace\" font-size=\"22\" fill=\"#161616\">1</text>\n  </g>\n  <g>\n    <rect x=\"300\" y=\"522\" width=\"240\" height=\"80\" rx=\"4\" fill=\"#ede6d8\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n    <line x1=\"402\" y1=\"542\" x2=\"438\" y2=\"582\" stroke=\"#b3261e\" stroke-width=\"6\"/>\n    <line x1=\"438\" y1=\"542\" x2=\"402\" y2=\"582\" stroke=\"#b3261e\" stroke-width=\"6\"/>\n    <text x=\"316\" y=\"584\" font-family=\"'Courier New', monospace\" font-size=\"22\" fill=\"#161616\">2</text>\n  </g>\n  <g>\n    <rect x=\"560\" y=\"522\" width=\"240\" height=\"80\" rx=\"4\" fill=\"#ede6d8\" stroke=\"#b3261e\" stroke-width=\"3\"/>\n    <line x1=\"662\" y1=\"542\" x2=\"698\" y2=\"582\" stroke=\"#b3261e\" stroke-width=\"6\"/>\n    <line x1=\"698\" y1=\"542\" x2=\"662\" y2=\"582\" stroke=\"#b3261e\" stroke-width=\"6\"/>\n    <text x=\"576\" y=\"584\" font-family=\"'Courier New', monospace\" font-size=\"22\" fill=\"#161616\">3</text>\n  </g>\n</svg>\n```",
+  "usage": {
+    "input_tokens": 341,
+    "input_tokens_details": {
+      "cached_tokens": 230
+    },
+    "output_tokens": 3759,
+    "output_tokens_details": {
+      "reasoning_tokens": 2741
+    },
+    "total_tokens": 4100
+  },
+  "prompt_tokens": 341,
+  "completion_tokens": 3759,
+  "elapsed_seconds": 10.89,
+  "estimated_cost_usd": 0.001914
+}

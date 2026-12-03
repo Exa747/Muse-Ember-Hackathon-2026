@@ -164,6 +164,162 @@ _METRICS_JS = r"""
       }
     }
   } catch (e) {}
+  var zoomDisabled = false;
+  try {
+    var viewportMetas = document.querySelectorAll('meta[name="viewport"]');
+    for (var v = 0; v < viewportMetas.length; v++) {
+      var vpContent = (viewportMetas[v].getAttribute("content") || "").toLowerCase();
+      if (!vpContent) continue;
+      var vpParts = vpContent.split(",");
+      for (var vp = 0; vp < vpParts.length; vp++) {
+        var vpKv = vpParts[vp].split("=");
+        if (vpKv.length < 2) continue;
+        var vpKey = (vpKv[0] || "").trim();
+        var vpVal = (vpKv[1] || "").trim();
+        if (vpKey === "user-scalable" && (vpVal === "no" || vpVal === "0")) zoomDisabled = true;
+        if (vpKey === "maximum-scale") {
+          var vpMs = parseFloat(vpVal);
+          if (!isNaN(vpMs) && vpMs < 2) zoomDisabled = true;
+        }
+      }
+    }
+  } catch (e) {}
+  var phonesNotTappable = 0;
+  try {
+    var telDigitsList = [];
+    var telDigitsMap = {};
+    document.querySelectorAll("a[href]").forEach(function(a) {
+      var hrefTel = (a.getAttribute("href") || "").toLowerCase();
+      if (hrefTel.indexOf("tel:") === -1) return;
+      var telDigits = hrefTel.replace(/\D/g, "");
+      if (telDigits && !telDigitsMap[telDigits]) {
+        telDigitsMap[telDigits] = true;
+        telDigitsList.push(telDigits);
+      }
+    });
+    function isTappableDigits(digitsOnly) {
+      if (telDigitsMap[digitsOnly]) return true;
+      for (var td = 0; td < telDigitsList.length; td++) {
+        var tdDigits = telDigitsList[td];
+        if (tdDigits.length >= 10 && digitsOnly.length >= 10) {
+          if (tdDigits.slice(-digitsOnly.length) === digitsOnly) return true;
+          if (digitsOnly.slice(-tdDigits.length) === tdDigits) return true;
+        }
+      }
+      return false;
+    }
+    var phoneText = pageText || "";
+    if (phoneText) {
+      var phoneRe = /\+?\(?\d(?:[\d \t\-().]*\d)?/g;
+      var phoneMatch = null;
+      while ((phoneMatch = phoneRe.exec(phoneText)) !== null) {
+        var rawPhone = (phoneMatch[0] || "").trim();
+        if (!rawPhone) continue;
+        var digitsOnly = rawPhone.replace(/\D/g, "");
+        if (digitsOnly.length > 13) {
+          var pieces = rawPhone.split(/\s+/);
+          if (pieces.length > 1) {
+            for (var pi = 0; pi < pieces.length; pi++) {
+              var pieceDigits = (pieces[pi] || "").replace(/\D/g, "");
+              if (pieceDigits.length < 10 || pieceDigits.length > 13) continue;
+              if (!isTappableDigits(pieceDigits)) phonesNotTappable++;
+            }
+          }
+          continue;
+        }
+        if (digitsOnly.length < 10) continue;
+        if (!isTappableDigits(digitsOnly)) phonesNotTappable++;
+      }
+    }
+  } catch (e) {}
+  var lowContrastTexts = 0;
+  try {
+    function parseColorValue(str) {
+      if (!str) return null;
+      var s = String(str).trim().toLowerCase();
+      if (!s || s === "transparent") return null;
+      if (s.charAt(0) === "#") {
+        var hex = s.slice(1);
+        if (hex.length === 3) {
+          hex = hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2);
+        }
+        if (hex.length === 6 || hex.length === 8) {
+          var hr = parseInt(hex.slice(0, 2), 16);
+          var hg = parseInt(hex.slice(2, 4), 16);
+          var hb = parseInt(hex.slice(4, 6), 16);
+          var ha = hex.length === 8 ? parseInt(hex.slice(6, 8), 16) / 255 : 1;
+          if (!isNaN(hr) && !isNaN(hg) && !isNaN(hb)) return {r: hr, g: hg, b: hb, a: ha};
+        }
+        return null;
+      }
+      var nums = s.match(/[\d.]+/g);
+      if (!nums || nums.length < 3) return null;
+      var cr = parseFloat(nums[0]);
+      var cg = parseFloat(nums[1]);
+      var cb = parseFloat(nums[2]);
+      var ca = nums.length > 3 ? parseFloat(nums[3]) : 1;
+      if (isNaN(cr) || isNaN(cg) || isNaN(cb)) return null;
+      return {r: cr, g: cg, b: cb, a: ca};
+    }
+    function channelLum(v) {
+      var c = v / 255;
+      if (c <= 0.03928) return c / 12.92;
+      return Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+    function luminanceOf(col) {
+      return 0.2126 * channelLum(col.r) + 0.7152 * channelLum(col.g) + 0.0722 * channelLum(col.b);
+    }
+    var evaluatedContrast = 0;
+    var allContrastEls = document.querySelectorAll("body *");
+    for (var ci = 0; ci < allContrastEls.length; ci++) {
+      if (evaluatedContrast >= 200) break;
+      var cel = allContrastEls[ci];
+      if (!isVisible(cel)) continue;
+      var ctag = (cel.tagName || "").toLowerCase();
+      if (ctag === "script" || ctag === "style" || ctag === "noscript" || ctag === "svg" || ctag === "path" || ctag === "circle" || ctag === "rect" || ctag === "head" || ctag === "title") continue;
+      var hasDirectText = false;
+      try {
+        for (var cn = 0; cn < cel.childNodes.length; cn++) {
+          var cnode = cel.childNodes[cn];
+          if (cnode && cnode.nodeType === 3 && (cnode.textContent || "").trim()) { hasDirectText = true; break; }
+        }
+      } catch (e) {}
+      if (!hasDirectText) continue;
+      evaluatedContrast++;
+      var cstyle = null;
+      try { cstyle = window.getComputedStyle(cel); } catch (e) {}
+      if (!cstyle) continue;
+      var cfg = parseColorValue(cstyle.color);
+      if (!cfg) continue;
+      if (cfg.a === 0) continue;
+      var cbg = null;
+      var cnodeEl = cel;
+      while (cnodeEl && cnodeEl !== document) {
+        try {
+          var ccs = window.getComputedStyle(cnodeEl);
+          var cbgCol = ccs ? parseColorValue(ccs.backgroundColor) : null;
+          if (cbgCol && cbgCol.a > 0) { cbg = cbgCol; break; }
+        } catch (e) {}
+        cnodeEl = cnodeEl.parentElement;
+      }
+      if (!cbg) cbg = {r: 255, g: 255, b: 255, a: 1};
+      var cfgEff = cfg;
+      if (cfg.a < 1) {
+        cfgEff = {
+          r: cfg.r * cfg.a + cbg.r * (1 - cfg.a),
+          g: cfg.g * cfg.a + cbg.g * (1 - cfg.a),
+          b: cfg.b * cfg.a + cbg.b * (1 - cfg.a),
+          a: 1
+        };
+      }
+      var cl1 = luminanceOf(cfgEff);
+      var cl2 = luminanceOf(cbg);
+      var clighter = Math.max(cl1, cl2);
+      var cdarker = Math.min(cl1, cl2);
+      var cratio = (clighter + 0.05) / (cdarker + 0.05);
+      if (cratio < 4.5) lowContrastTexts++;
+    }
+  } catch (e) {}
   var lcpSeconds = null;
   try {
     if (typeof window.__lcpMs === "number" && window.__lcpMs > 0) {
@@ -192,6 +348,9 @@ _METRICS_JS = r"""
     duplicate_ids: duplicateIds,
     page_text: pageText.slice(0, 12000),
     privacy_link: privacyLink,
+    zoom_disabled: zoomDisabled,
+    phones_not_tappable: phonesNotTappable,
+    low_contrast_texts: lowContrastTexts,
     lcp_seconds: lcpSeconds,
     dom_nodes: domNodes
   };
@@ -248,6 +407,12 @@ def _empty_result(message):
             "duplicate_ids": 0,
             "page_text": "",
             "privacy_link": "",
+            "zoom_disabled": False,
+            "phones_not_tappable": 0,
+            "low_contrast_texts": 0,
+            "mobile_lcp_seconds": None,
+            "mobile_load_seconds": None,
+            "mobile_timed_out": False,
             "load_seconds": 0.0,
             "lcp_seconds": None,
             "dom_nodes": 0,
@@ -270,6 +435,12 @@ def _empty_result(message):
             "duplicate_ids": 0,
             "page_text": "",
             "privacy_link": "",
+            "zoom_disabled": False,
+            "phones_not_tappable": 0,
+            "low_contrast_texts": 0,
+            "mobile_lcp_seconds": None,
+            "mobile_load_seconds": None,
+            "mobile_timed_out": False,
             "load_seconds": 0.0,
             "lcp_seconds": None,
             "dom_nodes": 0,
@@ -314,7 +485,7 @@ def _tracker_name(host, url_lower):
         return None
 
 
-async def _collect(normalized_url):
+async def _collect_desktop(normalized_url):
     try:
         parsed = urlparse(normalized_url)
         page_host = (parsed.hostname or "").lower()
@@ -440,7 +611,7 @@ async def _collect(normalized_url):
                     return _empty_result(str(exc)[:200] or "Page could not be opened")
 
                 try:
-                    await page.wait_for_timeout(4000)
+                    await page.wait_for_timeout(3000)
                 except Exception:
                     pass
 
@@ -517,6 +688,10 @@ async def _collect(normalized_url):
                     privacy_link = str(data.get("privacy_link") or "")
                 except Exception:
                     privacy_link = ""
+                try:
+                    zoom_value = bool(data.get("zoom_disabled"))
+                except Exception:
+                    zoom_value = False
 
                 def _as_int(key):
                     try:
@@ -540,6 +715,12 @@ async def _collect(normalized_url):
                     "duplicate_ids": _as_int("duplicate_ids"),
                     "page_text": page_text,
                     "privacy_link": privacy_link,
+                    "zoom_disabled": zoom_value,
+                    "phones_not_tappable": _as_int("phones_not_tappable"),
+                    "low_contrast_texts": _as_int("low_contrast_texts"),
+                    "mobile_lcp_seconds": None,
+                    "mobile_load_seconds": None,
+                    "mobile_timed_out": False,
                     "load_seconds": float(round(float(load_seconds), 2)),
                     "lcp_seconds": lcp_seconds,
                     "dom_nodes": int(dom_nodes),
@@ -552,6 +733,136 @@ async def _collect(normalized_url):
                     pass
     except Exception as exc:
         return _empty_result(str(exc)[:200] or "Page could not be opened")
+
+
+async def _collect_mobile(normalized_url):
+    try:
+        async with async_playwright() as pw:
+            browser = await pw.chromium.launch(
+                headless=True,
+                args=["--ignore-certificate-errors", "--disable-dev-shm-usage", "--no-sandbox"],
+            )
+            try:
+                context = await browser.new_context(
+                    viewport={"width": 390, "height": 844},
+                    is_mobile=True,
+                    has_touch=True,
+                    ignore_https_errors=True,
+                    locale="en-US",
+                    user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+                )
+                await guard_async_context(context)
+                page = await context.new_page()
+                try:
+                    await page.add_init_script(_INIT_JS)
+                except Exception:
+                    pass
+                cdp_session = None
+                try:
+                    cdp_session = await context.new_cdp_session(page)
+                except Exception:
+                    cdp_session = None
+                if cdp_session is not None:
+                    try:
+                        await cdp_session.send("Network.enable")
+                    except Exception:
+                        pass
+                    try:
+                        await cdp_session.send(
+                            "Network.emulateNetworkConditions",
+                            {
+                                "offline": False,
+                                "latency": 150,
+                                "downloadThroughput": int(1.6 * 1024 * 1024 / 8),
+                                "uploadThroughput": int(750 * 1024 / 8),
+                            },
+                        )
+                    except Exception:
+                        pass
+                    try:
+                        await cdp_session.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+                    except Exception:
+                        pass
+                mobile_load_seconds = None
+                mobile_timed_out = False
+                try:
+                    _mobile_start = time.perf_counter()
+                    await page.goto(normalized_url, timeout=15000, wait_until="load")
+                    mobile_load_seconds = round(time.perf_counter() - _mobile_start, 2)
+                except Exception as _mobile_exc:
+                    try:
+                        _mobile_elapsed = time.perf_counter() - _mobile_start
+                    except Exception:
+                        _mobile_elapsed = 0.0
+                    _mobile_exc_text = (type(_mobile_exc).__name__ + " " + str(_mobile_exc)).lower()
+                    if "timeout" in _mobile_exc_text or "timed out" in _mobile_exc_text or _mobile_elapsed >= 14:
+                        mobile_timed_out = True
+                    else:
+                        return {"mobile_lcp_seconds": None, "mobile_load_seconds": None, "mobile_timed_out": False}
+                try:
+                    await page.wait_for_timeout(2000)
+                except Exception:
+                    pass
+                mobile_lcp_seconds = None
+                try:
+                    _mobile_data = await page.evaluate(_METRICS_JS)
+                    if isinstance(_mobile_data, dict):
+                        _mobile_raw = _mobile_data.get("lcp_seconds")
+                        if _mobile_raw is not None and not isinstance(_mobile_raw, bool):
+                            mobile_lcp_seconds = round(float(_mobile_raw), 2)
+                except Exception:
+                    mobile_lcp_seconds = None
+                if mobile_lcp_seconds is None:
+                    try:
+                        _extra_mobile = await page.evaluate(
+                            "() => { var lcp = null; try { if (typeof window.__lcpMs === 'number' && window.__lcpMs > 0) { lcp = Math.round((window.__lcpMs / 1000) * 100) / 100; } else { var entries = []; try { entries = performance.getEntriesByType('largest-contentful-paint') || []; } catch (e) {} if (entries && entries.length) { var maxMs = 0; for (var i = 0; i < entries.length; i++) { if (entries[i].startTime > maxMs) maxMs = entries[i].startTime; } if (maxMs > 0) lcp = Math.round((maxMs / 1000) * 100) / 100; } } } catch (e) {} return lcp; }"
+                        )
+                        if _extra_mobile is not None and not isinstance(_extra_mobile, bool):
+                            mobile_lcp_seconds = round(float(_extra_mobile), 2)
+                    except Exception:
+                        pass
+                return {"mobile_lcp_seconds": mobile_lcp_seconds, "mobile_load_seconds": mobile_load_seconds, "mobile_timed_out": bool(mobile_timed_out)}
+            finally:
+                try:
+                    await browser.close()
+                except Exception:
+                    pass
+    except Exception:
+        return {"mobile_lcp_seconds": None, "mobile_load_seconds": None, "mobile_timed_out": False}
+
+
+async def _collect(normalized_url):
+    try:
+        desktop_result, mobile_result = await asyncio.gather(
+            _collect_desktop(normalized_url),
+            _collect_mobile(normalized_url),
+            return_exceptions=True,
+        )
+    except Exception:
+        desktop_result = _empty_result("Page could not be opened")
+        mobile_result = None
+    if not isinstance(desktop_result, dict):
+        if isinstance(desktop_result, Exception):
+            desktop_result = _empty_result(str(desktop_result)[:200] or "Page could not be opened")
+        else:
+            desktop_result = _empty_result("Page could not be opened")
+    mobile_lcp_value = None
+    mobile_load_value = None
+    mobile_timed_out_value = False
+    if isinstance(mobile_result, dict):
+        mobile_lcp_value = mobile_result.get("mobile_lcp_seconds")
+        mobile_load_value = mobile_result.get("mobile_load_seconds")
+        mobile_timed_out_value = mobile_result.get("mobile_timed_out", False)
+    desktop_result["mobile_lcp_seconds"] = mobile_lcp_value
+    desktop_result["mobile_load_seconds"] = mobile_load_value
+    desktop_result["mobile_timed_out"] = bool(mobile_timed_out_value)
+    if "zoom_disabled" not in desktop_result:
+        desktop_result["zoom_disabled"] = False
+    if "phones_not_tappable" not in desktop_result:
+        desktop_result["phones_not_tappable"] = 0
+    if "low_contrast_texts" not in desktop_result:
+        desktop_result["low_contrast_texts"] = 0
+    return desktop_result
 
 
 def run_browser_checks(url):
