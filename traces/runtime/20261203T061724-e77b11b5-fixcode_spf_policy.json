@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T06:17:24.372949+00:00",
+  "purpose": "fixcode_spf_policy",
+  "audit_id": "20261203-011644-e8d713",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "[withheld: third-party site content; 820 characters]",
+  "image_files": [],
+  "response_text": "[withheld: third-party site content; 166 characters]",
+  "prompt_tokens": 190,
+  "completion_tokens": 836,
+  "elapsed_seconds": 3.19,
+  "estimated_cost_usd": 0.000437,
+  "http_status": 200,
+  "error": null
+}

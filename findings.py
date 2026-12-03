@@ -76,11 +76,11 @@ def build_findings(facts):
                 "findings": [],
                 "passed": [],
                 "not_checked": [
-                    {"check": "ssl", "reason": "could not be checked because the needed information is missing."},
-                    {"check": "links", "reason": "could not be checked because the needed information is missing."},
-                    {"check": "pagespeed_mobile", "reason": "could not be checked because the needed information is missing."},
-                    {"check": "render", "reason": "could not be checked because the needed information is missing."},
-                    {"check": "visual", "reason": "could not be checked because the needed information is missing."},
+                    {"check": "ssl", "reason": "the secure connection test returned no result"},
+                    {"check": "links", "reason": "the link test returned no result"},
+                    {"check": "pagespeed_mobile", "reason": "no speed measurement was available: Google PageSpeed did not answer and the local browser measurement returned no result"},
+                    {"check": "render", "reason": "the page could not be opened in the test browser, so the phone screen was not measured"},
+                    {"check": "visual", "reason": "the screenshots could not be judged"},
                 ],
                 "checklist": _fallback_checklist(),
                 "repair_total_low_usd": 0,
@@ -204,6 +204,17 @@ def _bot_wall_reason(data):
         return None
 
 
+def _with_error(base, section):
+    try:
+        if isinstance(section, dict) and section.get("error") is not None:
+            error_text = str(section.get("error"))[:80]
+            if error_text:
+                return base + ": " + error_text
+    except Exception:
+        pass
+    return base
+
+
 def _phone_visual_state(item):
     try:
         if not isinstance(item, dict):
@@ -301,18 +312,18 @@ def _visual_glitch_severity(visual_ok):
 
 def _fallback_checklist():
     reasons = {
-        "ssl_https": "could not be checked because the needed information is missing.",
-        "ssl_cert": "could not be checked because the needed information is missing.",
-        "mobile_viewport_meta": "could not be checked because the needed information is missing.",
-        "mobile_overflow": "could not be checked because the needed information is missing.",
-        "visual_glitch": "could not be checked because the needed information is missing.",
-        "visual_quality": "could not be checked because the needed information is missing.",
-        "pagespeed_mobile": "could not be checked because the needed information is missing.",
-        "quote_path": "could not be checked because the needed information is missing.",
-        "dead_links": "could not be checked because the needed information is missing.",
-        "small_text": "could not be checked because the needed information is missing.",
-        "small_tap_targets": "could not be checked because the needed information is missing.",
-        "images_alt": "could not be checked because the needed information is missing.",
+        "ssl_https": "the secure connection test returned no result",
+        "ssl_cert": "the secure connection test returned no result",
+        "mobile_viewport_meta": "the page could not be opened in the test browser, so the phone screen was not measured",
+        "mobile_overflow": "the page could not be opened in the test browser, so the phone screen was not measured",
+        "visual_glitch": "the screenshots could not be judged",
+        "visual_quality": "the screenshots could not be judged",
+        "pagespeed_mobile": "no speed measurement was available: Google PageSpeed did not answer and the local browser measurement returned no result",
+        "quote_path": "the search for a way to contact the business returned no result",
+        "dead_links": "the link test returned no result",
+        "small_text": "the page could not be opened in the test browser, so the phone screen was not measured",
+        "small_tap_targets": "the page could not be opened in the test browser, so the phone screen was not measured",
+        "images_alt": "the page could not be opened in the test browser, so the phone screen was not measured",
     }
     entries = []
     for check, label, severity in _CHECKLIST_DEFS:
@@ -385,13 +396,13 @@ def _build_checklist(data, findings, passed, not_checked):
                     else:
                         measured_map["ssl_cert"] = "the page does not have a good security certificate"
                 else:
-                    measured_map["ssl_cert"] = nc_reason("ssl", "could not be checked because the needed information is missing.")
+                    measured_map["ssl_cert"] = nc_reason("ssl", _with_error("the secure connection test returned no result", ssl))
             else:
-                reason = nc_reason("ssl", "could not be checked because the needed information is missing.")
+                reason = nc_reason("ssl", _with_error("the secure connection test returned no result", ssl))
                 measured_map["ssl_https"] = reason
                 measured_map["ssl_cert"] = reason
         except Exception:
-            reason = nc_reason("ssl", "could not be checked because the needed information is missing.")
+            reason = nc_reason("ssl", _with_error("the secure connection test returned no result", data_safe.get("ssl")))
             measured_map["ssl_https"] = reason
             measured_map["ssl_cert"] = reason
 
@@ -401,9 +412,9 @@ def _build_checklist(data, findings, passed, not_checked):
             if isinstance(links, dict) and links.get("error") is None and isinstance(links.get("dead"), list):
                 measured_map["dead_links"] = str(len(links.get("dead"))) + " of " + str(_as_int(links.get("checked"), 0)) + " links are broken"
             else:
-                measured_map["dead_links"] = nc_reason("links", "could not be checked because the needed information is missing.")
+                measured_map["dead_links"] = nc_reason("links", _with_error("the link test returned no result", links))
         except Exception:
-            measured_map["dead_links"] = nc_reason("links", "could not be checked because the needed information is missing.")
+            measured_map["dead_links"] = nc_reason("links", _with_error("the link test returned no result", data_safe.get("links")))
 
         # PageSpeed measured.
         try:
@@ -413,9 +424,9 @@ def _build_checklist(data, findings, passed, not_checked):
                 score_text = str(int(score)) if float(score).is_integer() else str(score)
                 measured_map["pagespeed_mobile"] = "the speed on phones is " + score_text + " out of 100"
             else:
-                measured_map["pagespeed_mobile"] = nc_reason("pagespeed_mobile", "could not be checked because the needed information is missing.")
+                measured_map["pagespeed_mobile"] = nc_reason("pagespeed_mobile", _with_error("no speed measurement was available: Google PageSpeed did not answer and the local browser measurement returned no result", pagespeed))
         except Exception:
-            measured_map["pagespeed_mobile"] = nc_reason("pagespeed_mobile", "could not be checked because the needed information is missing.")
+            measured_map["pagespeed_mobile"] = nc_reason("pagespeed_mobile", _with_error("no speed measurement was available: Google PageSpeed did not answer and the local browser measurement returned no result", data_safe.get("pagespeed_mobile")))
 
         # Render measured.
         try:
@@ -438,7 +449,7 @@ def _build_checklist(data, findings, passed, not_checked):
                         else:
                             measured_map["mobile_viewport_meta"] = "the page tells phones how to scale"
                 else:
-                    measured_map["mobile_viewport_meta"] = nc_reason("render", "could not be checked because the needed information is missing.")
+                    measured_map["mobile_viewport_meta"] = nc_reason("render", _with_error("the page could not be opened in the test browser, so the phone screen was not measured", render))
                 phone_viewports = []
                 viewports = render.get("viewports")
                 if isinstance(viewports, list):
@@ -482,7 +493,7 @@ def _build_checklist(data, findings, passed, not_checked):
                     measured_map["small_text"] = str(small_text_count) + " of " + str(len(phone_viewports)) + " phone sizes have text that is too small, with up to " + str(max_small_text) + " pieces of small text"
                     measured_map["small_tap_targets"] = str(small_tap_count) + " of " + str(len(phone_viewports)) + " phone sizes have pieces that are too small to tap, with up to " + str(max_small_tap) + " pieces that are too small to tap"
                 else:
-                    reason = nc_reason("render", "could not be checked because the needed information is missing.")
+                    reason = nc_reason("render", _with_error("the page could not be opened in the test browser, so the phone screen was not measured", render))
                     measured_map["mobile_overflow"] = reason
                     measured_map["small_text"] = reason
                     measured_map["small_tap_targets"] = reason
@@ -490,16 +501,16 @@ def _build_checklist(data, findings, passed, not_checked):
                 if _is_number(images_without_alt):
                     measured_map["images_alt"] = str(_as_int(images_without_alt, 0)) + " of " + str(_as_int(render.get("images_total"), 0)) + " images have no description"
                 else:
-                    measured_map["images_alt"] = nc_reason("render", "could not be checked because the needed information is missing.")
+                    measured_map["images_alt"] = nc_reason("render", _with_error("the page could not be opened in the test browser, so the phone screen was not measured", render))
             else:
-                reason = nc_reason("render", "could not be checked because the needed information is missing.")
+                reason = nc_reason("render", _with_error("the page could not be opened in the test browser, so the phone screen was not measured", render))
                 measured_map["mobile_viewport_meta"] = reason
                 measured_map["mobile_overflow"] = reason
                 measured_map["small_text"] = reason
                 measured_map["small_tap_targets"] = reason
                 measured_map["images_alt"] = reason
         except Exception:
-            reason = nc_reason("render", "could not be checked because the needed information is missing.")
+            reason = nc_reason("render", _with_error("the page could not be opened in the test browser, so the phone screen was not measured", data_safe.get("render")))
             measured_map["mobile_viewport_meta"] = reason
             measured_map["mobile_overflow"] = reason
             measured_map["small_text"] = reason
@@ -523,7 +534,7 @@ def _build_checklist(data, findings, passed, not_checked):
                         except Exception:
                             continue
                 if not visual_ok:
-                    reason = nc_reason("visual", "could not be checked because the needed information is missing.")
+                    reason = nc_reason("visual", "the screenshots could not be judged")
                     measured_map["visual_glitch"] = reason
                     measured_map["visual_quality"] = reason
                 else:
@@ -553,7 +564,7 @@ def _build_checklist(data, findings, passed, not_checked):
                         else:
                             measured_map["visual_quality"] = "the look could not be measured"
         except Exception:
-            reason = nc_reason("visual", "could not be checked because the needed information is missing.")
+            reason = nc_reason("visual", "the screenshots could not be judged")
             measured_map["visual_glitch"] = reason
             measured_map["visual_quality"] = reason
 
@@ -568,9 +579,9 @@ def _build_checklist(data, findings, passed, not_checked):
                 else:
                     measured_map["quote_path"] = "a way to get in touch was found"
             else:
-                measured_map["quote_path"] = "could not be checked because the needed information is missing."
+                measured_map["quote_path"] = nc_reason("quote_path", _with_error("the search for a way to contact the business returned no result", quote_path))
         except Exception:
-            measured_map["quote_path"] = "could not be checked because the needed information is missing."
+            measured_map["quote_path"] = nc_reason("quote_path", _with_error("the search for a way to contact the business returned no result", data_safe.get("quote_path")))
 
         entries = []
         for check, label, severity in _CHECKLIST_DEFS:
@@ -585,11 +596,16 @@ def _build_checklist(data, findings, passed, not_checked):
             effective_severity = severity
             if check == "visual_glitch" and check in finding_checks:
                 effective_severity = visual_glitch_severity
+            raw_measured = str(measured_map.get(check, "could not be checked."))
+            if raw_measured.startswith(("the secure connection test returned no result", "the link test returned no result", "no speed measurement was available", "the page could not be opened in the test browser", "the screenshots could not be judged", "the search for a way to contact the business returned no result")):
+                measured_value = raw_measured
+            else:
+                measured_value = _clean_screen_names(raw_measured)
             entries.append(
                 {
                     "label": label,
                     "status": status,
-                    "measured": _clean_screen_names(str(measured_map.get(check, "could not be checked."))),
+                    "measured": measured_value,
                     "severity": effective_severity,
                     "category": _CATEGORIES.get(check, "Accessibility"),
                 }
@@ -676,13 +692,13 @@ def _build_findings_impl(facts):
     try:
         ssl = data.get("ssl")
         if not isinstance(ssl, dict):
-            add_not_checked("ssl", "could not be checked because the needed information is missing.")
+            add_not_checked("ssl", "the secure connection test returned no result")
         elif ssl.get("error") is not None:
-            add_not_checked("ssl", "could not be checked because the needed information is missing.")
+            add_not_checked("ssl", _with_error("the secure connection test returned no result", ssl))
         else:
             https = ssl.get("https")
             if not isinstance(https, bool):
-                add_not_checked("ssl", "could not be checked because the needed information is missing.")
+                add_not_checked("ssl", "the secure connection test returned no result")
             else:
                 redirects = _as_int(ssl.get("redirects"), 0)
                 if https is False:
@@ -706,19 +722,19 @@ def _build_findings_impl(facts):
                         else:
                             add_passed("ssl_cert")
     except Exception:
-        add_not_checked("ssl", "could not be checked because the needed information is missing.")
+        add_not_checked("ssl", _with_error("the secure connection test returned no result", data.get("ssl") if isinstance(data, dict) else None))
 
     # Links section.
     try:
         links = data.get("links")
         if not isinstance(links, dict):
-            add_not_checked("links", "could not be checked because the needed information is missing.")
+            add_not_checked("links", "the link test returned no result")
         elif links.get("error") is not None:
-            add_not_checked("links", "could not be checked because the needed information is missing.")
+            add_not_checked("links", _with_error("the link test returned no result", links))
         else:
             dead = links.get("dead")
             if not isinstance(dead, list):
-                add_not_checked("links", "could not be checked because the needed information is missing.")
+                add_not_checked("links", "the link test returned no result")
             else:
                 checked = _as_int(links.get("checked"), 0)
                 if len(dead) >= 1:
@@ -776,19 +792,19 @@ def _build_findings_impl(facts):
                 else:
                     add_passed("dead_links")
     except Exception:
-        add_not_checked("links", "could not be checked because the needed information is missing.")
+        add_not_checked("links", _with_error("the link test returned no result", data.get("links") if isinstance(data, dict) else None))
 
     # PageSpeed section.
     try:
         pagespeed = data.get("pagespeed_mobile")
         if not isinstance(pagespeed, dict):
-            add_not_checked("pagespeed_mobile", "could not be checked because the needed information is missing.")
+            add_not_checked("pagespeed_mobile", "no speed measurement was available: Google PageSpeed did not answer and the local browser measurement returned no result")
         elif pagespeed.get("error") is not None:
-            add_not_checked("pagespeed_mobile", "could not be checked because the needed information is missing.")
+            add_not_checked("pagespeed_mobile", _with_error("no speed measurement was available: Google PageSpeed did not answer and the local browser measurement returned no result", pagespeed))
         else:
             score = pagespeed.get("score")
             if not _is_number(score):
-                add_not_checked("pagespeed_mobile", "could not be checked because the needed information is missing.")
+                add_not_checked("pagespeed_mobile", "no speed measurement was available: Google PageSpeed did not answer and the local browser measurement returned no result")
             elif float(score) < 90:
                 score_text = str(int(score)) if float(score).is_integer() else str(score)
                 proof = ["the speed on phones is " + score_text + " out of 100"]
@@ -801,16 +817,16 @@ def _build_findings_impl(facts):
             else:
                 add_passed("pagespeed_mobile")
     except Exception:
-        add_not_checked("pagespeed_mobile", "could not be checked because the needed information is missing.")
+        add_not_checked("pagespeed_mobile", _with_error("no speed measurement was available: Google PageSpeed did not answer and the local browser measurement returned no result", data.get("pagespeed_mobile") if isinstance(data, dict) else None))
 
     # Render section.
     phone_viewports = []
     try:
         render = data.get("render")
         if not isinstance(render, dict):
-            add_not_checked("render", "could not be checked because the needed information is missing.")
+            add_not_checked("render", "the page could not be opened in the test browser, so the phone screen was not measured")
         elif render.get("error") is not None:
-            add_not_checked("render", "could not be checked because the needed information is missing.")
+            add_not_checked("render", _with_error("the page could not be opened in the test browser, so the phone screen was not measured", render))
         else:
             viewport_meta = render.get("viewport_meta")
             if isinstance(viewport_meta, bool):
@@ -936,7 +952,7 @@ def _build_findings_impl(facts):
                 else:
                     add_passed("images_alt")
     except Exception:
-        add_not_checked("render", "could not be checked because the needed information is missing.")
+        add_not_checked("render", _with_error("the page could not be opened in the test browser, so the phone screen was not measured", data.get("render") if isinstance(data, dict) else None))
 
     # Visual section.
     try:
@@ -953,7 +969,7 @@ def _build_findings_impl(facts):
         if bot_reason_visual is not None:
             add_not_checked("visual", bot_reason_visual)
         elif not visual_ok:
-            add_not_checked("visual", "could not be checked because the needed information is missing.")
+            add_not_checked("visual", "the screenshots could not be judged")
         else:
             broken = []
             for item in visual_ok:
@@ -1029,15 +1045,15 @@ def _build_findings_impl(facts):
                     else:
                         add_passed("visual_quality")
     except Exception:
-        add_not_checked("visual", "could not be checked because the needed information is missing.")
+        add_not_checked("visual", "the screenshots could not be judged")
 
     # Quote path section.
     try:
         quote_path = data.get("quote_path")
         if not isinstance(quote_path, dict):
-            add_not_checked("quote_path", "could not be checked because the needed information is missing.")
+            add_not_checked("quote_path", "the search for a way to contact the business returned no result")
         elif quote_path.get("error") is not None:
-            add_not_checked("quote_path", "could not be checked because the needed information is missing.")
+            add_not_checked("quote_path", _with_error("the search for a way to contact the business returned no result", quote_path))
         else:
             found = quote_path.get("found")
             if isinstance(found, bool):

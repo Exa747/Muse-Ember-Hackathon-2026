@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T06:17:34.194904+00:00",
+  "purpose": "report_es_summary",
+  "audit_id": "20261203-011643-a942ae",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "[withheld: third-party site content; 8927 characters]",
+  "image_files": [],
+  "response_text": "[withheld: third-party site content; 606 characters]",
+  "prompt_tokens": 2053,
+  "completion_tokens": 935,
+  "elapsed_seconds": 3.54,
+  "estimated_cost_usd": 0.000673,
+  "http_status": 200,
+  "error": null
+}

@@ -488,6 +488,30 @@ def _digits(value):
     return re.sub(r"\D", "", _safe_str(value))
 
 
+def _says_goal_proven(text):
+    try:
+        low = re.sub(r"\s+", " ", _safe_str(text).lower()).strip()
+        if not low:
+            return False
+        neg_phrases = ["not proven", "not proved", "not reached", "not achieved", "not accomplished", "not met", "not satisfied", "not completed", "not complete", "not done", "not fulfilled", "never proven", "never proved", "never reached", "never achieved", "cannot reach", "cannot prove", "could not reach", "could not prove", "unable to reach", "unable to prove", "failed to reach", "failed to prove", "goal not", "not yet proven", "not yet reached"]
+        for _np in neg_phrases:
+            if _np in low:
+                return False
+        if re.search(r"\bnot\b[^.!?]{0,20}\b(proven|proved|reached|achieved|accomplished|met|satisfied|completed|complete|done|fulfilled)\b", low):
+            return False
+        if re.search(r"\bgoal\b[^.!?]{0,50}\b(proven|proved|reached|achieved|accomplished|met|satisfied|completed|complete|done|fulfilled)\b", low):
+            return True
+        if re.search(r"\b(proven|proved|reached|achieved|accomplished|completed|fulfilled)\b[^.!?]{0,30}\bgoal\b", low):
+            return True
+        if re.search(r"\bgoal\b[^.!?]{0,30}\b(proven|proved)\b", low):
+            return True
+        if low.startswith("proven:") or low.startswith("proven ") or low.startswith("proved:") or low.startswith("proved "):
+            return True
+        return False
+    except Exception:
+        return False
+
+
 def _verify_evidence(evidence, texts, links, urls):
     try:
         ev = _safe_str(evidence)
@@ -548,6 +572,45 @@ def _verify_evidence(evidence, texts, links, urls):
                 for cand_text in re.findall(r"\d[\d\s\-\(\)]{6,}\d", blob_all):
                     if _digits(cand_text) == ev_digits:
                         return True
+        try:
+            _norm_blob = re.sub(r"\s+", " ", blob_text.lower())
+            _norm_blob_nospace = re.sub(r"\s+", "", _norm_blob)
+            def _norm_piece(s):
+                return re.sub(r"\s+", " ", _safe_str(s).lower()).strip()
+            _pieces = []
+            for _m in re.finditer(r'"([^"]+)"', ev):
+                _pieces.append(_m.group(1))
+            for _m in re.finditer("\u201c([^\u201d]+)\u201d", ev):
+                _pieces.append(_m.group(1))
+            for _m in re.finditer("\u00ab([^\u00bb]+)\u00bb", ev):
+                _pieces.append(_m.group(1))
+            for _piece in _pieces:
+                if len(_piece.strip()) >= 3:
+                    _np = _norm_piece(_piece)
+                    if _np and _np in _norm_blob:
+                        return True
+            for _m in re.finditer(r"\b[A-Z][A-Z0-9]{1,}\b(?:\s+[A-Z][A-Z0-9]{1,}\b)+", ev):
+                _np = _norm_piece(_m.group(0))
+                if _np and _np in _norm_blob:
+                    return True
+            for _m in re.finditer("[$\u00a3\u20ac\u00a5]\\s*\\d[\\d,]*(?:\\.\\d+)?", ev):
+                _np = _norm_piece(_m.group(0))
+                if _np and _np in _norm_blob:
+                    return True
+                _np_ns = re.sub(r"\s+", "", _np)
+                if _np_ns and _np_ns in _norm_blob_nospace:
+                    return True
+            _ev_words = re.findall(r"[A-Za-z0-9']+", ev.lower())
+            _blob_words = re.findall(r"[A-Za-z0-9']+", blob_text.lower())
+            if len(_ev_words) >= 4 and _blob_words:
+                _blob_grams = set()
+                for _i in range(len(_blob_words) - 3):
+                    _blob_grams.add(tuple(_blob_words[_i:_i + 4]))
+                for _i in range(len(_ev_words) - 3):
+                    if tuple(_ev_words[_i:_i + 4]) in _blob_grams:
+                        return True
+        except Exception:
+            pass
     except Exception:
         pass
     return False
@@ -555,6 +618,7 @@ def _verify_evidence(evidence, texts, links, urls):
 
 def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="", visitor_goal="get in touch to ask for a price", time_budget=24, max_pages=8):
     start = time.monotonic()
+    budget_start = None
     error = None
     calls = 0
     model_cost = 0.0
@@ -572,6 +636,7 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
     home_url = ""
     links_found = 0
     last_evidence = ""
+    any_goal_claimed = False
     evidence_candidates = []
     last_ledger = ""
     per_page_counter = {}
@@ -629,6 +694,10 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
     def _build_result():
         _collect_reading()
         elapsed = _elapsed()
+        try:
+            budget_used = float(elapsed - (budget_start - start)) if budget_start is not None else 0.0
+        except Exception:
+            budget_used = 0.0
         total_cost = round(model_cost + reading_cost_total, 6)
         pages_list = []
         for rec in records:
@@ -705,9 +774,9 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
                 home_issues.append({"what": remark.get("what", ""), "where": remark.get("where", ""), "severity": remark.get("severity", "")})
         home = {"quality_score": home_judgment.get("quality_score", 0), "looks_broken": bool(home_judgment.get("looks_broken", False)), "first_impression": home_judgment.get("first_impression", ""), "issues": home_issues}
         if not first_view_done:
-            shopper = {"ran": False, "concluded": False, "goal": visitor_goal, "reached_goal": False, "evidence": "", "evidence_verified": False, "stuck_reason": "", "steps_taken": 0, "steps": [], "calls": 0, "estimated_cost_usd": 0.0, "elapsed_seconds": elapsed, "error": "the session ran out of time before it could conclude"}
+            shopper = {"ran": False, "concluded": False, "goal": visitor_goal, "reached_goal": False, "evidence": "", "evidence_verified": False, "claimed_unverified": False, "stuck_reason": "", "steps_taken": 0, "steps": [], "calls": 0, "estimated_cost_usd": 0.0, "elapsed_seconds": elapsed, "error": "the session ran out of time before it could conclude"}
             more_pages = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": error}
-            return {"shopper": shopper, "more_pages": more_pages, "home": {"quality_score": 0, "looks_broken": False, "first_impression": "", "issues": []}, "ledger": [], "withdrawn": [], "pages_opened": 0, "calls": 0, "estimated_cost_usd": 0.0, "elapsed_seconds": elapsed, "error": error}
+            return {"shopper": shopper, "more_pages": more_pages, "home": {"quality_score": 0, "looks_broken": False, "first_impression": "", "issues": []}, "ledger": [], "withdrawn": [], "pages_opened": 0, "calls": 0, "estimated_cost_usd": 0.0, "elapsed_seconds": elapsed, "error": error, "budget_seconds_used": budget_used}
         first_passed = ""
         blob_texts = "\n".join(visited_texts)
         for cand_ev, cand_flag in evidence_candidates:
@@ -723,11 +792,32 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
         reached = bool(first_passed)
         verified = bool(first_passed)
         try:
+            _model_claimed = bool(any_goal_claimed)
+        except Exception:
+            _model_claimed = False
+        if not _model_claimed:
+            try:
+                for _cand_ev, _cand_flag in evidence_candidates:
+                    if _cand_flag:
+                        _model_claimed = True
+                        break
+            except Exception:
+                pass
+        if not _model_claimed:
+            try:
+                if _says_goal_proven(last_ledger):
+                    _model_claimed = True
+            except Exception:
+                pass
+        claimed_unverified = bool(_model_claimed and not reached)
+        try:
             _finished_flag = bool(model_finished)
         except Exception:
             _finished_flag = False
-        concluded = bool(_finished_flag or reached)
+        concluded = bool(_finished_flag or reached or claimed_unverified)
         if reached:
+            stuck = ""
+        elif claimed_unverified:
             stuck = ""
         elif last_ledger:
             raw_stuck = last_ledger.strip()
@@ -750,9 +840,9 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
             shopper_error = error
             shopper_ran = True
             shopper_reached = reached
-        shopper = {"ran": shopper_ran, "concluded": concluded, "goal": visitor_goal, "reached_goal": shopper_reached, "evidence": first_passed, "evidence_verified": bool(verified), "stuck_reason": stuck, "steps_taken": int(len(steps)), "steps": list(steps), "calls": int(calls), "estimated_cost_usd": round(float(model_cost), 6), "elapsed_seconds": elapsed, "error": shopper_error}
+        shopper = {"ran": shopper_ran, "concluded": concluded, "goal": visitor_goal, "reached_goal": shopper_reached, "evidence": first_passed, "evidence_verified": bool(verified), "claimed_unverified": bool(claimed_unverified), "stuck_reason": stuck, "steps_taken": int(len(steps)), "steps": list(steps), "calls": int(calls), "estimated_cost_usd": round(float(model_cost), 6), "elapsed_seconds": elapsed, "error": shopper_error}
         more_pages = {"links_found": int(links_found), "pages": pages_list, "calls": int(reading_calls_total), "estimated_cost_usd": round(float(reading_cost_total), 6), "error": error}
-        return {"shopper": shopper, "more_pages": more_pages, "home": home, "ledger": list(ledger), "withdrawn": list(withdrawn_list), "pages_opened": int(len(page_order)), "calls": int(calls), "estimated_cost_usd": round(float(total_cost), 6), "elapsed_seconds": elapsed, "error": error}
+        return {"shopper": shopper, "more_pages": more_pages, "home": home, "ledger": list(ledger), "withdrawn": list(withdrawn_list), "pages_opened": int(len(page_order)), "calls": int(calls), "estimated_cost_usd": round(float(total_cost), 6), "elapsed_seconds": elapsed, "error": error, "budget_seconds_used": budget_used}
 
     browser = None
     context = None
@@ -812,6 +902,7 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
                 step_filename = "shopper_step_1.png"
                 step_path = os.path.join(out_dir, step_filename) if out_dir else step_filename
                 _screenshot(page, step_path)
+                budget_start = time.monotonic()
                 _save_page_shot(page, out_dir, step_path, "page_1.png")
                 steps.append({"n": 1, "action": "opened the site", "url": home_url, "image": step_filename})
                 last_screenshot = step_filename
@@ -838,7 +929,7 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
                 except Exception:
                     _tb_init = 24.0
                 try:
-                    _remaining_init = _tb_init - (time.monotonic() - start)
+                    _remaining_init = _tb_init - (time.monotonic() - (budget_start if budget_start is not None else start))
                 except Exception:
                     _remaining_init = _tb_init
                 if _remaining_init <= 6:
@@ -907,6 +998,8 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
                     goal_reached_val = args.get("goal_reached", False)
                     if not isinstance(goal_reached_val, bool):
                         goal_reached_val = bool(goal_reached_val)
+                    if goal_reached_val:
+                        any_goal_claimed = True
                     withdraw_arg = args.get("withdraw", [])
                     if not isinstance(withdraw_arg, list):
                         withdraw_arg = []
@@ -1004,7 +1097,8 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
                         tb = float(time_budget)
                     except Exception:
                         tb = 24.0
-                    if (time.monotonic() - start) > tb:
+                    _now_check = time.monotonic()
+                    if (((_now_check - budget_start) if budget_start is not None else 0.0) > tb) or ((_now_check - start) > (tb + 25)):
                         needs_conclusion = True
                         conclusion_call_id = call_id
                         conclusion_response_id = response_id
@@ -1328,7 +1422,7 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
                         output_text = _RETRY_TEXT
                     step_counter = action_n
                     try:
-                        _remaining_now = tb - (time.monotonic() - start)
+                        _remaining_now = tb - (time.monotonic() - (budget_start if budget_start is not None else start))
                     except Exception:
                         _remaining_now = tb
                     if _remaining_now <= 6:
@@ -1423,6 +1517,8 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
                         c_goal_reached = c_args.get("goal_reached", False)
                         if not isinstance(c_goal_reached, bool):
                             c_goal_reached = bool(c_goal_reached)
+                        if c_goal_reached:
+                            any_goal_claimed = True
                         c_withdraw = c_args.get("withdraw", [])
                         if not isinstance(c_withdraw, list):
                             c_withdraw = []

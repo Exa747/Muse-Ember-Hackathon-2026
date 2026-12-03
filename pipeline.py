@@ -41,6 +41,7 @@ from attribution import attribute_findings, count_sources
 
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
+STEP_TIMEOUT_SECONDS = 300
 
 
 def run_audit(url, pagespeed_timeout=20):
@@ -160,9 +161,9 @@ def run_audit(url, pagespeed_timeout=20):
                 _is_demo = False
             def _run_catalog_guarded():
                 try:
-                    _bot_res = _fut_bot.result(timeout=45)
+                    _bot_res = _fut_bot.result(timeout=STEP_TIMEOUT_SECONDS)
                 except (_FuturesTimeoutError, TimeoutError):
-                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "timed out"}
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "stopped after 300 seconds"}
                 except Exception as _exc:
                     _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
                 try:
@@ -173,12 +174,12 @@ def run_audit(url, pagespeed_timeout=20):
                     return {"error": "bot wall detected"}
                 if _is_demo:
                     return {"error": "demo host"}
-                return read_catalog(url, audit_id)
+                return read_catalog(url, audit_id, time_budget=STEP_TIMEOUT_SECONDS)
             def _run_wordpress_guarded():
                 try:
-                    _bot_res = _fut_bot.result(timeout=45)
+                    _bot_res = _fut_bot.result(timeout=STEP_TIMEOUT_SECONDS)
                 except (_FuturesTimeoutError, TimeoutError):
-                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "timed out"}
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "stopped after 300 seconds"}
                 except Exception as _exc:
                     _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
                 try:
@@ -190,9 +191,9 @@ def run_audit(url, pagespeed_timeout=20):
                 return check_wordpress(url)
             def _run_sitewide_chain_guarded():
                 try:
-                    _bot_res = _fut_bot.result(timeout=45)
+                    _bot_res = _fut_bot.result(timeout=STEP_TIMEOUT_SECONDS)
                 except (_FuturesTimeoutError, TimeoutError):
-                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "timed out"}
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "stopped after 300 seconds"}
                 except Exception as _exc:
                     _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
                 try:
@@ -203,7 +204,7 @@ def run_audit(url, pagespeed_timeout=20):
                     return {"sitewide": {"error": "bot wall detected"}, "reading": {"error": "bot wall detected"}}
                 if _is_demo:
                     return {"sitewide": {"error": "demo host"}, "reading": {"error": "demo host"}}
-                _sw_res = run_sitewide(url)
+                _sw_res = run_sitewide(url, time_budget=STEP_TIMEOUT_SECONDS)
                 _rd_res = read_extra(url, _sw_res, audit_id)
                 return {"sitewide": _sw_res, "reading": _rd_res}
             _catalog_executor = ThreadPoolExecutor(max_workers=1)
@@ -217,10 +218,7 @@ def run_audit(url, pagespeed_timeout=20):
                 _fut_ps = _executor.submit(run_pagespeed, url, pagespeed_timeout)
             _browser_gate_done = False
             try:
-                _gate_remaining = 12.0 - float(time.perf_counter() - _stage_a_start_perf)
-                if _gate_remaining < 0.0:
-                    _gate_remaining = 0.0
-                _browser_gate_result = _fut_browser.result(timeout=_gate_remaining)
+                _browser_gate_result = _fut_browser.result(timeout=STEP_TIMEOUT_SECONDS)
                 _browser_gate_done = True
             except Exception:
                 pass
@@ -229,10 +227,10 @@ def run_audit(url, pagespeed_timeout=20):
             _site_what = ""
             _site_goal = _site_profile["visitor_goal"]
             try:
-                _profile_browser = _fut_browser.result(timeout=8)
+                _profile_browser = _fut_browser.result(timeout=STEP_TIMEOUT_SECONDS)
                 _profile_seo = None
                 try:
-                    _profile_seo = _fut_seo.result(timeout=3)
+                    _profile_seo = _fut_seo.result(timeout=STEP_TIMEOUT_SECONDS)
                 except Exception:
                     _profile_seo = None
                 def _profile_find(_src, _keys):
@@ -278,7 +276,7 @@ def run_audit(url, pagespeed_timeout=20):
                 _profile_executor = ThreadPoolExecutor(max_workers=1)
                 try:
                     _fut_profile = _profile_executor.submit(classify_site, url, _profile_title, _profile_desc, _profile_text, audit_id)
-                    _profile_result = _fut_profile.result(timeout=8)
+                    _profile_result = _fut_profile.result(timeout=STEP_TIMEOUT_SECONDS)
                 finally:
                     try:
                         _profile_executor.shutdown(wait=False)
@@ -305,9 +303,9 @@ def run_audit(url, pagespeed_timeout=20):
             _fut_render = _executor.submit(run_render_checks, url, run_dir)
             def _run_explore_guarded():
                 try:
-                    _bot_res = _fut_bot.result(timeout=45)
+                    _bot_res = _fut_bot.result(timeout=STEP_TIMEOUT_SECONDS)
                 except (_FuturesTimeoutError, TimeoutError):
-                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "timed out"}
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "stopped after 300 seconds"}
                 except Exception as _exc:
                     _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
                 try:
@@ -316,7 +314,7 @@ def run_audit(url, pagespeed_timeout=20):
                     _bot_det = False
                 if _bot_det:
                     return {"shopper": {"ran": False, "error": "bot wall detected"}, "more_pages": {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "bot wall detected"}, "home": {}, "ledger": [], "withdrawn": [], "pages_opened": 0, "calls": 0, "estimated_cost_usd": 0.0}
-                return explore_site(url, run_dir, audit_id, _site_type, _site_what, _site_goal, time_budget=20)
+                return explore_site(url, run_dir, audit_id, _site_type, _site_what, _site_goal, time_budget=STEP_TIMEOUT_SECONDS)
             _fut_explore = _explore_executor.submit(_run_explore_guarded)
             _site_brief = ""
             try:
@@ -336,7 +334,7 @@ def run_audit(url, pagespeed_timeout=20):
                         _brief_browser_src = None
                 _brief_seo_src = None
                 try:
-                    _brief_seo_src = _fut_seo.result(timeout=3)
+                    _brief_seo_src = _fut_seo.result(timeout=STEP_TIMEOUT_SECONDS)
                 except Exception:
                     _brief_seo_src = None
                 def _brief_find(_src, _keys):
@@ -398,63 +396,63 @@ def run_audit(url, pagespeed_timeout=20):
                 _site_brief = ""
             _fut_crawl_early = None
             try:
-                _http_result = _fut_http.result(timeout=45)
+                _http_result = _fut_http.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
-                _http_result = {"error": "timed out"}
+                _http_result = {"error": "stopped after 300 seconds"}
             except Exception as _exc:
                 _http_result = {"error": str(_exc)}
             try:
-                _render_result = _fut_render.result(timeout=45)
+                _render_result = _fut_render.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
-                _render_result = {"error": "timed out"}
+                _render_result = {"error": "stopped after 300 seconds"}
             except Exception as _exc:
                 _render_result = {"error": str(_exc)}
             try:
-                _bot_wall_result = _fut_bot.result(timeout=45)
+                _bot_wall_result = _fut_bot.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
-                _bot_wall_result = {"detected": False, "reason": "", "http_status": 0, "error": "timed out"}
+                _bot_wall_result = {"detected": False, "reason": "", "http_status": 0, "error": "stopped after 300 seconds"}
             except Exception as _exc:
                 _bot_wall_result = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
             try:
-                _seo_result = _fut_seo.result(timeout=45)
+                _seo_result = _fut_seo.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
-                _seo_result = {"error": "timed out"}
+                _seo_result = {"error": "stopped after 300 seconds"}
             except Exception as _exc:
                 _seo_result = {"error": str(_exc)}
             try:
-                _trust_result = _fut_trust.result(timeout=45)
+                _trust_result = _fut_trust.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
-                _trust_result = {"error": "timed out"}
+                _trust_result = {"error": "stopped after 300 seconds"}
             except Exception as _exc:
                 _trust_result = {"error": str(_exc)}
             try:
-                _browser_result = _fut_browser.result(timeout=45)
+                _browser_result = _fut_browser.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
-                _browser_result = {"error": "timed out"}
+                _browser_result = {"error": "stopped after 300 seconds"}
             except Exception as _exc:
                 _browser_result = {"error": str(_exc)}
             try:
-                _tls_result = _fut_tls.result(timeout=45)
+                _tls_result = _fut_tls.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
-                _tls_result = {"error": "timed out"}
+                _tls_result = {"error": "stopped after 300 seconds"}
             except Exception as _exc:
                 _tls_result = {"error": str(_exc)}
             if _is_demo:
                 _software_result = {"error": "demo host"}
             else:
                 try:
-                    _software_result = _fut_software.result(timeout=45)
+                    _software_result = _fut_software.result(timeout=STEP_TIMEOUT_SECONDS)
                 except (_FuturesTimeoutError, TimeoutError):
-                    _software_result = {"error": "timed out"}
+                    _software_result = {"error": "stopped after 300 seconds"}
                 except Exception as _exc:
                     _software_result = {"error": str(_exc)}
             if _is_local:
                 _pagespeed_result = {"score": None, "top_issues": [], "error": "not reachable from the public internet"}
             else:
                 try:
-                    _pagespeed_result = _fut_ps.result(timeout=45)
+                    _pagespeed_result = _fut_ps.result(timeout=STEP_TIMEOUT_SECONDS)
                 except (_FuturesTimeoutError, TimeoutError):
-                    _pagespeed_result = {"error": "timed out"}
+                    _pagespeed_result = {"error": "stopped after 300 seconds"}
                 except Exception as _exc:
                     _pagespeed_result = {"error": str(_exc)}
         finally:
@@ -548,21 +546,21 @@ def run_audit(url, pagespeed_timeout=20):
             _fut_privacy = _executor_v.submit(review_privacy_policy, _privacy_link_value, audit_id)
             if _fut_visual is not None:
                 try:
-                    _visual = _fut_visual.result(timeout=60)
+                    _visual = _fut_visual.result(timeout=STEP_TIMEOUT_SECONDS)
                 except (_FuturesTimeoutError, TimeoutError):
                     _visual = []
                 except Exception:
                     _visual = []
             try:
-                _content_result = _fut_content.result(timeout=40)
+                _content_result = _fut_content.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
-                _content_result = {"error": "timed out"}
+                _content_result = {"error": "stopped after 300 seconds"}
             except Exception as _exc:
                 _content_result = {"error": str(_exc)}
             try:
-                _privacy_result = _fut_privacy.result(timeout=40)
+                _privacy_result = _fut_privacy.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
-                _privacy_result = {"error": "timed out"}
+                _privacy_result = {"error": "stopped after 300 seconds"}
             except Exception as _exc:
                 _privacy_result = {"error": str(_exc)}
         finally:
@@ -599,17 +597,15 @@ def run_audit(url, pagespeed_timeout=20):
         _exploration = {"ledger": [], "withdrawn": [], "home": {}, "pages_opened": 0}
         if _fut_explore is not None:
             try:
-                _wait_explore = 24.0 - float(time.perf_counter() - _stage_b_start_perf)
-                if _wait_explore < 0.0:
-                    _wait_explore = 0.0
+                _wait_explore = STEP_TIMEOUT_SECONDS
                 _explore_result = _fut_explore.result(timeout=_wait_explore)
             except Exception as _exc:
                 if _fut_explore.done():
                     _shopper_result = {"ran": False, "error": str(_exc)}
                     _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
                 else:
-                    _shopper_result = {"ran": False, "error": "did not finish in time"}
-                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "did not finish in time"}
+                    _shopper_result = {"ran": False, "error": "stopped after 300 seconds"}
+                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "stopped after 300 seconds"}
                     _explore_still_running = True
         if not isinstance(_explore_result, dict):
             _explore_result = {}
@@ -633,37 +629,31 @@ def run_audit(url, pagespeed_timeout=20):
         _more_pages = _crawl_result
         if _fut_catalog is not None:
             try:
-                _wait_catalog = 22.0 - float(time.perf_counter() - _stage_b_start_perf)
-                if _wait_catalog < 0.0:
-                    _wait_catalog = 0.0
+                _wait_catalog = STEP_TIMEOUT_SECONDS
                 _catalog_result = _fut_catalog.result(timeout=_wait_catalog)
             except Exception as _exc:
                 if _fut_catalog.done():
                     _catalog_result = {"error": str(_exc)}
                 else:
-                    _catalog_result = {"error": "did not finish in time"}
+                    _catalog_result = {"error": "stopped after 300 seconds"}
         if not isinstance(_catalog_result, dict):
             _catalog_result = {"error": "not available"}
         facts["catalog"] = _catalog_result
         if _fut_wordpress is not None:
             try:
-                _wait_wordpress = 22.0 - float(time.perf_counter() - _stage_b_start_perf)
-                if _wait_wordpress < 0.0:
-                    _wait_wordpress = 0.0
+                _wait_wordpress = STEP_TIMEOUT_SECONDS
                 _wordpress_result = _fut_wordpress.result(timeout=_wait_wordpress)
             except Exception as _exc:
                 if _fut_wordpress.done():
                     _wordpress_result = {"error": str(_exc)}
                 else:
-                    _wordpress_result = {"error": "did not finish in time"}
+                    _wordpress_result = {"error": "stopped after 300 seconds"}
         if not isinstance(_wordpress_result, dict):
             _wordpress_result = {"error": "not available"}
         facts["wordpress"] = _wordpress_result
         if _fut_sitewide_chain is not None:
             try:
-                _wait_chain = 22.0 - float(time.perf_counter() - _stage_b_start_perf)
-                if _wait_chain < 0.0:
-                    _wait_chain = 0.0
+                _wait_chain = STEP_TIMEOUT_SECONDS
                 _chain_result = _fut_sitewide_chain.result(timeout=_wait_chain)
                 if isinstance(_chain_result, dict):
                     _sw_val = _chain_result.get("sitewide")
@@ -684,8 +674,8 @@ def run_audit(url, pagespeed_timeout=20):
                     _sitewide_result = {"error": str(_exc)}
                     _reading_result = {"error": str(_exc)}
                 else:
-                    _sitewide_result = {"error": "did not finish in time"}
-                    _reading_result = {"error": "did not finish in time"}
+                    _sitewide_result = {"error": "stopped after 300 seconds"}
+                    _reading_result = {"error": "stopped after 300 seconds"}
         if not isinstance(_sitewide_result, dict):
             _sitewide_result = {"error": "not available"}
         if not isinstance(_reading_result, dict):
@@ -1135,55 +1125,55 @@ def run_audit(url, pagespeed_timeout=20):
             _fut_en = _executor2.submit(write_report, facts, "en", audit_id)
             _fut_es = _executor2.submit(write_report, facts, "es", audit_id)
             _fut_fix = _executor2.submit(write_fix_patches, _findings_list, url, audit_id)
-            _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links, visual_issues=_visual_issues, visual_screenshot=_visual_screenshot, quote_targets=_quote_targets, time_budget=15)
+            _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links, visual_issues=_visual_issues, visual_screenshot=_visual_screenshot, quote_targets=_quote_targets, time_budget=STEP_TIMEOUT_SECONDS)
             _fut_cards = _executor2.submit(draw_cards, _cards_findings, run_dir, audit_id, _skip_checks)
             _fut_cards_es = _executor2.submit(draw_cards, _cards_findings, run_dir, audit_id, _skip_checks, language="es")
             _fut_pick_en = _executor2.submit(pick_top_takes, _findings_list, [], url, "en", audit_id)
             _fut_pick_es = _executor2.submit(pick_top_takes, _findings_list, [], url, "es", audit_id)
             try:
-                _rep_en = _fut_en.result(timeout=75)
+                _rep_en = _fut_en.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
-                _rep_en = {"error": "timed out"}
+                _rep_en = {"error": "stopped after 300 seconds"}
             except Exception as _exc:
                 _rep_en = {"error": str(_exc)}
             try:
-                _rep_es = _fut_es.result(timeout=75)
+                _rep_es = _fut_es.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
-                _rep_es = {"error": "timed out"}
+                _rep_es = {"error": "stopped after 300 seconds"}
             except Exception as _exc:
                 _rep_es = {"error": str(_exc)}
             try:
-                _fix_result = _fut_fix.result(timeout=60)
+                _fix_result = _fut_fix.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
                 _fix_result = {}
             except Exception:
                 _fix_result = {}
             try:
-                _evidence_result = _fut_evidence.result(timeout=18)
+                _evidence_result = _fut_evidence.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
                 _evidence_result = {}
             except Exception:
                 _evidence_result = {}
             try:
-                _cards_result = _fut_cards.result(timeout=18)
+                _cards_result = _fut_cards.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
                 _cards_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
             except Exception:
                 _cards_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
             try:
-                _cards_es_result = _fut_cards_es.result(timeout=18)
+                _cards_es_result = _fut_cards_es.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
                 _cards_es_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
             except Exception:
                 _cards_es_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
             try:
-                _pick_en_result = _fut_pick_en.result(timeout=75)
+                _pick_en_result = _fut_pick_en.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
                 _pick_en_result = {}
             except Exception:
                 _pick_en_result = {}
             try:
-                _pick_es_result = _fut_pick_es.result(timeout=75)
+                _pick_es_result = _fut_pick_es.result(timeout=STEP_TIMEOUT_SECONDS)
             except (_FuturesTimeoutError, TimeoutError):
                 _pick_es_result = {}
             except Exception:
@@ -1257,7 +1247,7 @@ def run_audit(url, pagespeed_timeout=20):
             pass
         if _explore_still_running and _fut_explore is not None:
             try:
-                _late_explore_result = _fut_explore.result(timeout=10)
+                _late_explore_result = _fut_explore.result(timeout=0)
                 _explore_still_running = False
                 if isinstance(_late_explore_result, dict) and _late_explore_result:
                     _explore_result = dict(_late_explore_result)
@@ -1327,12 +1317,10 @@ def run_audit(url, pagespeed_timeout=20):
         try:
             def _run_translate_guarded():
                 _strings = collect_strings(result)
-                return translate_strings(_strings, audit_id)
+                return translate_strings(_strings, audit_id, time_budget=STEP_TIMEOUT_SECONDS)
             _fut_translate = _translate_executor.submit(_run_translate_guarded)
             try:
-                _wait_translate = 18.0 - float(time.perf_counter() - _translate_start)
-                if _wait_translate < 0.0:
-                    _wait_translate = 0.0
+                _wait_translate = STEP_TIMEOUT_SECONDS
                 _translate_result = _fut_translate.result(timeout=_wait_translate)
             except Exception:
                 _translate_result = {"map": {}, "calls": 0, "estimated_cost_usd": 0.0}
@@ -1353,14 +1341,14 @@ def run_audit(url, pagespeed_timeout=20):
         try:
             if _fut_ver_en is not None:
                 try:
-                    _ver_en = _fut_ver_en.result(timeout=40)
+                    _ver_en = _fut_ver_en.result(timeout=STEP_TIMEOUT_SECONDS)
                 except (_FuturesTimeoutError, TimeoutError):
                     _ver_en = dict(_verify_default)
                 except Exception:
                     _ver_en = dict(_verify_default)
             if _fut_ver_es is not None:
                 try:
-                    _ver_es = _fut_ver_es.result(timeout=40)
+                    _ver_es = _fut_ver_es.result(timeout=STEP_TIMEOUT_SECONDS)
                 except (_FuturesTimeoutError, TimeoutError):
                     _ver_es = dict(_verify_default)
                 except Exception:

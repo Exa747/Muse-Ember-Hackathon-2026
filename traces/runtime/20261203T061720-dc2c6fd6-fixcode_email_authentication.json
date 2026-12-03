@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T06:17:20.575668+00:00",
+  "purpose": "fixcode_email_authentication",
+  "audit_id": "20261203-011644-e8d713",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "[withheld: third-party site content; 915 characters]",
+  "image_files": [],
+  "response_text": "[withheld: third-party site content; 230 characters]",
+  "prompt_tokens": 202,
+  "completion_tokens": 726,
+  "elapsed_seconds": 2.6,
+  "estimated_cost_usd": 0.000383,
+  "http_status": 200,
+  "error": null
+}

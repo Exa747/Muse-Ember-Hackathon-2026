@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T06:17:32.971514+00:00",
+  "purpose": "fixcode_wordpress_core",
+  "audit_id": "20261203-011643-a942ae",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "[withheld: third-party site content; 838 characters]",
+  "image_files": [],
+  "response_text": "[withheld: third-party site content; 179 characters]",
+  "prompt_tokens": 200,
+  "completion_tokens": 515,
+  "elapsed_seconds": 2.28,
+  "estimated_cost_usd": 0.000277,
+  "http_status": 200,
+  "error": null
+}

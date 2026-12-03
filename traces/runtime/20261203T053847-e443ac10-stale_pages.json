@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T05:38:47.114078+00:00",
+  "purpose": "stale_pages",
+  "audit_id": "20261203-003836-90ddf3",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "Judge whether these pages look like stale leftovers a visitor should not find.\nStale means past promotions, default or template pages, tests and drafts.\nData: numbered addresses and titles:\n1. https://arielsjewelry.com/products/roulette-men-s-pendant-in-14k-yellow-gold-with-cz | Title: Men's Roulette Medallion Pendant with Stones – Ariel's Jewelry\n2. https://arielsjewelry.com/products/women-s-fancy-18k-gold-necklace | Title: Women’s Fancy Italian Mesh Style Necklace In 18K Gold – Ariel's Jewelry\n3. https://arielsjewelry.com/products/women-s-fancy-bracelet-in-18k-yellow-gold-1 | Title: Women’s Fancy Popcorn Mesh Style Bracelet – Ariel's Jewelry\n4. https://arielsjewelry.com/products/invicta-mens-pro-diver-watch-15286-gold-tone-with-diamond-accents | Title: Invicta Men's Pro Diver Watch 15286 Gold Tone with Diamond Accents – Ariel's Jewelry\n5. https://arielsjewelry.com/products/invicta-womens-angel-watch-14321-gold-tone-stainless-steel | Title: Invicta Women's Angel Watch 14321 Gold-tone Stainless Steel – Ariel's Jewelry\n6. https://arielsjewelry.com/products/gold-membership-premium-level | Title: Gold Membership (Premium Level) – Ariel's Jewelry\n7. https://arielsjewelry.com/products/diamond-bangle-0-75-ct-tw-14k-white-gold-1 | Title: Diamond Bangle 0.75 ct tw 14k White Gold – Ariel's Jewelry\n8. https://arielsjewelry.com/products/diamond-bangle-1-ct-tw-14k-white-gold-1 | Title: Diamond Bangle 1 ct tw 14k White Gold – Ariel's Jewelry\nAnswer with only a JSON list of objects with \"number\" and \"reason\" for the pages that look like leftovers a visitor should not find.\nOnly use numbers from the list above. Do not add any other text.",
+  "image_files": [],
+  "response_text": "[]",
+  "prompt_tokens": 477,
+  "completion_tokens": 419,
+  "elapsed_seconds": 2.05,
+  "estimated_cost_usd": 0.000257,
+  "http_status": 200,
+  "error": null
+}

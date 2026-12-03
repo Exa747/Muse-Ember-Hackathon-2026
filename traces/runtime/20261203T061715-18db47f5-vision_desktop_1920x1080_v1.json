@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-12-03T06:17:15.391374+00:00",
+  "purpose": "vision_desktop_1920x1080_v1",
+  "audit_id": "20261203-011644-e8d713",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "[withheld: third-party site content; 2286 characters]",
+  "image_files": [
+    "runs/20261203-011644-e8d713/desktop_1920x1080.png"
+  ],
+  "response_text": "[withheld: third-party site content; 900 characters]",
+  "prompt_tokens": 3217,
+  "completion_tokens": 927,
+  "elapsed_seconds": 5.46,
+  "estimated_cost_usd": 0.000785,
+  "http_status": 200,
+  "error": null
+}

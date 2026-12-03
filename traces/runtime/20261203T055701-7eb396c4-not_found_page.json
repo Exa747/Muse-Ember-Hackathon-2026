@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T05:57:01.324460+00:00",
+  "purpose": "not_found_page",
+  "audit_id": "20261203-005652-fe1dc7",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "Judge whether this not-found page is helpful.\nStatus: 404\nData: number of links on the page: 162\nPage text:\n404 Not Found – Ariel's Jewelry Skip to content Your cart is empty Continue shopping Have an account? Log in to check out faster. Shopping cart Loading... Add note Add note Gift wrap You attempted to add a gift-wrapping script to your shopping cart, but it won't work because you don't have a link list with handle gift-wrapping which, in turn, contains a link to your gift-wrapping product. Please review the steps outlined here . Shipping Country United States --- Afghanistan Åland Islands Albania Algeria Andorra Angola Anguilla Antigua & Barbuda Argentina Armenia Aruba Ascension Island Australia Austria Azerbaijan Bahamas Bahrain Bangladesh Barbados Belarus Belgium Belize Benin Bermuda Bhutan Bolivia Bosnia & Herzegovina Botswana Brazil British Indian Ocean Territory British Virgin Islands Brunei Bulgaria Burkina Faso Burundi Cambodia Cameroon Canada Cape Verde Caribbean Netherlands Cayman Islands Central African Republic Chad Chile China Christmas Island Cocos (Keeling) Islands Colombia Comoros Congo - Brazzaville Congo - Kinshasa Cook Islands Costa Rica Croatia Curaçao Cyprus Czechia Côte d’Ivoire Denmark Djibouti Dominica Dominican Republic Ecuador Egypt El Salvador Equatorial Guinea Eritrea Estonia Eswatini Ethiopia Falkland Islands Faroe Islands Fiji Finland France French Guiana French Polynesia French Southern Territories Gabon Gambia Georgia Germany Ghana Gibraltar Greece Greenland Grenada Guadeloupe Guatemala Guernsey Guinea Guinea-Bissau Guyana Haiti Honduras Hong Kon\nHelpful means the page tells the visitor plainly the page is missing and offers a way on, such as navigation, search or links to the main sections.\nAnswer with only a JSON object with \"helpful\" (true when helpful, false otherwise) and \"reason\" (one plain sentence).\nDo not add any other text.",
+  "image_files": [],
+  "response_text": "{\"helpful\": true, \"reason\": \"The page clearly states 404 Not Found and provides links to continue shopping and navigate the site.\"}",
+  "prompt_tokens": 377,
+  "completion_tokens": 340,
+  "elapsed_seconds": 2.09,
+  "estimated_cost_usd": 0.000208,
+  "http_status": 200,
+  "error": null
+}
