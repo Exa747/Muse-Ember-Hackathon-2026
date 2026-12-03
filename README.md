@@ -1,6 +1,6 @@
 # Website QA Auditor Lite
 
-Paste a website URL into a local web page and get a plain-language QA report for a non-technical small-business owner, in English and Spanish, with how to fix each problem, an expandable technical detail, a rough cost range per fix, and a repair-or-rebuild recommendation.
+Paste a website URL into a local web page and get a plain-language QA report for a non-technical small-business owner, in English and Spanish.
 
 Solo entry for the Muse Ember Hackathon, prize track: Scale the Real World.
 
@@ -10,92 +10,94 @@ Code measures, Muse Ember judges and summarizes. Ember never invents findings; e
 
 ## How it works
 
-1. The owner pastes a website URL into the local web page.
-2. Code measures the site, with no AI, as listed in "What code measures" below.
-3. Muse Ember looks at each of the 6 screenshots, in 6 parallel calls, and returns a structured judgment.
-4. Then 2 parallel calls write the owner report in English and Spanish from the measured facts.
-5. That is 8 Ember calls per audit.
+The interface is styled as a printed inspection report.
 
-Files in this repository:
+1. Code measures the site with no AI.
+2. Ember looks at each of the 6 screenshots like a human web designer and a customer, in 6 parallel calls, and returns a structured judgment.
+3. All at the same time, 2 calls write the owner report in English and Spanish from the measured facts, and one call per finding writes a ready-to-paste code fix as a senior web developer would. The report includes how to fix each problem, an expandable technical detail, a rough cost range per fix, and a repair-or-rebuild recommendation.
+4. Finally, 2 calls fact-check both reports against the measured facts and list any unsupported claim.
 
-- app.py - local web interface
-- pipeline.py - runs one audit
-- checks_http.py - measurement
-- checks_render.py - measurement
-- pagespeed.py - measurement
-- findings.py - severity and cost rules
-- vision.py - Ember looks at screenshots
-- report.py - Ember writes the report
-- ember_client.py - the only place that calls Ember; writes the trace
-- demo_sites/broken/index.html - a deliberately flawed test page
+On the demo page that is 18 Ember calls per audit: 6 looking, 2 writing, 8 fixing, 2 checking.
 
 ## What code measures
 
-No AI is used for these checks.
+Code measures, with no AI:
 
 - HTTPS, certificate and redirects
 - Up to 40 links checked for dead links
 - Contact or quote path: phone link, email link, form, contact words in English and Spanish
 - Google PageSpeed mobile score
-- Rendering in headless Chromium at 6 screen sizes:
-  - Phones: 360x800, 390x844, 414x896
-  - Desktops: 1366x768, 1536x864, 1920x1080
-- For the rendering checks: horizontal overflow, elements wider than the screen, tiny text, tiny tap targets, viewport meta tag, images without alt text
+- Rendering in headless Chromium at 6 screen sizes: phones 360x800, 390x844, 414x896; desktops 1366x768, 1536x864, 1920x1080, with horizontal overflow, elements wider than the screen, tiny text, tiny tap targets, viewport meta tag, images without alt text
 
 ## What Ember judges
 
-What Ember does, what code cannot do:
+Ember looks at each of the 6 screenshots like a human web designer and a customer, in 6 parallel calls, and returns a structured judgment: looks broken or not, quality score 1 to 10, first impression, visible issues.
 
-- Looks at each of the 6 screenshots like a human web designer and a customer, in 6 parallel calls.
-- Returns a structured judgment for each screenshot: looks broken or not, quality score 1 to 10, first impression, visible issues.
-- Then 2 parallel calls write the owner report in English and Spanish from the measured facts.
-- That is 8 Ember calls per audit.
+Then, all at the same time, 2 calls write the owner report in English and Spanish from the measured facts and one call per finding writes a ready-to-paste code fix as a senior web developer would.
 
-Why Ember: a page can have valid CSS and still look broken or cheap; only looking at the rendered screen finds that. Eight model calls per site only makes sense at Ember's price and speed.
+Finally, 2 calls fact-check both reports against the measured facts and list any unsupported claim.
 
-Runtime model: muse-ember-1.0 only, through the Meta Model API Responses endpoint https://api.meta.ai/v1/responses . No other AI model runs in the app.
+Why Ember: a page can have valid CSS and still look broken or cheap; only looking at the rendered screen finds that. Eighteen model calls per site, most of them in parallel, only makes sense at Ember's price and speed.
 
 ## Measured numbers
 
 Measured run on Dec 2, 2026 against the built-in flawed demo page:
 
-- 26.3 seconds end to end
-- 8 Ember calls
-- 0.009074 USD of Ember tokens
+- 25.0 seconds end to end
+- 18 Ember calls
+- 0.0154 USD of Ember tokens
 - 8 findings
+- A code fix written for all 8
+- The fact-check found 0 unsupported claims in both languages
 
 Prices used: 0.10 USD per million input tokens, 0.50 USD per million output tokens.
 
 ## Run it
 
-Requirements: Python 3.11 or newer.
+Requires Python 3.11 or newer.
 
     pip install -r requirements.txt
+
     python -m playwright install chromium
 
 Copy .env.example to .env and paste your Meta Model API key as MODEL_API_KEY.
 
     python app.py
 
-Open http://127.0.0.1:5055
+Open http://127.0.0.1:5055 .
 
 The key is read only from the environment or .env; .env is in .gitignore.
 
 ## Trace and proof of Ember usage
 
+Runtime model: muse-ember-1.0 only, through the Meta Model API Responses endpoint https://api.meta.ai/v1/responses . No other AI model runs in the app.
+
 - traces/build/ has one JSON file per build call (full prompt, full reply, tokens, seconds, cost).
 - traces/runtime/ has one JSON file per runtime call.
 - traces/ledger.jsonl has one line per call; the sum of estimated_cost_usd is the total spent.
-
-Runtime model: muse-ember-1.0 only, through the Meta Model API Responses endpoint https://api.meta.ai/v1/responses . No other AI model runs in the app. ember_client.py is the only place that calls Ember; it writes the trace.
 
 ## How this was built
 
 Every file in this repository was generated by muse-ember-1.0 from small written specifications, sent in parallel by an orchestration script that is not part of the app. The orchestration and the specifications were prepared by the participant with an AI coding assistant; that assistant wrote no file in this repository. Every build prompt and reply is in traces/build/.
 
+Files:
+
+- app.py (local web interface)
+- pipeline.py (runs one audit)
+- checks_http.py, checks_render.py, pagespeed.py (measurement)
+- findings.py (severity and cost rules)
+- vision.py (Ember looks at screenshots)
+- report.py (Ember writes the report)
+- fixes.py (Ember writes a code fix per finding)
+- verify.py (Ember fact-checks the report)
+- url_guard.py (refuses local and private addresses)
+- ember_client.py (the only place that calls Ember; writes the trace)
+- demo_sites/broken/index.html (a deliberately flawed test page)
+
 ## Limits
 
 - Local tool, binds to 127.0.0.1 only.
+- The app refuses addresses that are not http or https and addresses on private or local networks, and answers only requests made to 127.0.0.1:5055.
 - Cost ranges are rough estimates set in findings.py and are not quotes.
 - PageSpeed can time out or be rate limited, in which case the report says it was not checked.
 - Screenshots show the first screen only.

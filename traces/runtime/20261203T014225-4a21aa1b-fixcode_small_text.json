@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T01:42:25.607501+00:00",
+  "purpose": "fixcode_small_text",
+  "audit_id": "20261202-204213-f9399a",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: small_text\nMeasured fact: 3 phone screen size(s) have up to 35 small text element(s), above the limit of 5.\nSite address: http://127.0.0.1:5055/demo-broken/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n<style>\\n@media (max-width: 767px) {\\n  body, body * { font-size: max(14px, 1em) !important; }\\n  body h1 { font-size: 2em !important; }\\n  body h2 { font-size: 1.5em !important; }\\n  body h3 { font-size: 1.25em !important; }\\n}\\n</style>\", \"where\": \"Add this to the page head of the main HTML file.\"}",
+  "prompt_tokens": 176,
+  "completion_tokens": 1860,
+  "elapsed_seconds": 5.34,
+  "estimated_cost_usd": 0.000948,
+  "http_status": 200,
+  "error": null
+}

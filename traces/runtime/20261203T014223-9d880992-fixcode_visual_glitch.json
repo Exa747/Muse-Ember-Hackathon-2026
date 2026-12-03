@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T01:42:23.302403+00:00",
+  "purpose": "fixcode_visual_glitch",
+  "audit_id": "20261202-204213-f9399a",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_glitch\nMeasured fact: 6 screen size(s) look broken: phone_360x800, phone_390x844, phone_414x896, desktop_1366x768, desktop_1536x864, desktop_1920x1080, with issues including Yellow banner overlaps and obscures the business name in the top header., Text on the right edge is cut off and not fully visible., Body text is very small and light grey, making it hard to read..\nSite address: http://127.0.0.1:5055/demo-broken/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"*{box-sizing:border-box}\\nhtml,body{max-width:100%;overflow-x:hidden}\\nbody{font-size:17px;line-height:1.6;color:#222}\\np,li,span,a{font-size:1rem;color:#222}\\nimg,video,iframe,table{max-width:100%;height:auto}\\ndiv,section,header,main{max-width:100%;overflow-wrap:break-word;word-wrap:break-word}\\n[class*=\\\"banner\\\"],.banner{position:relative!important;top:0!important;z-index:1!important;margin:0 0 8px}\\nheader,[class*=\\\"header\\\"]{position:relative;z-index:2;padding-top:8px;padding-bottom:8px}\\nheader h1,header h2,[class*=\\\"header\\\"] h1,[class*=\\\"header\\\"] h2{color:#111;position:relative;z-index:3}\", \"where\": \"Apply this in the main stylesheet loaded by the page head.\"}",
+  "prompt_tokens": 247,
+  "completion_tokens": 1091,
+  "elapsed_seconds": 3.04,
+  "estimated_cost_usd": 0.00057,
+  "http_status": 200,
+  "error": null
+}

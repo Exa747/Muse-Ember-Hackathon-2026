@@ -56,7 +56,7 @@ def build_findings(facts):
                 "rebuild_low_usd": REBUILD_LOW_USD,
                 "rebuild_high_usd": REBUILD_HIGH_USD,
                 "recommendation": "repair",
-                "recommendation_reason": "Repair cost starts at 0 USD with 0 SUPER_HIGH findings, so repair is recommended.",
+                "recommendation_reason": "Repair cost starts at $0 to $0 with 0 critical findings, so repair is recommended.",
             }
         except Exception:
             return {
@@ -68,7 +68,7 @@ def build_findings(facts):
                 "rebuild_low_usd": 1500,
                 "rebuild_high_usd": 5000,
                 "recommendation": "repair",
-                "recommendation_reason": "Repair cost starts at 0 USD with 0 SUPER_HIGH findings, so repair is recommended.",
+                "recommendation_reason": "Repair cost starts at $0 to $0 with 0 critical findings, so repair is recommended.",
             }
 
 
@@ -90,6 +90,13 @@ def _as_int(value, default=0):
         return default
 
 
+def _format_money(value):
+    try:
+        return "$" + format(_as_int(value, 0), ",d")
+    except Exception:
+        return "$0"
+
+
 def _build_findings_impl(facts):
     findings = []
     passed = []
@@ -98,11 +105,15 @@ def _build_findings_impl(facts):
     def add_finding(check, severity, fact):
         try:
             low, high = COST_TABLE[check]
+            clean_fact = str(fact)
+            clean_fact = clean_fact.replace("SUPER_HIGH", "critical")
+            clean_fact = clean_fact.replace("MEDIUM", "important")
+            clean_fact = clean_fact.replace("LOW", "minor")
             findings.append(
                 {
                     "check": check,
                     "severity": severity,
-                    "fact": fact,
+                    "fact": clean_fact,
                     "cost_low_usd": int(low),
                     "cost_high_usd": int(high),
                 }
@@ -496,21 +507,25 @@ def _build_findings_impl(facts):
         if recommendation == "rebuild":
             recommendation_reason = (
                 "Repair cost starts at "
-                + str(repair_total_low_usd)
-                + " USD with "
+                + _format_money(repair_total_low_usd)
+                + " to "
+                + _format_money(repair_total_high_usd)
+                + " with "
                 + str(super_high_count)
-                + " SUPER_HIGH findings, so a rebuild is recommended."
+                + " critical findings, so a rebuild is recommended."
             )
         else:
             recommendation_reason = (
                 "Repair cost starts at "
-                + str(repair_total_low_usd)
-                + " USD with "
+                + _format_money(repair_total_low_usd)
+                + " to "
+                + _format_money(repair_total_high_usd)
+                + " with "
                 + str(super_high_count)
-                + " SUPER_HIGH findings, so repair is recommended."
+                + " critical findings, so repair is recommended."
             )
     except Exception:
-        recommendation_reason = "Repair cost starts at 0 USD with 0 SUPER_HIGH findings, so repair is recommended."
+        recommendation_reason = "Repair cost starts at $0 to $0 with 0 critical findings, so repair is recommended."
 
     return {
         "findings": findings,

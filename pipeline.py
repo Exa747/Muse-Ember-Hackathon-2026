@@ -13,6 +13,8 @@ from pagespeed import run_pagespeed
 from vision import judge_viewports
 from findings import build_findings
 from report import write_report
+from fixes import write_fix_patches
+from verify import verify_report
 
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
@@ -25,8 +27,11 @@ def run_audit(url, pagespeed_timeout=40):
     _run_dir = RUNS_DIR
     _facts = {}
     _reports = {"en": {"error": "not available"}, "es": {"error": "not available"}}
-    _step_seconds = {"measure": 0.0, "vision": 0.0, "report": 0.0}
+    _step_seconds = {"measure": 0.0, "vision": 0.0, "report": 0.0, "verify": 0.0}
     _visual = []
+    _fix_code = {}
+    _verify_default = {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}
+    _verification = {"en": dict(_verify_default), "es": dict(_verify_default)}
     try:
         try:
             _url = str(url).strip() if url is not None else ""
@@ -131,9 +136,18 @@ def run_audit(url, pagespeed_timeout=40):
         _report_start = time.perf_counter()
         _rep_en = {"error": "not available"}
         _rep_es = {"error": "not available"}
-        with ThreadPoolExecutor(max_workers=2) as _executor2:
+        _fix_result = {}
+        _findings_list = []
+        try:
+            _fl = facts.get("findings")
+            if isinstance(_fl, list):
+                _findings_list = _fl
+        except Exception:
+            _findings_list = []
+        with ThreadPoolExecutor(max_workers=3) as _executor2:
             _fut_en = _executor2.submit(write_report, facts, "en", audit_id)
             _fut_es = _executor2.submit(write_report, facts, "es", audit_id)
+            _fut_fix = _executor2.submit(write_fix_patches, _findings_list, url, audit_id)
             try:
                 _rep_en = _fut_en.result()
             except Exception as _exc:
@@ -142,10 +156,37 @@ def run_audit(url, pagespeed_timeout=40):
                 _rep_es = _fut_es.result()
             except Exception as _exc:
                 _rep_es = {"error": str(_exc)}
+            try:
+                _fix_result = _fut_fix.result()
+            except Exception:
+                _fix_result = {}
+        if not isinstance(_fix_result, dict):
+            _fix_result = {}
+        _fix_code = _fix_result
         _reports = {"en": _rep_en, "es": _rep_es}
         reports = _reports
         _step_seconds["report"] = float(time.perf_counter() - _report_start)
-        _ember_calls = 2
+        _verify_start = time.perf_counter()
+        _ver_en = dict(_verify_default)
+        _ver_es = dict(_verify_default)
+        with ThreadPoolExecutor(max_workers=2) as _executor3:
+            _fut_ver_en = _executor3.submit(verify_report, facts, _rep_en, audit_id)
+            _fut_ver_es = _executor3.submit(verify_report, facts, _rep_es, audit_id)
+            try:
+                _ver_en = _fut_ver_en.result()
+            except Exception:
+                _ver_en = dict(_verify_default)
+            try:
+                _ver_es = _fut_ver_es.result()
+            except Exception:
+                _ver_es = dict(_verify_default)
+        if not isinstance(_ver_en, dict):
+            _ver_en = dict(_verify_default)
+        if not isinstance(_ver_es, dict):
+            _ver_es = dict(_verify_default)
+        _verification = {"en": _ver_en, "es": _ver_es}
+        _step_seconds["verify"] = float(time.perf_counter() - _verify_start)
+        _ember_calls = 4
         _cost_total = 0.0
         try:
             _ok_count = 0
@@ -160,13 +201,38 @@ def run_audit(url, pagespeed_timeout=40):
                                 _cost_total += float(_v)
                             except Exception:
                                 pass
-            _ember_calls = int(_ok_count + 2)
+            _fix_count = int(len(_fix_code)) if isinstance(_fix_code, dict) else 0
+            _ember_calls = int(_ok_count + 2 + _fix_count + 2)
         except Exception:
-            _ember_calls = 2
+            _ember_calls = 4
+            _fix_count = int(len(_fix_code)) if isinstance(_fix_code, dict) else 0
         try:
             for _rep in (_rep_en, _rep_es):
                 if isinstance(_rep, dict):
                     _v = _rep.get("estimated_cost_usd")
+                    if _v is not None and not isinstance(_v, bool):
+                        try:
+                            _cost_total += float(_v)
+                        except Exception:
+                            pass
+        except Exception:
+            pass
+        try:
+            if isinstance(_fix_code, dict):
+                for _entry in _fix_code.values():
+                    if isinstance(_entry, dict):
+                        _v = _entry.get("estimated_cost_usd")
+                        if _v is not None and not isinstance(_v, bool):
+                            try:
+                                _cost_total += float(_v)
+                            except Exception:
+                                pass
+        except Exception:
+            pass
+        try:
+            for _ver in (_ver_en, _ver_es):
+                if isinstance(_ver, dict):
+                    _v = _ver.get("estimated_cost_usd")
                     if _v is not None and not isinstance(_v, bool):
                         try:
                             _cost_total += float(_v)
@@ -186,12 +252,15 @@ def run_audit(url, pagespeed_timeout=40):
                 "measure": float(_step_seconds["measure"]),
                 "vision": float(_step_seconds["vision"]),
                 "report": float(_step_seconds["report"]),
+                "verify": float(_step_seconds.get("verify", 0.0)),
             },
             "ember_calls": int(_ember_calls),
             "ember_cost_usd": round(float(_cost_total), 6),
             "model": "muse-ember-1.0",
             "facts": facts,
             "reports": reports,
+            "fix_code": _fix_code,
+            "verification": _verification,
         }
         try:
             run_dir.mkdir(parents=True, exist_ok=True)
@@ -216,6 +285,10 @@ def run_audit(url, pagespeed_timeout=40):
                 _facts = {}
             if not isinstance(_reports, dict) or "en" not in _reports or "es" not in _reports:
                 _reports = {"en": {"error": str(_exc)}, "es": {"error": str(_exc)}}
+            if not isinstance(_fix_code, dict):
+                _fix_code = {}
+            if not isinstance(_verification, dict) or "en" not in _verification or "es" not in _verification:
+                _verification = {"en": dict(_verify_default), "es": dict(_verify_default)}
             _ok_count = 0
             _cost_total = 0.0
             if isinstance(_visual, list):
@@ -237,6 +310,28 @@ def run_audit(url, pagespeed_timeout=40):
                             _cost_total += float(_v)
                         except Exception:
                             pass
+            try:
+                for _entry in _fix_code.values():
+                    if isinstance(_entry, dict):
+                        _v = _entry.get("estimated_cost_usd")
+                        if _v is not None and not isinstance(_v, bool):
+                            try:
+                                _cost_total += float(_v)
+                            except Exception:
+                                pass
+            except Exception:
+                pass
+            try:
+                for _ver in (_verification.get("en"), _verification.get("es")):
+                    if isinstance(_ver, dict):
+                        _v = _ver.get("estimated_cost_usd")
+                        if _v is not None and not isinstance(_v, bool):
+                            try:
+                                _cost_total += float(_v)
+                            except Exception:
+                                pass
+            except Exception:
+                pass
             _result = {
                 "audit_id": _audit_id,
                 "url": _url,
@@ -246,12 +341,15 @@ def run_audit(url, pagespeed_timeout=40):
                     "measure": float(_step_seconds.get("measure", 0.0)),
                     "vision": float(_step_seconds.get("vision", 0.0)),
                     "report": float(_step_seconds.get("report", 0.0)),
+                    "verify": float(_step_seconds.get("verify", 0.0)),
                 },
-                "ember_calls": int(_ok_count + 2),
+                "ember_calls": int(_ok_count + 2 + len(_fix_code) + 2),
                 "ember_cost_usd": round(float(_cost_total), 6),
                 "model": "muse-ember-1.0",
                 "facts": _facts,
                 "reports": _reports,
+                "fix_code": _fix_code,
+                "verification": _verification,
             }
             try:
                 _run_dir.mkdir(parents=True, exist_ok=True)
@@ -268,12 +366,14 @@ def run_audit(url, pagespeed_timeout=40):
                 "url": "",
                 "run_dir": str(RUNS_DIR),
                 "elapsed_seconds": 0.0,
-                "step_seconds": {"measure": 0.0, "vision": 0.0, "report": 0.0},
-                "ember_calls": 2,
+                "step_seconds": {"measure": 0.0, "vision": 0.0, "report": 0.0, "verify": 0.0},
+                "ember_calls": 4,
                 "ember_cost_usd": 0.0,
                 "model": "muse-ember-1.0",
                 "facts": {},
                 "reports": {"en": {"error": "not available"}, "es": {"error": "not available"}},
+                "fix_code": {},
+                "verification": {"en": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}, "es": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}},
             }
 
 

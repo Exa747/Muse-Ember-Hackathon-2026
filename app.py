@@ -33,29 +33,155 @@ def _check_host_and_origin():
 
 
 CSS = """
-body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f4f6f8; color: #1a1a1a; margin: 0; padding: 16px; line-height: 1.5; }
-.container { max-width: 1100px; margin: 0 auto; }
-.card { background: #ffffff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.12); padding: 18px; margin: 16px 0; }
-h1 { font-size: 34px; }
-h2 { font-size: 24px; }
-.verdict { font-size: 36px; font-weight: 700; }
-input[type="text"] { width: 100%; padding: 10px; border: 1px solid #555555; border-radius: 8px; box-sizing: border-box; margin: 8px 0; }
-button { background: #0b5ed7; color: #ffffff; border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; font-size: 16px; }
-button:disabled { background: #6c757d; cursor: not-allowed; }
-.error { color: #b00020; font-weight: 700; }
-.summary-bar { display: flex; flex-wrap: wrap; gap: 16px; }
-.summary-bar div { background: #eef2f7; border-radius: 8px; padding: 10px; }
-.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-weight: 700; color: #ffffff; }
-.badge-SUPER_HIGH { background-color: red; color: #ffffff; }
-.badge-MEDIUM { background-color: orange; color: #1a1a1a; }
-.badge-LOW { background-color: gray; color: #ffffff; }
-.badge-broken { background-color: red; color: #ffffff; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-.shot-img { max-height: 420px; width: 100%; object-fit: contain; background: #dddddd; }
-pre { background: #111111; color: #ffffff; padding: 14px; border-radius: 8px; overflow: auto; }
-details { margin: 10px 0; }
-footer { margin: 24px 0; color: #333333; }
-@media (max-width: 600px) { h1 { font-size: 26px; } .verdict { font-size: 28px; } }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: Georgia, "Times New Roman", Times, serif; background: #f7f2e7; color: #171713; margin: 0; padding: 0; line-height: 1.6; font-size: 17px; }
+.container { max-width: 1180px; margin: 0 auto; padding: 0 32px 72px; }
+a { color: #171713; }
+a:hover { color: #b91c1c; }
+.mono, input, code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace; }
+.site-header { border-top: 1px solid #171713; margin-top: 18px; padding-top: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+.nameplate { font-family: Georgia, "Times New Roman", Times, serif; font-size: 34px; font-weight: 700; letter-spacing: -0.5px; line-height: 1; }
+.inspector { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; }
+.double-rule { border-top: 1px solid #171713; border-bottom: 1px solid #171713; height: 4px; margin-top: 12px; }
+.hero-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 32px; margin-top: 56px; }
+.hero-main { grid-column: span 7; }
+.hero-side { grid-column: span 5; padding-top: 10px; }
+.hero-title { font-family: Georgia, "Times New Roman", Times, serif; font-size: 56px; font-weight: 700; line-height: 1.05; letter-spacing: -1px; margin: 0 0 20px; }
+.hero-sub { font-size: 19px; line-height: 1.55; margin: 0 0 36px; max-width: 560px; }
+.error { color: #b91c1c; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; border-top: 1px solid #b91c1c; border-bottom: 1px solid #b91c1c; padding: 10px 0; margin: 0 0 28px; }
+.audit-form { max-width: 620px; }
+.input-row { display: flex; gap: 20px; align-items: flex-end; }
+.input-row input[type="text"] { flex: 1; min-width: 0; height: 44px; padding: 0 4px; border: 0; border-bottom: 1px solid #171713; border-radius: 0; background: transparent; color: #171713; font-size: 16px; }
+.input-row input[type="text"]::placeholder { color: #6b675c; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.input-row input[type="text"]:focus { outline: none; border-bottom: 2px solid #b91c1c; }
+.btn-primary { height: 44px; padding: 0 26px; border: 1px solid #171713; border-radius: 0; background: #171713; color: #f7f2e7; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; flex: none; }
+.btn-primary:hover { background: #b91c1c; border-color: #b91c1c; color: #f7f2e7; }
+.btn-primary:disabled { background: #8a8578; border-color: #8a8578; cursor: not-allowed; }
+.demo-wrap { margin-top: 22px; }
+.btn-secondary { display: inline-block; background: transparent; border: 0; border-radius: 0; padding: 0; color: #171713; font-family: Georgia, "Times New Roman", Times, serif; font-size: 16px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.btn-secondary:hover { color: #b91c1c; }
+.demo-note { color: #57534a; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; margin: 14px 0 0; }
+.method-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #171713; }
+.method-list li { display: flex; align-items: baseline; gap: 12px; padding: 13px 0; border-bottom: 1px solid #d8d0bf; }
+.method-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.method-title { font-size: 17px; }
+.method-list li::after { content: ""; flex: 1; border-bottom: 1px dotted #8a8578; margin: 0 4px; }
+.progress-panel { max-width: 620px; margin: 28px 0 0; padding-top: 8px; }
+.seconds-big { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 88px; line-height: 1; font-weight: 700; }
+.seconds-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; margin: 10px 0 28px; }
+.progress-step { font-family: Georgia, "Times New Roman", Times, serif; font-style: italic; font-size: 20px; color: #8a8578; padding: 8px 0; border-top: 1px solid #d8d0bf; }
+.progress-step.active { color: #171713; }
+.section-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; margin: 48px 0 14px; }
+.section-title { font-family: Georgia, "Times New Roman", Times, serif; font-size: 30px; font-weight: 700; line-height: 1.15; margin: 0 0 18px; letter-spacing: -0.3px; }
+.report-head { margin-top: 40px; }
+.report-title { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 34px; line-height: 1.2; word-break: break-all; margin: 0 0 10px; font-weight: 700; }
+.report-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.new-audit { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
+.lang-switch { display: flex; gap: 28px; margin: 26px 0 0; }
+.lang-switch button { background: transparent; border: 0; border-radius: 0; padding: 0 0 4px; color: #6b675c; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
+.lang-switch button:hover { color: #b91c1c; }
+.lang-switch button.active { color: #171713; border-bottom: 2px solid #b91c1c; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #171713; border-bottom: 1px solid #171713; margin-top: 28px; }
+.stat-tile { padding: 22px 20px 18px; border-left: 1px solid #171713; }
+.stat-tile:first-child { border-left: 0; padding-left: 0; }
+.stat-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 44px; line-height: 1; word-break: break-all; }
+.stat-num-model { font-size: 20px; padding-top: 8px; }
+.stat-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-top: 10px; color: #57534a; }
+.step-labels { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; padding: 10px 0; border-bottom: 1px solid #d8d0bf; }
+.verdict-band { border-top: 3px solid #171713; border-bottom: 3px solid #171713; padding: 34px 0 30px; margin-top: 6px; }
+.verdict-text { font-family: Georgia, "Times New Roman", Times, serif; font-size: 42px; font-weight: 700; line-height: 1.2; letter-spacing: -0.5px; margin: 0; }
+.verify-banner { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; margin-top: 14px; }
+.verify-line { color: #171713; }
+.verify-green { color: #166534; }
+.verify-amber { color: #b91c1c; }
+.verify-details { margin: 8px 0 0; }
+.verify-details ul { margin: 8px 0 0; padding-left: 20px; }
+.rec-layout { display: flex; gap: 56px; align-items: flex-start; }
+.rec-badge { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 28px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; padding: 10px 20px; border: 3px solid #b91c1c; color: #b91c1c; transform: rotate(-3deg); flex: none; }
+.estimate-ledger { flex: 1; border-top: 1px solid #171713; }
+.estimate-row { display: flex; justify-content: space-between; gap: 24px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid #d8d0bf; }
+.estimate-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+.estimate-value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 22px; }
+.rec-explain { font-size: 18px; max-width: 820px; margin: 22px 0 0; }
+.finding-item { display: grid; grid-template-columns: 88px 1fr; gap: 24px; border-top: 1px solid #171713; padding: 26px 0; }
+.finding-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 34px; line-height: 1; }
+.sev-line { display: flex; align-items: center; gap: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+.sev-square { width: 10px; height: 10px; display: inline-block; flex: none; }
+.sev-critical .sev-square { background: #b91c1c; }
+.sev-important .sev-square { background: #171713; }
+.sev-minor .sev-square { border: 1px solid #171713; background: transparent; }
+.finding-title { font-family: Georgia, "Times New Roman", Times, serif; font-size: 25px; font-weight: 700; line-height: 1.25; margin: 0 0 10px; }
+.finding-plain { font-size: 17px; margin: 0 0 18px; max-width: 760px; }
+.fix-panel { border-left: 1px solid #171713; padding-left: 18px; margin: 0 0 16px; max-width: 760px; }
+.fix-panel strong { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
+.finding-foot { text-align: right; }
+.cost-chip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+details { margin: 16px 0 0; }
+summary { cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; list-style: none; display: inline-block; }
+summary:hover { color: #b91c1c; }
+summary::-webkit-details-marker { display: none; }
+.mono-fact { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; background: #efe8d8; border: 1px solid #d8d0bf; padding: 12px; overflow-wrap: break-word; }
+.fix-code-wrap { margin: 18px 0 8px; }
+.fix-code-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+.fix-lang-tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; margin-left: 10px; color: #57534a; }
+.fix-where { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; margin: 8px 0 10px; }
+.fix-code-block { background: #efe8d8; color: #171713; padding: 16px; border: 1px solid #171713; border-radius: 0; overflow: auto; white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; margin: 0; }
+.copy-btn { margin-top: 10px; background: transparent; border: 0; border-radius: 0; padding: 0; color: #171713; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.copy-btn:hover { color: #b91c1c; }
+.first-fix { border-top: 3px solid #b91c1c; padding-top: 18px; }
+.first-fix h3 { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: #b91c1c; margin: 0 0 12px; }
+.first-fix p { font-size: 20px; margin: 0; max-width: 900px; }
+.fine-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; }
+.fine-chip { display: block; padding: 11px 0; border-top: 1px solid #d8d0bf; font-size: 16px; }
+.fine-check { color: #166534; font-weight: 700; margin-right: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.row-title { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; margin: 32px 0 14px; }
+.shot-grid-phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.shot-grid-desktops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.shot { border-top: 1px solid #171713; padding-top: 14px; }
+.shot-img { width: 100%; display: block; object-fit: cover; object-position: top; border: 1px solid #171713; border-radius: 0; cursor: zoom-in; background: #efe8d8; }
+.shot-grid-phones .shot-img { max-height: 440px; }
+.shot-grid-desktops .shot-img { max-height: 420px; }
+.shot-caption { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; margin-top: 12px; }
+.shot-meta { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.shot-score { font-size: 15px; font-weight: 700; }
+.broken-badge { color: #b91c1c; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+.first-impression { font-family: Georgia, "Times New Roman", Times, serif; font-style: italic; font-size: 16px; margin: 10px 0 4px; }
+.issue-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.issue-item { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid #d8d0bf; font-size: 15px; }
+.sev-dot { width: 8px; height: 8px; flex: none; margin-top: 7px; }
+.dot-critical { background: #b91c1c; }
+.dot-important { background: #171713; }
+.dot-minor { border: 1px solid #171713; }
+.issue-sev { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+.issue-where { display: block; color: #57534a; font-size: 13px; }
+.not-checked-list { display: block; }
+.muted-chip { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; padding: 10px 0; border-top: 1px solid #d8d0bf; }
+.raw-panel pre { background: #efe8d8; color: #171713; padding: 18px; border: 1px solid #171713; border-radius: 0; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; }
+.raw-panel a { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+footer { margin-top: 52px; padding: 16px 0; border-top: 1px solid #171713; border-bottom: 1px solid #171713; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+footer p { margin: 0; }
+#lightbox { position: fixed; inset: 0; z-index: 100; display: none; overflow: auto; background: #f7f2e7; padding: 28px 20px 48px; }
+#lightbox.open { display: block; }
+.lightbox-inner { max-width: 1100px; margin: 0 auto; }
+.lightbox-img { width: 100%; display: block; object-fit: cover; object-position: top; border: 1px solid #171713; border-radius: 0; background: #efe8d8; }
+.lightbox-hint { text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; margin: 16px 0 0; }
+@media (max-width: 800px) {
+.container { padding: 0 20px 56px; }
+.site-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+.hero-grid, .stats-grid, .fine-grid, .shot-grid-phones, .shot-grid-desktops { grid-template-columns: 1fr; }
+.hero-main, .hero-side { grid-column: span 12; }
+.hero-title { font-size: 38px; }
+.verdict-text { font-size: 28px; }
+.report-title { font-size: 24px; }
+.input-row { flex-direction: column; align-items: stretch; }
+.btn-primary { width: 100%; }
+.stat-tile { border-left: 0; border-top: 1px solid #171713; padding-left: 0; }
+.stat-tile:first-child { border-top: 0; }
+.rec-layout { flex-direction: column; gap: 28px; }
+.finding-item { grid-template-columns: 1fr; gap: 10px; }
+.rec-badge { transform: rotate(-2deg); }
+}
 """
 
 START_TEMPLATE = """<!DOCTYPE html>
@@ -68,35 +194,61 @@ START_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 <div class="container">
-<h1>Website QA Auditor Lite</h1>
-<p>Code measures. Muse Ember judges and summarizes. Ember never invents findings.</p>
+<header class="site-header"><div class="nameplate">QA Auditor Lite</div><div class="inspector">Inspection by Muse Ember</div></header>
+<div class="double-rule"></div>
+<section class="hero-grid">
+<div class="hero-main">
+<h1 class="hero-title">What is your website costing you?</h1>
+<p class="hero-sub">Code measures. Muse Ember judges and summarizes. Ember never invents findings.</p>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
-<div class="card">
-<form method="post" action="/audit" id="audit-form">
-<label for="url">Website URL</label>
+<form method="post" action="/audit" id="audit-form" class="audit-form">
+<div class="input-row">
 <input type="text" id="url" name="url" placeholder="https://example.com" required>
-<button type="submit" id="run-btn">Run audit</button>
-</form>
-<div id="status" style="display:none;">Auditing... measuring, taking 6 screenshots, asking Ember <span id="seconds">0</span> seconds</div>
+<button type="submit" id="run-btn" class="btn-primary">Run inspection</button>
 </div>
-<div class="card">
-<p>Built-in flawed demo page: http://127.0.0.1:5055/demo-broken/</p>
+</form>
+<div id="status" class="progress-panel" style="display:none;">
+<div class="seconds-big"><span id="seconds">0</span></div>
+<p class="seconds-label">seconds &rarr; report on the way</p>
+<div class="progress-step" id="prog-step-1">Measuring the site</div>
+<div class="progress-step" id="prog-step-2">Ember is looking at 6 screens</div>
+<div class="progress-step" id="prog-step-3">Ember is writing the report</div>
+</div>
+<div class="demo-wrap">
 <form method="post" action="/audit">
 <input type="hidden" name="url" value="http://127.0.0.1:5055/demo-broken/">
-<button type="submit">Audit demo page</button>
+<button type="submit" class="btn-secondary">Try the built-in broken demo site</button>
 </form>
-<p><a href="http://127.0.0.1:5055/demo-broken/">http://127.0.0.1:5055/demo-broken/</a></p>
+<p class="demo-note">Built-in demo: <a href="http://127.0.0.1:5055/demo-broken/">http://127.0.0.1:5055/demo-broken/</a></p>
 </div>
+</div>
+<div class="hero-side">
+<div class="section-label">Method</div>
+<ol class="method-list">
+<li><span class="method-num">01</span><span class="method-title">Code measures</span></li>
+<li><span class="method-num">02</span><span class="method-title">Ember looks at six screens</span></li>
+<li><span class="method-num">03</span><span class="method-title">Ember writes the fix</span></li>
+<li><span class="method-num">04</span><span class="method-title">Ember checks itself</span></li>
+<li><span class="method-num">05</span><span class="method-title">Owner report in English and Spanish</span></li>
+</ol>
+</div>
+</section>
 </div>
 <script>
 document.getElementById("audit-form").addEventListener("submit", function() {
+  var form = document.getElementById("audit-form");
   var btn = document.getElementById("run-btn");
   btn.disabled = true;
+  form.style.display = "none";
   var status = document.getElementById("status");
   status.style.display = "block";
   var start = Date.now();
   var el = document.getElementById("seconds");
   setInterval(function() { el.textContent = Math.floor((Date.now() - start) / 1000); }, 1000);
+  var steps = [document.getElementById("prog-step-1"), document.getElementById("prog-step-2"), document.getElementById("prog-step-3")];
+  for (var i = 0; i < steps.length; i++) {
+    setTimeout(function(step) { step.className = "progress-step active"; }, i * 5000, steps[i]);
+  }
 });
 </script>
 </body>
@@ -112,95 +264,212 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 <div class="container">
-<h1>Website QA Auditor Lite</h1>
-<p><a href="/">New audit</a></p>
-<h2>{{ url }}</h2>
-<div class="card summary-bar">
-<div>Total seconds: {{ "%.2f"|format(elapsed_seconds) }}</div>
-<div>Ember cost: ${{ "%.4f"|format(ember_cost_usd) }}</div>
-<div>Ember calls: {{ ember_calls }}</div>
-<div>Model: {{ model }}</div>
-<div>Measure: {{ "%.2f"|format(step_measure) }} seconds</div>
-<div>Vision: {{ "%.2f"|format(step_vision) }} seconds</div>
-<div>Report: {{ "%.2f"|format(step_report) }} seconds</div>
+<header class="site-header"><div class="nameplate">QA Auditor Lite</div><div class="inspector">Inspection by Muse Ember</div></header>
+<div class="double-rule"></div>
+<div class="report-head">
+<div class="section-label">Inspection report</div>
+<h1 class="report-title">{{ url }}</h1>
+<div class="report-meta"><span>Date: <span id="report-date"></span></span><a class="new-audit" href="/">New audit</a></div>
 </div>
 <div class="lang-switch">
-<button type="button" id="btn-en" onclick="showLang('en')">English</button>
+<button type="button" id="btn-en" class="active" onclick="showLang('en')">English</button>
 <button type="button" id="btn-es" onclick="showLang('es')">Espanol</button>
 </div>
-<div id="report-en">
-<h2 class="verdict">{{ reports.en.verdict }}</h2>
-<div class="card">
-<h3>Repair or rebuild</h3>
-<p>Recommendation: {{ facts.recommendation }}</p>
-<p>Repair total: ${{ "%.2f"|format(facts.repair_total_low_usd) }} - ${{ "%.2f"|format(facts.repair_total_high_usd) }}</p>
-<p>Rebuild: ${{ "%.2f"|format(facts.rebuild_low_usd) }} - ${{ "%.2f"|format(facts.rebuild_high_usd) }}</p>
-<p>{{ reports.en.repair_or_rebuild }}</p>
+<div class="stats-grid">
+<div class="stat-tile"><div class="stat-num">{{ "%.2f"|format(elapsed_seconds) }}</div><div class="stat-label">Total seconds</div></div>
+<div class="stat-tile"><div class="stat-num">${{ "%.4f"|format(ember_cost_usd) }}</div><div class="stat-label">Ember cost in USD</div></div>
+<div class="stat-tile"><div class="stat-num">{{ ember_calls }}</div><div class="stat-label">Ember calls</div></div>
+<div class="stat-tile"><div class="stat-num stat-num-model">{{ model }}</div><div class="stat-label">Model</div></div>
 </div>
+<div class="step-labels"><span>Measure: {{ "%.2f"|format(step_measure) }} seconds</span><span>Vision: {{ "%.2f"|format(step_vision) }} seconds</span><span>Report: {{ "%.2f"|format(step_report) }} seconds</span>{% if has_step_verify %}<span>Verify: {{ "%.2f"|format(step_verify) }} seconds</span>{% endif %}</div>
+<div id="report-en">
+<div class="section-label">Verdict</div>
+<div class="verdict-band"><p class="verdict-text">&ldquo;{{ reports.en.verdict }}&rdquo;</p></div>
+{% set ver_en = verification.get("en") if verification is defined and verification else none %}
+{% if ver_en and ver_en.get("ok") %}
+{% if ver_en.get("faithful") %}
+<div class="verify-banner"><span class="verify-line verify-green">&#10003; Fact-checked by Ember: {{ ver_en.get("checked_claims", 0) }} claims checked, 0 unsupported</span></div>
+{% else %}
+<div class="verify-banner"><span class="verify-line verify-amber">&#10003; Fact-check by Ember: {{ (ver_en.get("violations") or []) | length }} claims flagged</span><details class="verify-details"><summary>Violations</summary><ul>{% for violation in (ver_en.get("violations") or []) %}<li>{{ violation }}</li>{% endfor %}</ul></details></div>
+{% endif %}
+{% endif %}
+<div class="section-label">Recommendation</div>
+<h3 class="section-title">Repair or rebuild</h3>
+<div class="rec-layout">
+{% set rec_en = facts.recommendation | string | upper %}
+{% if rec_en == "REBUILD" %}<span class="rec-badge rec-rebuild">{{ rec_en }}</span>{% elif rec_en == "REPAIR" %}<span class="rec-badge rec-repair">{{ rec_en }}</span>{% else %}<span class="rec-badge rec-repair">{{ rec_en }}</span>{% endif %}
+<div class="estimate-ledger">
+<div class="estimate-row"><span class="estimate-label">Repair estimate</span><span class="estimate-value">${{ "%.2f"|format(facts.repair_total_low_usd) }} - ${{ "%.2f"|format(facts.repair_total_high_usd) }}</span></div>
+<div class="estimate-row"><span class="estimate-label">Rebuild estimate</span><span class="estimate-value">${{ "%.2f"|format(facts.rebuild_low_usd) }} - ${{ "%.2f"|format(facts.rebuild_high_usd) }}</span></div>
+</div>
+</div>
+<p class="rec-explain">{{ reports.en.repair_or_rebuild }}</p>
+<div class="section-label">Findings</div>
 {% for finding in reports.en.findings %}
-<div class="card">
-<span class="badge badge-{{ finding.severity }}">{{ finding.severity }}</span>
-<h3>{{ finding.title }}</h3>
-<p>{{ finding.plain }}</p>
-<p><strong>How to fix:</strong> {{ finding.fix_simple }}</p>
-<p>Rough cost to fix: ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</p>
-<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p>{{ finding.fact }}</p></details>
+{% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Critical" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Important" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Minor" %}{% set sev_class = "minor" %}{% endif %}
+{% set check_name = finding.check if finding.check is defined and finding.check else "" %}
+{% set fix_entry = fix_code.get(check_name) if fix_code is defined and fix_code and check_name else none %}
+<div class="finding-item sev-{{ sev_class }}">
+<div class="finding-num">{{ "%02d"|format(loop.index) }}</div>
+<div>
+<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span></div>
+<h3 class="finding-title">{{ finding.title }}</h3>
+<p class="finding-plain">{{ finding.plain }}</p>
+<div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
+<div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
+<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
+</div>
 </div>
 {% endfor %}
-<h3>Fix this first</h3>
-<p>{{ reports.en.first_fix }}</p>
-<h3>What is fine</h3>
-<ul>{% for item in reports.en.whats_fine %}<li>{{ item }}</li>{% endfor %}</ul>
+<div class="section-label">Priority</div>
+<div class="first-fix"><h3>Fix this first</h3><p>{{ reports.en.first_fix }}</p></div>
+<div class="section-label">What is fine</div>
+<div class="fine-grid">{% for item in reports.en.whats_fine %}<span class="fine-chip"><span class="fine-check">&#10003;</span>{{ item }}</span>{% endfor %}</div>
 </div>
 <div id="report-es" style="display:none;">
-<h2 class="verdict">{{ reports.es.verdict }}</h2>
-<div class="card">
-<h3>Repair or rebuild</h3>
-<p>Recommendation: {{ facts.recommendation }}</p>
-<p>Repair total: ${{ "%.2f"|format(facts.repair_total_low_usd) }} - ${{ "%.2f"|format(facts.repair_total_high_usd) }}</p>
-<p>Rebuild: ${{ "%.2f"|format(facts.rebuild_low_usd) }} - ${{ "%.2f"|format(facts.rebuild_high_usd) }}</p>
-<p>{{ reports.es.repair_or_rebuild }}</p>
+<div class="section-label">Verdict</div>
+<div class="verdict-band"><p class="verdict-text">&ldquo;{{ reports.es.verdict }}&rdquo;</p></div>
+{% set ver_es = verification.get("es") if verification is defined and verification else none %}
+{% if ver_es and ver_es.get("ok") %}
+{% if ver_es.get("faithful") %}
+<div class="verify-banner"><span class="verify-line verify-green">&#10003; Fact-checked by Ember: {{ ver_es.get("checked_claims", 0) }} claims checked, 0 unsupported</span></div>
+{% else %}
+<div class="verify-banner"><span class="verify-line verify-amber">&#10003; Fact-check by Ember: {{ (ver_es.get("violations") or []) | length }} claims flagged</span><details class="verify-details"><summary>Violations</summary><ul>{% for violation in (ver_es.get("violations") or []) %}<li>{{ violation }}</li>{% endfor %}</ul></details></div>
+{% endif %}
+{% endif %}
+<div class="section-label">Recommendation</div>
+<h3 class="section-title">Repair or rebuild</h3>
+<div class="rec-layout">
+{% set rec_es = facts.recommendation | string | upper %}
+{% if rec_es == "REBUILD" %}<span class="rec-badge rec-rebuild">{{ rec_es }}</span>{% elif rec_es == "REPAIR" %}<span class="rec-badge rec-repair">{{ rec_es }}</span>{% else %}<span class="rec-badge rec-repair">{{ rec_es }}</span>{% endif %}
+<div class="estimate-ledger">
+<div class="estimate-row"><span class="estimate-label">Repair estimate</span><span class="estimate-value">${{ "%.2f"|format(facts.repair_total_low_usd) }} - ${{ "%.2f"|format(facts.repair_total_high_usd) }}</span></div>
+<div class="estimate-row"><span class="estimate-label">Rebuild estimate</span><span class="estimate-value">${{ "%.2f"|format(facts.rebuild_low_usd) }} - ${{ "%.2f"|format(facts.rebuild_high_usd) }}</span></div>
 </div>
+</div>
+<p class="rec-explain">{{ reports.es.repair_or_rebuild }}</p>
+<div class="section-label">Findings</div>
 {% for finding in reports.es.findings %}
-<div class="card">
-<span class="badge badge-{{ finding.severity }}">{{ finding.severity }}</span>
-<h3>{{ finding.title }}</h3>
-<p>{{ finding.plain }}</p>
-<p><strong>How to fix:</strong> {{ finding.fix_simple }}</p>
-<p>Rough cost to fix: ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</p>
-<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p>{{ finding.fact }}</p></details>
+{% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Critical" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Important" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Minor" %}{% set sev_class = "minor" %}{% endif %}
+{% set check_name = finding.check if finding.check is defined and finding.check else "" %}
+{% set fix_entry = fix_code.get(check_name) if fix_code is defined and fix_code and check_name else none %}
+<div class="finding-item sev-{{ sev_class }}">
+<div class="finding-num">{{ "%02d"|format(loop.index) }}</div>
+<div>
+<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span></div>
+<h3 class="finding-title">{{ finding.title }}</h3>
+<p class="finding-plain">{{ finding.plain }}</p>
+<div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
+<div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
+<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
+</div>
 </div>
 {% endfor %}
-<h3>Fix this first</h3>
-<p>{{ reports.es.first_fix }}</p>
-<h3>What is fine</h3>
-<ul>{% for item in reports.es.whats_fine %}<li>{{ item }}</li>{% endfor %}</ul>
+<div class="section-label">Priority</div>
+<div class="first-fix"><h3>Fix this first</h3><p>{{ reports.es.first_fix }}</p></div>
+<div class="section-label">What is fine</div>
+<div class="fine-grid">{% for item in reports.es.whats_fine %}<span class="fine-chip"><span class="fine-check">&#10003;</span>{{ item }}</span>{% endfor %}</div>
 </div>
-<h2>What Ember saw at 6 screen sizes</h2>
-<div class="grid">
+<div class="section-label">Visual review</div>
+<h2 class="section-title">Exhibits: what Ember saw at six screen sizes</h2>
+<h3 class="row-title">Phones</h3>
+{% set ns = namespace(n=0) %}
+<div class="shot-grid-phones">
 {% for item in facts.visual %}
-<div class="card">
-<img class="shot-img" src="/shots/{{ audit_id }}/{{ item.name }}.png" alt="{{ item.name }}" style="max-height:420px">
-<h3>{{ item.name }}</h3>
-<p>{{ item.quality_score }}/10</p>
-{% if item.looks_broken %}<span class="badge badge-broken">looks broken</span>{% endif %}
-<p>{{ item.first_impression }}</p>
-<ul>{% for issue in item.issues %}<li>{{ issue.what }} - {{ issue.where }} ({{ issue.severity }})</li>{% endfor %}</ul>
+{% if "desktop" not in item.name %}
+{% set friendly = item.name | replace("_", " ") | replace("x", " x ") | capitalize %}
+{% set ns.n = ns.n + 1 %}
+<div class="shot">
+<img class="shot-img" src="/shots/{{ audit_id }}/{{ item.name }}.png" alt="{{ friendly }}" onclick="openLightbox(this.src)">
+<div class="shot-caption">Exhibit {{ "ABCDEF"[ns.n - 1] }} - {{ friendly }}</div>
+<div class="shot-meta"><span class="shot-score">{{ item.quality_score }}/10</span>{% if item.looks_broken %}<span class="broken-badge">Looks broken</span>{% endif %}</div>
+<p class="first-impression">{{ item.first_impression }}</p>
+<details class="issues-details"><summary>{{ item.issues | length }} issues Ember saw</summary>
+<ul class="issue-list">{% for issue in item.issues %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% set issue_class = "critical" %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% set issue_class = "important" %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev">{{ issue_label }}</span> {{ issue.what }}<span class="issue-where">{{ issue.where }}</span></span></li>{% endfor %}</ul>
+</details>
 </div>
+{% endif %}
+{% endfor %}
+</div>
+<h3 class="row-title">Desktops</h3>
+<div class="shot-grid-desktops">
+{% for item in facts.visual %}
+{% if "desktop" in item.name %}
+{% set friendly = item.name | replace("_", " ") | replace("x", " x ") | capitalize %}
+{% set ns.n = ns.n + 1 %}
+<div class="shot">
+<img class="shot-img" src="/shots/{{ audit_id }}/{{ item.name }}.png" alt="{{ friendly }}" onclick="openLightbox(this.src)">
+<div class="shot-caption">Exhibit {{ "ABCDEF"[ns.n - 1] }} - {{ friendly }}</div>
+<div class="shot-meta"><span class="shot-score">{{ item.quality_score }}/10</span>{% if item.looks_broken %}<span class="broken-badge">Looks broken</span>{% endif %}</div>
+<p class="first-impression">{{ item.first_impression }}</p>
+<details class="issues-details"><summary>{{ item.issues | length }} issues Ember saw</summary>
+<ul class="issue-list">{% for issue in item.issues %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% set issue_class = "critical" %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% set issue_class = "important" %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev">{{ issue_label }}</span> {{ issue.what }}<span class="issue-where">{{ issue.where }}</span></span></li>{% endfor %}</ul>
+</details>
+</div>
+{% endif %}
 {% endfor %}
 </div>
 {% if facts.not_checked %}
-<h2>Not checked</h2>
-<ul>{% for entry in facts.not_checked %}<li>{{ entry.check }}: {{ entry.reason }}</li>{% endfor %}</ul>
+<div class="section-label">Coverage</div>
+<h2 class="section-title">Not checked</h2>
+<div class="not-checked-list">{% for entry in facts.not_checked %}<span class="muted-chip">{{ entry.check }}: {{ entry.reason }}</span>{% endfor %}</div>
 {% endif %}
-<details><summary>Measured facts (raw JSON from code)</summary><pre>{{ facts_json }}</pre><p><a href="/facts/{{ audit_id }}">Measured facts JSON</a></p></details>
+<div class="section-label">Raw data</div>
+<details class="raw-panel"><summary>Measured facts (raw JSON from code)</summary><pre>{{ facts_json }}</pre><p><a href="/facts/{{ audit_id }}">Measured facts JSON</a></p></details>
 <footer><p>Cost ranges are rough estimates set in findings.py. Every number on this page was measured or assigned by code.</p></footer>
 </div>
+<div id="lightbox" onclick="closeLightbox()">
+<div class="lightbox-inner">
+<img id="lightbox-img" class="lightbox-img" src="" alt="Screenshot">
+<p class="lightbox-hint">Click or press Escape to close &times;</p>
+</div>
+</div>
 <script>
+var dateEl = document.getElementById("report-date");
+if (dateEl) { dateEl.textContent = new Date().toISOString().slice(0, 10); }
 function showLang(lang) {
   document.getElementById("report-en").style.display = lang === "en" ? "block" : "none";
   document.getElementById("report-es").style.display = lang === "es" ? "block" : "none";
+  document.getElementById("btn-en").className = lang === "en" ? "active" : "";
+  document.getElementById("btn-es").className = lang === "es" ? "active" : "";
 }
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+function copyFixCode(btn) {
+  var block = btn.parentElement;
+  var pre = block ? block.querySelector("pre") : null;
+  var text = pre ? pre.textContent : "";
+  function done() {
+    btn.textContent = "Copied";
+    setTimeout(function() { btn.textContent = "Copy"; }, 1500);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function() { fallbackCopy(text); done(); });
+  } else {
+    fallbackCopy(text);
+    done();
+  }
+}
+function openLightbox(src) {
+  var lb = document.getElementById("lightbox");
+  document.getElementById("lightbox-img").src = src;
+  lb.className = "open";
+  lb.style.display = "block";
+}
+function closeLightbox() {
+  var lb = document.getElementById("lightbox");
+  lb.className = "";
+  lb.style.display = "none";
+}
+document.addEventListener("keydown", function(e) { if (e.key === "Escape") { closeLightbox(); } });
 </script>
 </body>
 </html>"""
@@ -239,6 +508,8 @@ def _build_context(result):
         step = result.get("step_seconds")
         if not isinstance(step, dict):
             step = {}
+        has_step_verify = "verify" in step and step.get("verify") is not None
+        step_verify = _safe_float(step.get("verify", 0.0)) if has_step_verify else 0.0
         facts.setdefault("visual", [])
         if not isinstance(facts.get("visual"), list):
             facts["visual"] = []
@@ -258,12 +529,50 @@ def _build_context(result):
                 if isinstance(finding, dict):
                     finding["cost_low_usd"] = _safe_float(finding.get("cost_low_usd", 0.0))
                     finding["cost_high_usd"] = _safe_float(finding.get("cost_high_usd", 0.0))
+                    check_value = finding.get("check")
+                    if check_value is None:
+                        check_value = finding.get("check_name")
+                    if check_value is None:
+                        check_value = finding.get("name")
+                    finding["check"] = str(check_value) if check_value is not None else ""
             if not isinstance(report.get("whats_fine"), list):
                 report["whats_fine"] = []
         reports["en"] = en
         reports["es"] = es
         result["facts"] = facts
         result["reports"] = reports
+        fix_code_raw = result.get("fix_code")
+        fix_code = {}
+        if isinstance(fix_code_raw, dict):
+            for key, value in fix_code_raw.items():
+                if isinstance(value, dict):
+                    fix_code[str(key)] = {
+                        "ok": bool(value.get("ok", False)),
+                        "language": str(value.get("language", "")),
+                        "code": str(value.get("code", "")),
+                        "where": str(value.get("where", "")),
+                    }
+                else:
+                    fix_code[str(key)] = {"ok": False, "language": "", "code": "", "where": ""}
+        verification_raw = result.get("verification")
+        verification = {}
+        if isinstance(verification_raw, dict):
+            for lang_key in ("en", "es"):
+                value = verification_raw.get(lang_key)
+                if isinstance(value, dict):
+                    violations = value.get("violations", [])
+                    if violations is None:
+                        violations = []
+                    if isinstance(violations, str):
+                        violations = [violations]
+                    if not isinstance(violations, list):
+                        violations = [violations]
+                    verification[lang_key] = {
+                        "ok": bool(value.get("ok", False)),
+                        "faithful": bool(value.get("faithful", False)),
+                        "checked_claims": _safe_int(value.get("checked_claims", 0)),
+                        "violations": violations,
+                    }
         try:
             facts_json = json.dumps(facts, indent=2, ensure_ascii=True)
         except Exception:
@@ -279,6 +588,10 @@ def _build_context(result):
             "step_measure": _safe_float(step.get("measure", 0.0)),
             "step_vision": _safe_float(step.get("vision", 0.0)),
             "step_report": _safe_float(step.get("report", 0.0)),
+            "step_verify": step_verify,
+            "has_step_verify": has_step_verify,
+            "fix_code": fix_code,
+            "verification": verification,
             "facts": facts,
             "facts_json": facts_json,
             "reports": reports,
@@ -287,7 +600,7 @@ def _build_context(result):
     except Exception:
         empty_facts = {"visual": [], "not_checked": [], "recommendation": "", "repair_total_low_usd": 0.0, "repair_total_high_usd": 0.0, "rebuild_low_usd": 0.0, "rebuild_high_usd": 0.0}
         empty_report = {"verdict": "", "findings": [], "whats_fine": [], "first_fix": "", "repair_or_rebuild": ""}
-        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}}
+        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}}
 
 
 @app.route("/")
