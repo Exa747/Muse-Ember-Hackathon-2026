@@ -287,7 +287,7 @@ def write_report(facts, language, audit_id=""):
             }
             part_json = json.dumps(part_data, ensure_ascii=False)
             part_prompts.append(REPORT_PART_PROMPT.replace("{language_name}", language_name).replace("{facts_json}", part_json))
-        passed_value = cleaned_facts.get("passed") if isinstance(cleaned_facts, dict) else []
+        passed_value = safe_facts.get("passed") if isinstance(safe_facts, dict) else []
         summary_data = {
             "findings": [_summary_finding(item) for item in input_findings],
             "passed": passed_value,

@@ -338,7 +338,7 @@ def review_privacy_policy(privacy_url, audit_id=""):
         except BlockedAddress:
             return {
                 "found": False,
-                "blocked": False,
+                "blocked": True,
                 "ok": False,
                 "looks_unfinished": False,
                 "problems": [],

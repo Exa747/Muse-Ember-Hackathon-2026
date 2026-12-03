@@ -620,16 +620,21 @@ def _eval_bare(facts):
         measured = "only the address without www loads over the secure address"
     else:
         measured = "only the address with www loads over the secure address"
-    failed = (apex_ok is False and www_ok is True) or (apex_ok is True and www_ok is False)
-    if not failed:
+    if apex_ok and www_ok:
         return _ok(measured)
-    fact = "Only one of the apex and www addresses loads over HTTPS."
+    both_bad = apex_ok is False and www_ok is False
+    if both_bad:
+        fact = "Neither form of the address answers over a secure connection."
+        sev = "SUPER_HIGH"
+    else:
+        fact = "Only one of the apex and www addresses loads over HTTPS."
+        sev = "MEDIUM"
     proof = []
     if apex_ok is False:
         proof.append("the address without www does not load over the secure address")
     if www_ok is False:
         proof.append("the address with www does not load over the secure address")
-    return _bad(measured, fact, proof)
+    return _bad(measured, fact, proof, sev)
 
 
 def _eval_mobile_first_view(facts):
@@ -1166,6 +1171,7 @@ def _eval_headings(facts):
         return _nc()
     empty = _int_or_none(headings.get("empty_h1")) or 0
     missing = _int_or_none(headings.get("missing_h1"))
+    missing_count = missing if missing is not None else 0
     repeated = headings.get("repeated")
     rep_text = ""
     rep_pages = None
@@ -1174,19 +1180,33 @@ def _eval_headings(facts):
         rep_pages = _int_or_none(repeated.get("pages"))
     elif isinstance(repeated, str):
         rep_text = _phrase(repeated, 60)
-    failed = repeated is not None or empty > 0
-    if rep_pages is not None:
+    failed = repeated is not None or empty > 0 or missing_count > 0
+    if rep_pages is not None and missing_count > 0:
+        measured = "the same main heading repeats on " + str(rep_pages) + " pages and " + str(missing_count) + " pages have no main heading"
+    elif rep_pages is not None:
         measured = "the same main heading repeats on " + str(rep_pages) + " pages"
+    elif missing_count > 0 and empty > 0:
+        measured = str(missing_count) + " pages have no main heading and " + str(empty) + " pages have an empty main heading"
+    elif missing_count > 0:
+        measured = str(missing_count) + " pages have no main heading"
     elif empty > 0:
         measured = str(empty) + " pages have an empty main heading"
     else:
         measured = "each page has its own heading"
     if not failed:
         return _ok(measured)
-    if repeated is not None and empty > 0:
+    if repeated is not None and empty > 0 and missing_count > 0:
+        fact = "The heading '" + rep_text + "' repeats across pages and " + str(empty) + " page(s) have an empty main heading and " + str(missing_count) + " page(s) have no main heading."
+    elif repeated is not None and missing_count > 0:
+        fact = "The heading '" + rep_text + "' repeats across pages and " + str(missing_count) + " page(s) have no main heading."
+    elif repeated is not None and empty > 0:
         fact = "The heading '" + rep_text + "' repeats across pages and " + str(empty) + " page(s) have an empty main heading."
     elif repeated is not None:
         fact = "The heading '" + rep_text + "' repeats across pages."
+    elif missing_count > 0 and empty > 0:
+        fact = str(empty) + " page(s) have an empty main heading and " + str(missing_count) + " page(s) have no main heading."
+    elif missing_count > 0:
+        fact = str(missing_count) + " page(s) have no main heading."
     else:
         fact = str(empty) + " page(s) have an empty main heading."
     proof = []

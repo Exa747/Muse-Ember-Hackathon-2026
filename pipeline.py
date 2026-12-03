@@ -268,7 +268,15 @@ def run_audit(url, pagespeed_timeout=20):
                         _profile_text = str(_pv)
                 if not _profile_text:
                     _profile_text = _profile_find(_profile_browser, ("visible_text", "visible_page_text"))
-                _profile_result = classify_site(url, _profile_title, _profile_desc, _profile_text, audit_id)
+                _profile_executor = ThreadPoolExecutor(max_workers=1)
+                try:
+                    _fut_profile = _profile_executor.submit(classify_site, url, _profile_title, _profile_desc, _profile_text, audit_id)
+                    _profile_result = _fut_profile.result(timeout=8)
+                finally:
+                    try:
+                        _profile_executor.shutdown(wait=False)
+                    except Exception:
+                        pass
                 if not isinstance(_profile_result, dict):
                     raise TypeError("site profile unavailable")
                 _site_profile = {

@@ -129,12 +129,12 @@ def _is_ok_status(response):
     try:
         status = getattr(response, "status_code", None)
         if isinstance(status, bool):
-            return True
+            return False
         if isinstance(status, int):
             return status == 200
-        return True
+        return False
     except Exception:
-        return True
+        return False
 
 
 def _site_domain(value):
@@ -440,23 +440,23 @@ def _spf_lookups_count(record):
     try:
         if not record:
             return 0
-        found = set()
+        count = 0
         for token in str(record).split():
             text = token.strip().lower()
             base = text.lstrip("-+?~")
             if base.startswith("include:") or base == "include":
-                found.add("include")
+                count += 1
             elif base.startswith("exists:") or base == "exists":
-                found.add("exists")
+                count += 1
             elif base.startswith("redirect=") or base == "redirect":
-                found.add("redirect")
+                count += 1
             elif base == "ptr" or base.startswith("ptr:") or base.startswith("ptr/"):
-                found.add("ptr")
+                count += 1
             elif base == "a" or base.startswith("a:") or base.startswith("a/"):
-                found.add("a")
+                count += 1
             elif base == "mx" or base.startswith("mx:") or base.startswith("mx/"):
-                found.add("mx")
-        return len(found)
+                count += 1
+        return count
     except Exception:
         return 0
 

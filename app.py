@@ -1546,6 +1546,11 @@ def _build_context(result):
                     finding["cost_low_usd"] = _safe_float(finding.get("cost_low_usd", 0.0))
                     finding["cost_high_usd"] = _safe_float(finding.get("cost_high_usd", 0.0))
                     finding["category"] = str(finding.get("category", "") or "")
+                    finding["title"] = str(finding.get("title", "") or "")
+                    finding["plain"] = str(finding.get("plain", "") or "")
+                    finding["fix_simple"] = str(finding.get("fix_simple", "") or "")
+                    finding["fix_technical"] = str(finding.get("fix_technical", "") or "")
+                    finding["fact"] = str(finding.get("fact", "") or "")
                     finding["num"] = finding_idx + 1
                     check_value = finding.get("check")
                     if check_value is None:
@@ -2023,10 +2028,18 @@ def audit():
 @app.route("/shots/<audit_id>/<filename>")
 def shot(audit_id, filename):
     try:
+        if not re.match(r"^[A-Za-z0-9_-]{8,}$", str(audit_id)):
+            return make_response("Not found", 404)
         pattern = r"^[A-Za-z0-9_.-]+$"
-        if not re.match(pattern, str(audit_id)) or not re.match(pattern, str(filename)):
+        if not re.match(pattern, str(filename)) or str(filename).startswith("."):
             return make_response("Not found", 404)
         base = os.path.join(str(RUNS_DIR), str(audit_id))
+        runs_resolved = Path(str(RUNS_DIR)).resolve()
+        target_resolved = (Path(base) / str(filename)).resolve()
+        try:
+            target_resolved.relative_to(runs_resolved)
+        except Exception:
+            return make_response("Not found", 404)
         response = send_from_directory(base, filename)
         if str(filename).lower().endswith(".svg"):
             response.headers["Content-Type"] = "image/svg+xml"
@@ -2040,12 +2053,17 @@ def shot(audit_id, filename):
 @app.route("/facts/<audit_id>")
 def facts(audit_id):
     try:
-        pattern = r"^[A-Za-z0-9_.-]+$"
-        if not re.match(pattern, str(audit_id)):
+        if not re.match(r"^[A-Za-z0-9_-]{8,}$", str(audit_id)):
             return make_response("Not found", 404)
         base = os.path.join(str(RUNS_DIR), str(audit_id))
         path = os.path.join(base, "measured_facts.json")
         if not os.path.isfile(path):
+            return make_response("Not found", 404)
+        runs_resolved = Path(str(RUNS_DIR)).resolve()
+        path_resolved = Path(path).resolve()
+        try:
+            path_resolved.relative_to(runs_resolved)
+        except Exception:
             return make_response("Not found", 404)
         return send_from_directory(base, "measured_facts.json")
     except Exception:

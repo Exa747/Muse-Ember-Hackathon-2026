@@ -754,6 +754,9 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
         more_pages = {"links_found": int(links_found), "pages": pages_list, "calls": int(reading_calls_total), "estimated_cost_usd": round(float(reading_cost_total), 6), "error": error}
         return {"shopper": shopper, "more_pages": more_pages, "home": home, "ledger": list(ledger), "withdrawn": list(withdrawn_list), "pages_opened": int(len(page_order)), "calls": int(calls), "estimated_cost_usd": round(float(total_cost), 6), "elapsed_seconds": elapsed, "error": error}
 
+    browser = None
+    context = None
+    page = None
     try:
         try:
             if out_dir:
@@ -787,7 +790,7 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
             try:
                 resp = page.goto(url, wait_until="domcontentloaded", timeout=20000)
             except TypeError:
-                resp = page.goto(url)
+                resp = page.goto(url, wait_until="domcontentloaded", timeout=20000)
             status = _get_status(resp, page)
             _wait_patience(page)
             current = _extract_page(page, status)
@@ -1127,9 +1130,9 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
                                     if element is not None:
                                         try:
                                             try:
-                                                element.click(timeout=3000)
+                                                element.click(timeout=5000)
                                             except TypeError:
-                                                element.click()
+                                                element.click(timeout=5000)
                                             clicked = True
                                         except Exception:
                                             clicked = False
@@ -1145,10 +1148,10 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
                                                         try:
                                                             resp2 = page.goto(resolved, wait_until="domcontentloaded", timeout=20000)
                                                         except TypeError:
-                                                            resp2 = page.goto(resolved)
+                                                            resp2 = page.goto(resolved, wait_until="domcontentloaded", timeout=20000)
                                         except TypeError:
                                             try:
-                                                resp2 = page.goto(resolved)
+                                                resp2 = page.goto(resolved, wait_until="domcontentloaded", timeout=20000)
                                             except Exception:
                                                 pass
                                         except Exception:
@@ -1275,7 +1278,7 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
                                 resp_b = page.goto(history[-2], wait_until="domcontentloaded", timeout=20000)
                             except Exception:
                                 try:
-                                    resp_b = page.goto(history[-2])
+                                    resp_b = page.goto(history[-2], wait_until="domcontentloaded", timeout=20000)
                                 except Exception:
                                     resp_b = None
                         _wait_patience(page)
@@ -1508,4 +1511,20 @@ def explore_site(url, out_dir, audit_id="", site_type="business", what_it_is="",
         error = (message[:200] if message else exc.__class__.__name__)
         if error == "":
             error = "error"
+    finally:
+        try:
+            if page is not None:
+                page.close()
+        except Exception:
+            pass
+        try:
+            if context is not None:
+                context.close()
+        except Exception:
+            pass
+        try:
+            if browser is not None:
+                browser.close()
+        except Exception:
+            pass
     return _build_result()

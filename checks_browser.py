@@ -485,6 +485,13 @@ def _tracker_name(host, url_lower):
         h = (host or "").lower()
         if not h:
             return None
+        try:
+            parsed_url = urlparse(url_lower or "")
+            path = (parsed_url.path or "").lower()
+            if not path and url_lower and str(url_lower).startswith("/"):
+                path = str(url_lower).lower()
+        except Exception:
+            path = ""
         for name, hosts, substrings in _TRACKERS:
             for suffix in hosts:
                 s = str(suffix).lower()
@@ -492,12 +499,53 @@ def _tracker_name(host, url_lower):
                     continue
                 if h == s or h.endswith("." + s):
                     return name
+        if path:
+            def _registrable(x):
+                try:
+                    parts = [p for p in str(x).lower().split(".") if p]
+                    if len(parts) >= 2:
+                        return parts[-2] + "." + parts[-1]
+                    return str(x).lower()
+                except Exception:
+                    return ""
+            for name, hosts, substrings in _TRACKERS:
+                belongs = False
+                for suffix in hosts:
+                    s = str(suffix).lower()
+                    if not s:
+                        continue
+                    if h == s or h.endswith("." + s):
+                        belongs = True
+                        break
+                    if "." in h and s.endswith("." + h):
+                        belongs = True
+                        break
+                    hr = _registrable(h)
+                    sr = _registrable(s)
+                    if hr and sr and hr == sr:
+                        belongs = True
+                        break
+                if not belongs:
+                    continue
+                for frag_raw in substrings:
+                    try:
+                        frag = str(frag_raw).lower()
+                    except Exception:
+                        continue
+                    if not frag:
+                        continue
+                    if frag in path:
+                        return name
+                    if "/" in frag:
+                        path_part = frag[frag.find("/"):]
+                        if path_part and path_part in path:
+                            return name
         if h == "facebook.com" or h.endswith(".facebook.com"):
             try:
-                path = urlparse(url_lower or "").path or ""
+                path2 = urlparse(url_lower or "").path or ""
             except Exception:
-                path = ""
-            if str(path).lower().startswith("/tr"):
+                path2 = ""
+            if str(path2).lower().startswith("/tr"):
                 return "Meta Pixel"
         return None
     except Exception:
@@ -617,7 +665,7 @@ async def _collect_desktop(normalized_url):
                 except Exception:
                     pass
                 try:
-                    await page.add_init_script(_INIT_JS)
+                    await asyncio.wait_for(page.add_init_script(_INIT_JS), timeout=10)
                 except Exception:
                     pass
 
@@ -636,14 +684,14 @@ async def _collect_desktop(normalized_url):
 
                 layout_shift = 0.0
                 try:
-                    value = await page.evaluate("() => window.__layoutShift || 0")
+                    value = await asyncio.wait_for(page.evaluate("() => window.__layoutShift || 0"), timeout=10)
                     layout_shift = round(float(value), 3)
                 except Exception:
                     layout_shift = 0.0
 
                 data = {}
                 try:
-                    result = await page.evaluate(_METRICS_JS)
+                    result = await asyncio.wait_for(page.evaluate(_METRICS_JS), timeout=10)
                     if isinstance(result, dict):
                         data = result
                 except Exception:
@@ -664,8 +712,11 @@ async def _collect_desktop(normalized_url):
 
                 if lcp_seconds is None or not dom_nodes:
                     try:
-                        _extra = await page.evaluate(
-                            "() => { var lcp = null; try { if (typeof window.__lcpMs === 'number' && window.__lcpMs > 0) { lcp = Math.round((window.__lcpMs / 1000) * 100) / 100; } else { var entries = []; try { entries = performance.getEntriesByType('largest-contentful-paint') || []; } catch (e) {} if (entries && entries.length) { var maxMs = 0; for (var i = 0; i < entries.length; i++) { if (entries[i].startTime > maxMs) maxMs = entries[i].startTime; } if (maxMs > 0) lcp = Math.round((maxMs / 1000) * 100) / 100; } } } catch (e) {} var dom = 0; try { dom = document.querySelectorAll('*').length; } catch (e) {} return {lcp_seconds: lcp, dom_nodes: dom}; }"
+                        _extra = await asyncio.wait_for(
+                            page.evaluate(
+                                "() => { var lcp = null; try { if (typeof window.__lcpMs === 'number' && window.__lcpMs > 0) { lcp = Math.round((window.__lcpMs / 1000) * 100) / 100; } else { var entries = []; try { entries = performance.getEntriesByType('largest-contentful-paint') || []; } catch (e) {} if (entries && entries.length) { var maxMs = 0; for (var i = 0; i < entries.length; i++) { if (entries[i].startTime > maxMs) maxMs = entries[i].startTime; } if (maxMs > 0) lcp = Math.round((maxMs / 1000) * 100) / 100; } } } catch (e) {} var dom = 0; try { dom = document.querySelectorAll('*').length; } catch (e) {} return {lcp_seconds: lcp, dom_nodes: dom}; }"
+                            ),
+                            timeout=10,
                         )
                         if isinstance(_extra, dict):
                             if lcp_seconds is None and _extra.get("lcp_seconds") is not None:
@@ -790,7 +841,7 @@ async def _collect_mobile(normalized_url):
                 await guard_async_context(context)
                 page = await context.new_page()
                 try:
-                    await page.add_init_script(_INIT_JS)
+                    await asyncio.wait_for(page.add_init_script(_INIT_JS), timeout=10)
                 except Exception:
                     pass
                 cdp_session = None
@@ -841,7 +892,7 @@ async def _collect_mobile(normalized_url):
                     pass
                 mobile_lcp_seconds = None
                 try:
-                    _mobile_data = await page.evaluate(_METRICS_JS)
+                    _mobile_data = await asyncio.wait_for(page.evaluate(_METRICS_JS), timeout=10)
                     if isinstance(_mobile_data, dict):
                         _mobile_raw = _mobile_data.get("lcp_seconds")
                         if _mobile_raw is not None and not isinstance(_mobile_raw, bool):
@@ -850,8 +901,11 @@ async def _collect_mobile(normalized_url):
                     mobile_lcp_seconds = None
                 if mobile_lcp_seconds is None:
                     try:
-                        _extra_mobile = await page.evaluate(
-                            "() => { var lcp = null; try { if (typeof window.__lcpMs === 'number' && window.__lcpMs > 0) { lcp = Math.round((window.__lcpMs / 1000) * 100) / 100; } else { var entries = []; try { entries = performance.getEntriesByType('largest-contentful-paint') || []; } catch (e) {} if (entries && entries.length) { var maxMs = 0; for (var i = 0; i < entries.length; i++) { if (entries[i].startTime > maxMs) maxMs = entries[i].startTime; } if (maxMs > 0) lcp = Math.round((maxMs / 1000) * 100) / 100; } } } catch (e) {} return lcp; }"
+                        _extra_mobile = await asyncio.wait_for(
+                            page.evaluate(
+                                "() => { var lcp = null; try { if (typeof window.__lcpMs === 'number' && window.__lcpMs > 0) { lcp = Math.round((window.__lcpMs / 1000) * 100) / 100; } else { var entries = []; try { entries = performance.getEntriesByType('largest-contentful-paint') || []; } catch (e) {} if (entries && entries.length) { var maxMs = 0; for (var i = 0; i < entries.length; i++) { if (entries[i].startTime > maxMs) maxMs = entries[i].startTime; } if (maxMs > 0) lcp = Math.round((maxMs / 1000) * 100) / 100; } } } catch (e) {} return lcp; }"
+                            ),
+                            timeout=10,
                         )
                         if _extra_mobile is not None and not isinstance(_extra_mobile, bool):
                             mobile_lcp_seconds = round(float(_extra_mobile), 2)
@@ -868,20 +922,44 @@ async def _collect_mobile(normalized_url):
 
 
 async def _collect(normalized_url):
+    desktop_task = asyncio.create_task(_collect_desktop(normalized_url))
+    mobile_task = asyncio.create_task(_collect_mobile(normalized_url))
     try:
-        desktop_result, mobile_result = await asyncio.gather(
-            _collect_desktop(normalized_url),
-            _collect_mobile(normalized_url),
-            return_exceptions=True,
+        done, pending = await asyncio.wait(
+            {desktop_task, mobile_task},
+            timeout=45,
+            return_when=asyncio.ALL_COMPLETED,
         )
     except Exception:
-        desktop_result = _empty_result("Page could not be opened")
+        done = set()
+        pending = {desktop_task, mobile_task}
+    if pending:
+        for _task in list(pending):
+            try:
+                _task.cancel()
+            except Exception:
+                pass
+        try:
+            await asyncio.wait(set(pending), timeout=2)
+        except Exception:
+            pass
+    desktop_result = None
+    mobile_result = None
+    try:
+        if desktop_task.done() and not desktop_task.cancelled():
+            desktop_result = desktop_task.result()
+    except Exception as exc:
+        desktop_result = _empty_result(str(exc)[:200] or "Page could not be opened")
+    try:
+        if mobile_task.done() and not mobile_task.cancelled():
+            mobile_result = mobile_task.result()
+    except Exception:
         mobile_result = None
     if not isinstance(desktop_result, dict):
         if isinstance(desktop_result, Exception):
             desktop_result = _empty_result(str(desktop_result)[:200] or "Page could not be opened")
         else:
-            desktop_result = _empty_result("Page could not be opened")
+            desktop_result = _empty_result("browser check timed out")
     mobile_lcp_value = None
     mobile_load_value = None
     mobile_timed_out_value = False
@@ -924,7 +1002,9 @@ def run_browser_checks(url):
 
             worker = threading.Thread(target=_target, daemon=True)
             worker.start()
-            worker.join()
+            worker.join(timeout=45)
+            if worker.is_alive():
+                return _empty_result("browser check timed out")
             if "result" in holder and isinstance(holder["result"], dict):
                 return holder["result"]
             if "error" in holder:

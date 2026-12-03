@@ -251,13 +251,17 @@ def _host_matches(host, pattern):
             suffix = pat[2:]
             if not suffix:
                 return False
+            suffix_labels = suffix.split(".")
+            if len(suffix_labels) < 2:
+                return False
+            for label in suffix_labels:
+                if not label or "*" in label:
+                    return False
             if name.endswith("." + suffix):
                 prefix = name[: -(len(suffix) + 1)]
-                if prefix and "." not in prefix:
+                if prefix and "." not in prefix and "*" not in prefix:
                     return True
             return False
-        if pat == "*":
-            return True
         return False
     except Exception:
         return False
@@ -616,7 +620,7 @@ def check_tls(url):
         if expiry is not None:
             detail = "the certificate is valid until " + _format_date(expiry)
         else:
-            detail = "the certificate is valid"
+            detail = "the secure connection was accepted; the certificate dates could not be read"
         return _result(host, True, True, "", detail, expires_on, days_left, None)
     except Exception as exc:
         return _result(
