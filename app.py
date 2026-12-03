@@ -186,6 +186,16 @@ summary::-webkit-details-marker { display: none; }
 .checklist-not-checked { color: #57534a; }
 .checklist-label { font-family: Georgia, "Times New Roman", Times, serif; font-size: 17px; }
 .checklist-measured { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; text-align: right; }
+.exhibits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+.other-exhibits { margin-top: 28px; }
+.other-exhibits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; margin-top: 18px; }
+.more-pages-meta { font-size: 13px; margin: 0 0 18px; }
+.more-page-row { display: grid; grid-template-columns: 260px 1fr; gap: 24px; border-top: 1px solid #171713; padding: 24px 0; align-items: start; }
+.more-page-img { width: 100%; display: block; border: 1px solid #171713; cursor: zoom-in; background: #efe8d8; }
+.more-page-url { font-size: 14px; overflow-wrap: break-word; margin: 0 0 8px; }
+.more-page-why { margin: 0 0 8px; }
+.more-page-meta { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.more-page-score { font-size: 15px; font-weight: 700; }
 footer { margin-top: 52px; padding: 16px 0; border-top: 1px solid #171713; border-bottom: 1px solid #171713; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 footer p { margin: 0; }
 #lightbox { position: fixed; inset: 0; z-index: 100; display: none; overflow: auto; background: #f7f2e7; padding: 28px 20px 48px; }
@@ -196,7 +206,7 @@ footer p { margin: 0; }
 @media (max-width: 800px) {
 .container { padding: 0 20px 56px; }
 .site-header { flex-direction: column; align-items: flex-start; gap: 8px; }
-.hero-grid, .stats-grid, .fine-grid, .shot-grid-phones, .shot-grid-desktops { grid-template-columns: 1fr; }
+.hero-grid, .stats-grid, .fine-grid, .shot-grid-phones, .shot-grid-desktops, .exhibits-grid, .other-exhibits-grid, .more-page-row { grid-template-columns: 1fr; }
 .hero-main, .hero-side { grid-column: span 12; }
 .hero-title { font-size: 38px; }
 .verdict-text { font-size: 28px; }
@@ -285,8 +295,10 @@ START_TEMPLATE = """<!DOCTYPE html>
 <div class="seconds-big"><span id="seconds">0</span></div>
 <p class="seconds-label">seconds &rarr; report on the way</p>
 <div class="progress-step" id="prog-step-1">Measuring the site</div>
-<div class="progress-step" id="prog-step-2">Ember is looking at 6 screens</div>
-<div class="progress-step" id="prog-step-3">Ember is writing the report</div>
+<div class="progress-step" id="prog-step-2">Ember is looking at it on phone and desktop screens</div>
+<div class="progress-step" id="prog-step-3">Ember is choosing inner pages to inspect</div>
+<div class="progress-step" id="prog-step-4">Ember is writing the report and the fixes</div>
+<div class="progress-step" id="prog-step-5">Ember is fact-checking itself</div>
 </div>
 <div class="demo-wrap">
 <form method="post" action="/audit">
@@ -300,10 +312,11 @@ START_TEMPLATE = """<!DOCTYPE html>
 <div class="section-label">Method</div>
 <ol class="method-list">
 <li><span class="method-num">01</span><span class="method-title">Code measures</span></li>
-<li><span class="method-num">02</span><span class="method-title">Ember looks at six screens</span></li>
-<li><span class="method-num">03</span><span class="method-title">Ember writes the fix</span></li>
-<li><span class="method-num">04</span><span class="method-title">Ember checks itself</span></li>
-<li><span class="method-num">05</span><span class="method-title">Owner report in English and Spanish</span></li>
+<li><span class="method-num">02</span><span class="method-title">Ember looks at it like a customer</span></li>
+<li><span class="method-num">03</span><span class="method-title">Ember chooses inner pages to inspect</span></li>
+<li><span class="method-num">04</span><span class="method-title">Ember writes the fix</span></li>
+<li><span class="method-num">05</span><span class="method-title">Ember checks itself</span></li>
+<li><span class="method-num">06</span><span class="method-title">Owner report in English and Spanish</span></li>
 </ol>
 </div>
 </section>
@@ -319,7 +332,7 @@ document.getElementById("audit-form").addEventListener("submit", function() {
   var start = Date.now();
   var el = document.getElementById("seconds");
   setInterval(function() { el.textContent = Math.floor((Date.now() - start) / 1000); }, 1000);
-  var steps = [document.getElementById("prog-step-1"), document.getElementById("prog-step-2"), document.getElementById("prog-step-3")];
+  var steps = document.querySelectorAll(".progress-step");
   for (var i = 0; i < steps.length; i++) {
     setTimeout(function(step) { step.className = "progress-step active"; }, i * 5000, steps[i]);
   }
@@ -405,6 +418,25 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% endfor %}
 </div>
 {% endif %}
+{% if more_pages and more_pages.get("pages") %}
+<div class="section-label">Beyond the first page</div>
+<h2 class="section-title">Inner pages Ember chose to inspect</h2>
+<p class="mono more-pages-meta">{{ more_pages.get("links_found", 0) }} links found, {{ more_pages.get("pages") | length }} pages chosen to inspect</p>
+{% for page in more_pages.get("pages") %}
+<div class="more-page-row">
+{% if page.get("image") %}<img class="more-page-img" src="/shots/{{ audit_id }}/{{ page.get("image") }}" alt="Inner page screenshot" onclick="openLightbox(this.src)">{% endif %}
+<div>
+<div class="mono more-page-url">{{ page.get("url", "") }}</div>
+<p class="more-page-why">Why Ember chose it: <em>{{ page.get("reason", "") }}</em></p>
+<div class="more-page-meta"><span class="mono more-page-score">{{ page.get("quality_score", 0) }}/10</span>{% if page.get("looks_broken") %}<span class="broken-badge">LOOKS BROKEN</span>{% endif %}{% if page.get("http_status", 0) >= 400 %}<span class="broken-badge">HTTP {{ page.get("http_status", 0) }} ERROR</span>{% endif %}{% if page.get("horizontal_overflow") %}<span class="broken-badge">HORIZONTAL OVERFLOW - PAGE SCROLLS SIDEWAYS</span>{% endif %}</div>
+<p class="first-impression">{{ page.get("first_impression", "") }}</p>
+<details class="issues-details"><summary>{{ page.get("issues") | length }} issues Ember saw</summary>
+<ul class="issue-list">{% for issue in page.get("issues") %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% set issue_class = "critical" %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% set issue_class = "important" %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev">{{ issue_label }}</span> {{ issue.what }}<span class="issue-where">{{ issue.where }}</span></span></li>{% endfor %}</ul>
+</details>
+</div>
+</div>
+{% endfor %}
+{% endif %}
 <div class="section-label">Priority</div>
 <div class="first-fix"><h3>Fix this first</h3><p>{{ reports.en.first_fix }}</p></div>
 <div class="section-label">What is fine</div>
@@ -451,18 +483,14 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <div class="fine-grid">{% for item in reports.es.whats_fine %}<span class="fine-chip"><span class="fine-check">&#10003;</span>{{ item }}</span>{% endfor %}</div>
 </div>
 <div class="section-label">Visual review</div>
-<h2 class="section-title">Exhibits: what Ember saw at six screen sizes</h2>
-<h3 class="row-title">Phones</h3>
-{% set ns = namespace(n=0) %}
-<div class="shot-grid-phones">
+<h2 class="section-title">How it looks to a customer</h2>
+<div class="exhibits-grid">
 {% for item in facts.visual %}
-{% if "desktop" not in item.name %}
-{% set friendly = item.name | replace("_", " ") | replace("x", " x ") | capitalize %}
-{% set ns.n = ns.n + 1 %}
+{% if "390" in item.name or "1366" in item.name or item.width == 390 or item.width == 1366 or item.width == "390" or item.width == "1366" %}
 <div class="shot">
-<img class="shot-img" src="/shots/{{ audit_id }}/{{ item.name }}.png" alt="{{ friendly }}" onclick="openLightbox(this.src)">
-<div class="shot-caption">Exhibit {{ "ABCDEF"[ns.n - 1] }} - {{ friendly }}</div>
-<div class="shot-meta"><span class="shot-score">{{ item.quality_score }}/10</span>{% if item.looks_broken %}<span class="broken-badge">Looks broken</span>{% endif %}</div>
+<img class="shot-img" src="/shots/{{ audit_id }}/{{ item.name }}.png" alt="{{ item.name }}" onclick="openLightbox(this.src)">
+{% if "390" in item.name or item.width == 390 or item.width == "390" %}<div class="shot-caption">On a phone</div>{% elif "1366" in item.name or item.width == 1366 or item.width == "1366" %}<div class="shot-caption">On a computer</div>{% else %}<div class="shot-caption">{{ item.name | replace("_", " ") | replace("x", " x ") | capitalize }}</div>{% endif %}
+<div class="shot-meta"><span class="shot-score">{{ item.quality_score }}/10</span>{% if item.looks_broken %}<span class="broken-badge">LOOKS BROKEN</span>{% endif %}</div>
 <p class="first-impression">{{ item.first_impression }}</p>
 <details class="issues-details"><summary>{{ item.issues | length }} issues Ember saw</summary>
 <ul class="issue-list">{% for issue in item.issues %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% set issue_class = "critical" %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% set issue_class = "important" %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev">{{ issue_label }}</span> {{ issue.what }}<span class="issue-where">{{ issue.where }}</span></span></li>{% endfor %}</ul>
@@ -471,16 +499,15 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% endif %}
 {% endfor %}
 </div>
-<h3 class="row-title">Desktops</h3>
-<div class="shot-grid-desktops">
+<details class="other-exhibits"><summary>Other screen sizes checked (4)</summary>
+<div class="other-exhibits-grid">
 {% for item in facts.visual %}
-{% if "desktop" in item.name %}
+{% if not ("390" in item.name or "1366" in item.name or item.width == 390 or item.width == 1366 or item.width == "390" or item.width == "1366") %}
 {% set friendly = item.name | replace("_", " ") | replace("x", " x ") | capitalize %}
-{% set ns.n = ns.n + 1 %}
 <div class="shot">
 <img class="shot-img" src="/shots/{{ audit_id }}/{{ item.name }}.png" alt="{{ friendly }}" onclick="openLightbox(this.src)">
-<div class="shot-caption">Exhibit {{ "ABCDEF"[ns.n - 1] }} - {{ friendly }}</div>
-<div class="shot-meta"><span class="shot-score">{{ item.quality_score }}/10</span>{% if item.looks_broken %}<span class="broken-badge">Looks broken</span>{% endif %}</div>
+<div class="shot-caption">{{ friendly }}</div>
+<div class="shot-meta"><span class="shot-score">{{ item.quality_score }}/10</span>{% if item.looks_broken %}<span class="broken-badge">LOOKS BROKEN</span>{% endif %}</div>
 <p class="first-impression">{{ item.first_impression }}</p>
 <details class="issues-details"><summary>{{ item.issues | length }} issues Ember saw</summary>
 <ul class="issue-list">{% for issue in item.issues %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% set issue_class = "critical" %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% set issue_class = "important" %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev">{{ issue_label }}</span> {{ issue.what }}<span class="issue-where">{{ issue.where }}</span></span></li>{% endfor %}</ul>
@@ -489,6 +516,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% endif %}
 {% endfor %}
 </div>
+</details>
 <details class="run-details"><summary>How this inspection was run</summary>
 <div class="stats-grid">
 <div class="stat-tile"><div class="stat-num">{{ "%.2f"|format(elapsed_seconds) }}</div><div class="stat-label">Total seconds</div></div>
@@ -514,8 +542,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% endif %}
 {% endif %}
 {% if facts.not_checked %}
-<div class="section-label">Coverage</div>
-<h2 class="section-title">Not checked</h2>
+<div class="section-label">Not checked this time</div>
 <div class="not-checked-list">{% for entry in facts.not_checked %}<span class="muted-chip">{{ entry.check }}: {{ entry.reason }}</span>{% endfor %}</div>
 {% endif %}
 <div class="section-label">Raw data</div>
@@ -685,6 +712,46 @@ def _build_context(result):
             bot_wall_raw = {}
         bot_wall = {"detected": bool(bot_wall_raw.get("detected", False)), "reason": str(bot_wall_raw.get("reason", "") or "")}
         facts["bot_wall"] = bot_wall
+        more_pages_raw = result.get("more_pages")
+        more_pages = {"links_found": 0, "pages": []}
+        if isinstance(more_pages_raw, dict):
+            more_pages["links_found"] = _safe_int(more_pages_raw.get("links_found", 0))
+            pages_raw = more_pages_raw.get("pages", [])
+            if not isinstance(pages_raw, list):
+                pages_raw = []
+            pages_list = []
+            for page_entry in pages_raw:
+                if isinstance(page_entry, dict):
+                    issues_raw = page_entry.get("issues", [])
+                    if issues_raw is None:
+                        issues_raw = []
+                    if isinstance(issues_raw, str):
+                        issues_raw = [issues_raw]
+                    if not isinstance(issues_raw, list):
+                        issues_raw = [issues_raw]
+                    normalized_issues = []
+                    for issue_entry in issues_raw:
+                        if isinstance(issue_entry, dict):
+                            normalized_issues.append({"severity": str(issue_entry.get("severity", "") or ""), "what": str(issue_entry.get("what", "") or ""), "where": str(issue_entry.get("where", "") or "")})
+                        else:
+                            normalized_issues.append({"severity": "", "what": str(issue_entry), "where": ""})
+                    try:
+                        quality_score_value = int(float(page_entry.get("quality_score", 0)))
+                    except Exception:
+                        quality_score_value = 0
+                    pages_list.append({
+                        "url": str(page_entry.get("url", "") or ""),
+                        "reason": str(page_entry.get("reason", "") or ""),
+                        "http_status": _safe_int(page_entry.get("http_status", 0)),
+                        "horizontal_overflow": bool(page_entry.get("horizontal_overflow", False)),
+                        "image": str(page_entry.get("image", "") or ""),
+                        "ok": bool(page_entry.get("ok", False)),
+                        "looks_broken": bool(page_entry.get("looks_broken", False)),
+                        "quality_score": quality_score_value,
+                        "first_impression": str(page_entry.get("first_impression", "") or ""),
+                        "issues": normalized_issues,
+                    })
+            more_pages["pages"] = pages_list
         checklist_pass = 0
         checklist_checked = 0
         for entry in checklist:
@@ -782,12 +849,13 @@ def _build_context(result):
             "checklist_pass": checklist_pass,
             "checklist_checked": checklist_checked,
             "bot_wall": bot_wall,
+            "more_pages": more_pages,
         }
         return context
     except Exception:
         empty_facts = {"visual": [], "not_checked": [], "recommendation": "", "repair_total_low_usd": 0.0, "repair_total_high_usd": 0.0, "rebuild_low_usd": 0.0, "rebuild_high_usd": 0.0, "checklist": [], "bot_wall": {"detected": False, "reason": ""}}
         empty_report = {"verdict": "", "findings": [], "whats_fine": [], "first_fix": "", "repair_or_rebuild": ""}
-        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "evidence": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}}
+        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "evidence": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}, "more_pages": {"links_found": 0, "pages": []}}
 
 
 @app.route("/")

@@ -17,6 +17,7 @@ from fixes import write_fix_patches
 from verify import verify_report
 from botwall import check_bot_wall
 from evidence import capture_evidence
+from crawl import crawl_site
 
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
@@ -33,6 +34,7 @@ def run_audit(url, pagespeed_timeout=40):
     _visual = []
     _fix_code = {}
     _evidence = {}
+    _more_pages = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
     _verify_default = {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}
     _verification = {"en": dict(_verify_default), "es": dict(_verify_default)}
     try:
@@ -158,6 +160,7 @@ def run_audit(url, pagespeed_timeout=40):
         _rep_es = {"error": "not available"}
         _fix_result = {}
         _evidence_result = {}
+        _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
         _findings_list = []
         try:
             _fl = facts.get("findings")
@@ -192,11 +195,16 @@ def run_audit(url, pagespeed_timeout=40):
                     _dead_links.append(_entry)
         except Exception:
             _dead_links = []
-        with ThreadPoolExecutor(max_workers=4) as _executor2:
+        with ThreadPoolExecutor(max_workers=5) as _executor2:
             _fut_en = _executor2.submit(write_report, facts, "en", audit_id)
             _fut_es = _executor2.submit(write_report, facts, "es", audit_id)
             _fut_fix = _executor2.submit(write_fix_patches, _findings_list, url, audit_id)
             _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links)
+            _fut_crawl = None
+            if _bot_detected:
+                _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "bot wall detected"}
+            else:
+                _fut_crawl = _executor2.submit(crawl_site, url, run_dir, audit_id)
             try:
                 _rep_en = _fut_en.result()
             except Exception as _exc:
@@ -213,6 +221,14 @@ def run_audit(url, pagespeed_timeout=40):
                 _evidence_result = _fut_evidence.result()
             except Exception:
                 _evidence_result = {}
+            if _fut_crawl is not None:
+                try:
+                    _crawl_result = _fut_crawl.result()
+                except Exception as _exc:
+                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
+        if not isinstance(_crawl_result, dict):
+            _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
+        _more_pages = _crawl_result
         if not isinstance(_fix_result, dict):
             _fix_result = {}
         if not isinstance(_evidence_result, dict):
@@ -244,6 +260,7 @@ def run_audit(url, pagespeed_timeout=40):
         _step_seconds["verify"] = float(time.perf_counter() - _verify_start)
         _ember_calls = 4
         _cost_total = 0.0
+        _crawl_calls = 0
         try:
             _ok_count = 0
             if isinstance(_visual, list):
@@ -258,7 +275,15 @@ def run_audit(url, pagespeed_timeout=40):
                             except Exception:
                                 pass
             _fix_count = int(len(_fix_code)) if isinstance(_fix_code, dict) else 0
-            _ember_calls = int(_ok_count + 2 + _fix_count + 2)
+            _crawl_calls = 0
+            if isinstance(_more_pages, dict):
+                _cc = _more_pages.get("calls")
+                if _cc is not None and not isinstance(_cc, bool):
+                    try:
+                        _crawl_calls = int(_cc)
+                    except Exception:
+                        _crawl_calls = 0
+            _ember_calls = int(_ok_count + 2 + _fix_count + 2 + _crawl_calls)
         except Exception:
             _ember_calls = 4
             _fix_count = int(len(_fix_code)) if isinstance(_fix_code, dict) else 0
@@ -296,6 +321,16 @@ def run_audit(url, pagespeed_timeout=40):
                             pass
         except Exception:
             pass
+        try:
+            if isinstance(_more_pages, dict):
+                _v = _more_pages.get("estimated_cost_usd")
+                if _v is not None and not isinstance(_v, bool):
+                    try:
+                        _cost_total += float(_v)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
         _elapsed = round(float(time.perf_counter() - _start_perf), 1)
         if not isinstance(_elapsed, float):
             _elapsed = float(_elapsed)
@@ -317,6 +352,7 @@ def run_audit(url, pagespeed_timeout=40):
             "reports": reports,
             "fix_code": _fix_code,
             "evidence": _evidence,
+            "more_pages": _more_pages,
             "verification": _verification,
         }
         try:
@@ -346,6 +382,8 @@ def run_audit(url, pagespeed_timeout=40):
                 _fix_code = {}
             if not isinstance(_evidence, dict):
                 _evidence = {}
+            if not isinstance(_more_pages, dict):
+                _more_pages = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
             if not isinstance(_verification, dict) or "en" not in _verification or "es" not in _verification:
                 _verification = {"en": dict(_verify_default), "es": dict(_verify_default)}
             _ok_count = 0
@@ -391,6 +429,23 @@ def run_audit(url, pagespeed_timeout=40):
                                 pass
             except Exception:
                 pass
+            _crawl_calls = 0
+            try:
+                if isinstance(_more_pages, dict):
+                    _cc = _more_pages.get("calls")
+                    if _cc is not None and not isinstance(_cc, bool):
+                        try:
+                            _crawl_calls = int(_cc)
+                        except Exception:
+                            _crawl_calls = 0
+                    _v = _more_pages.get("estimated_cost_usd")
+                    if _v is not None and not isinstance(_v, bool):
+                        try:
+                            _cost_total += float(_v)
+                        except Exception:
+                            pass
+            except Exception:
+                pass
             _result = {
                 "audit_id": _audit_id,
                 "url": _url,
@@ -402,13 +457,14 @@ def run_audit(url, pagespeed_timeout=40):
                     "report": float(_step_seconds.get("report", 0.0)),
                     "verify": float(_step_seconds.get("verify", 0.0)),
                 },
-                "ember_calls": int(_ok_count + 2 + len(_fix_code) + 2),
+                "ember_calls": int(_ok_count + 2 + len(_fix_code) + 2 + _crawl_calls),
                 "ember_cost_usd": round(float(_cost_total), 6),
                 "model": "muse-ember-1.0",
                 "facts": _facts,
                 "reports": _reports,
                 "fix_code": _fix_code,
                 "evidence": _evidence,
+                "more_pages": _more_pages,
                 "verification": _verification,
             }
             try:
@@ -434,6 +490,7 @@ def run_audit(url, pagespeed_timeout=40):
                 "reports": {"en": {"error": "not available"}, "es": {"error": "not available"}},
                 "fix_code": {},
                 "evidence": _evidence if isinstance(_evidence, dict) else {},
+                "more_pages": {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"},
                 "verification": {"en": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}, "es": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}},
             }
 
