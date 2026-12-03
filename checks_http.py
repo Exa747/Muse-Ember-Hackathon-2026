@@ -5,6 +5,8 @@ import urllib.parse
 import requests
 import urllib3
 
+from netguard import BlockedAddress, safe_get, safe_head
+
 _USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 _CONTACT_WORDS = ["quote", "book", "appointment", "contact", "schedule", "estimate", "cotizacion", "reserva", "contacto", "cita", "presupuesto"]
 
@@ -64,7 +66,10 @@ class _PageParser(html.parser.HTMLParser):
 
 def _failure_result(attempted_url, error):
     try:
-        error_text = str(error)[:200] if error else ""
+        if isinstance(error, BlockedAddress):
+            error_text = "blocked: private or local address"
+        else:
+            error_text = str(error)[:200] if error else ""
     except Exception:
         error_text = ""
     if not error_text:
@@ -88,17 +93,19 @@ def _check_link(link_url):
     try:
         headers = {"User-Agent": _USER_AGENT}
         try:
-            head_response = requests.head(link_url, headers=headers, timeout=6, allow_redirects=True)
+            head_response = safe_head(link_url, headers=headers, timeout=6, allow_redirects=True)
             try:
                 head_status = head_response.status_code
             except Exception:
                 head_status = None
             if isinstance(head_status, int) and head_status < 400:
                 return None
+        except BlockedAddress:
+            pass
         except Exception:
             pass
         try:
-            get_response = requests.get(link_url, headers=headers, timeout=8, allow_redirects=True, stream=True)
+            get_response = safe_get(link_url, headers=headers, timeout=8, allow_redirects=True, stream=True)
             try:
                 status = get_response.status_code
             except Exception:
@@ -109,6 +116,8 @@ def _check_link(link_url):
                     close()
             except Exception:
                 pass
+        except BlockedAddress:
+            return None
         except requests.exceptions.ConnectionError:
             return {"url": link_url, "reason": "connection failed"}
         except requests.exceptions.Timeout:
@@ -139,7 +148,10 @@ def run_http_checks(url):
         response = None
         fetch_error = None
         try:
-            response = requests.get(attempted_url, headers=headers, timeout=15, allow_redirects=True)
+            response = safe_get(attempted_url, headers=headers, timeout=15, allow_redirects=True)
+        except BlockedAddress as exc:
+            fetch_error = exc
+            response = None
         except requests.exceptions.SSLError as exc:
             ssl_error_happened = True
             fetch_error = exc
@@ -148,7 +160,7 @@ def run_http_checks(url):
                     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
                 except Exception:
                     pass
-                response = requests.get(attempted_url, headers=headers, timeout=15, allow_redirects=True, verify=False)
+                response = safe_get(attempted_url, headers=headers, timeout=15, allow_redirects=True, verify=False)
                 fetch_error = None
             except Exception as exc2:
                 fetch_error = exc2
@@ -158,7 +170,7 @@ def run_http_checks(url):
             if attempted_url.lower().startswith("https://"):
                 http_url = "http://" + attempted_url[8:]
                 try:
-                    response = requests.get(http_url, headers=headers, timeout=15, allow_redirects=True)
+                    response = safe_get(http_url, headers=headers, timeout=15, allow_redirects=True)
                     attempted_url = http_url
                     fetch_error = None
                 except Exception as exc2:
@@ -175,7 +187,7 @@ def run_http_checks(url):
             final_url = attempted_url
         final_url = str(final_url)
         try:
-            redirects = len(response.history) if response.history else 0
+            redirects = response.guard_redirects
         except Exception:
             redirects = 0
         https_flag = final_url.lower().startswith("https://")

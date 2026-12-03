@@ -5,6 +5,8 @@ from urllib.parse import urlparse
 
 from playwright.async_api import async_playwright
 
+from netguard import guard_async_context
+
 __all__ = ["run_browser_checks"]
 
 _TRACKERS = [
@@ -339,6 +341,7 @@ async def _collect(normalized_url):
                     locale="en-US",
                     user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
                 )
+                await guard_async_context(context)
                 page = await context.new_page()
 
                 def _on_request(req):

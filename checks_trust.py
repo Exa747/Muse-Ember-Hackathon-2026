@@ -5,6 +5,7 @@ import warnings
 from urllib.parse import unquote, urlparse
 
 import requests
+from netguard import BlockedAddress, safe_get
 
 __all__ = ["run_trust_checks"]
 
@@ -279,7 +280,7 @@ def _wordpress_users_exposed(final_url):
         users_url = scheme + "://" + parsed.netloc + "/wp-json/wp/v2/users"
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            response = requests.get(
+            response = safe_get(
                 users_url,
                 headers={"User-Agent": _USER_AGENT},
                 timeout=8,
@@ -509,13 +510,15 @@ def run_trust_checks(url):
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
-                response = requests.get(
+                response = safe_get(
                     normalized,
                     headers=headers,
                     timeout=15,
                     allow_redirects=True,
                     verify=False,
                 )
+        except BlockedAddress:
+            return _default_result("blocked: private or local address")
         except Exception as exc:
             message = ""
             try:
@@ -562,6 +565,8 @@ def run_trust_checks(url):
             "domain": domain_info,
             "error": None,
         }
+    except BlockedAddress:
+        return _default_result("blocked: private or local address")
     except Exception as exc:
         try:
             message = str(exc).strip() or exc.__class__.__name__

@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlparse
 
 import requests
+from netguard import BlockedAddress, safe_get, safe_head
 
 warnings.filterwarnings("ignore")
 try:
@@ -220,7 +221,7 @@ def _response_text(response):
 def _fetch_aux(url, headers):
     try:
         warnings.filterwarnings("ignore")
-        response = requests.get(
+        response = safe_get(
             url,
             headers=headers,
             timeout=8,
@@ -233,6 +234,8 @@ def _fetch_aux(url, headers):
         if isinstance(status, int) and status != 200:
             return None
         return response
+    except BlockedAddress:
+        return None
     except Exception:
         return None
 
@@ -354,13 +357,15 @@ def run_seo_checks(url):
             "Accept-Language": "en-US,en;q=0.9",
         }
         try:
-            response = requests.get(
+            response = safe_get(
                 normalized_url,
                 headers=headers,
                 timeout=15,
                 allow_redirects=True,
                 verify=False,
             )
+        except BlockedAddress:
+            return _empty_result("blocked: private or local address")
         except Exception:
             return _empty_result("Could not fetch page")
         if response is None:
@@ -467,5 +472,7 @@ def run_seo_checks(url):
             },
             "error": None,
         }
+    except BlockedAddress:
+        return _empty_result("blocked: private or local address")
     except Exception:
         return _empty_result("Could not fetch page")

@@ -1,4 +1,5 @@
 import math
+import re
 
 COST_TABLE = {
     "ssl_https": (50, 200),
@@ -127,6 +128,58 @@ def _format_money(value):
         return "$" + format(_as_int(value, 0), ",d")
     except Exception:
         return "$0"
+
+
+def _clean_screen_names(text):
+    try:
+        result = str(text)
+
+        def _kind_label(kind_raw, width):
+            kind = str(kind_raw).lower()
+            mapping = {
+                "mobile": "phone",
+                "iphone": "phone",
+                "android": "phone",
+                "laptop": "desktop",
+                "computer": "desktop",
+                "ipad": "tablet",
+            }
+            kind = mapping.get(kind, kind)
+            return "the " + str(width) + " pixel " + kind
+
+        result = re.sub(
+            r"\b([A-Za-z]+)[_\- ](\d+)\s*x\s*\d+\b",
+            lambda m: _kind_label(m.group(1), m.group(2)),
+            result,
+        )
+        result = re.sub(
+            r"\b(\d+)\s*x\s*\d+[_\- ]([A-Za-z]+)\b",
+            lambda m: _kind_label(m.group(2), m.group(1)),
+            result,
+        )
+        result = re.sub(
+            r"\b(phone|mobile|desktop|tablet|laptop)(\d+)\s*x\s*\d+\b",
+            lambda m: _kind_label(m.group(1), m.group(2)),
+            result,
+        )
+        result = re.sub(
+            r"\b(\d+)\s*x\s*\d+\b",
+            lambda m: "the " + m.group(1) + " pixel screen",
+            result,
+        )
+        return result
+    except Exception:
+        return str(text)
+
+
+def _plain_screen_label(raw):
+    try:
+        cleaned = _clean_screen_names(str(raw))
+        if "_" in cleaned:
+            cleaned = cleaned.replace("_", " ")
+        return cleaned
+    except Exception:
+        return "a screen size"
 
 
 def _bot_wall_reason(data):
@@ -433,7 +486,7 @@ def _build_checklist(data, findings, passed, not_checked):
                 {
                     "label": label,
                     "status": status,
-                    "measured": str(measured_map.get(check, "Not checked.")),
+                    "measured": _clean_screen_names(str(measured_map.get(check, "Not checked."))),
                     "severity": severity,
                     "category": _CATEGORIES.get(check, "Accessibility"),
                 }
@@ -455,6 +508,7 @@ def _build_findings_impl(facts):
             clean_fact = clean_fact.replace("SUPER_HIGH", "critical")
             clean_fact = clean_fact.replace("MEDIUM", "important")
             clean_fact = clean_fact.replace("LOW", "minor")
+            clean_fact = _clean_screen_names(clean_fact)
             findings.append(
                 {
                     "check": check,
@@ -732,7 +786,10 @@ def _build_findings_impl(facts):
                         visual_ok.append(item)
                 except Exception:
                     continue
-        if not visual_ok:
+        bot_reason_visual = _bot_wall_reason(data)
+        if bot_reason_visual is not None:
+            add_not_checked("visual", bot_reason_visual)
+        elif not visual_ok:
             add_not_checked("visual", "No visual data is available.")
         else:
             broken = []
@@ -751,7 +808,7 @@ def _build_findings_impl(facts):
                     try:
                         name = item.get("name")
                         if name is not None:
-                            names.append(str(name))
+                            names.append(_plain_screen_label(str(name)))
                         issues = item.get("issues")
                         if isinstance(issues, list):
                             for issue in issues:
@@ -807,7 +864,11 @@ def _build_findings_impl(facts):
     # Quote path section.
     try:
         quote_path = data.get("quote_path")
-        if isinstance(quote_path, dict) and quote_path.get("error") is None:
+        if not isinstance(quote_path, dict):
+            add_not_checked("quote_path", "Quote path data is missing.")
+        elif quote_path.get("error") is not None:
+            add_not_checked("quote_path", "Quote path check failed: " + str(quote_path.get("error")) + ".")
+        else:
             found = quote_path.get("found")
             if isinstance(found, bool):
                 if found is False:
@@ -852,7 +913,17 @@ def _build_findings_impl(facts):
 
     try:
         if not findings:
-            recommendation_reason = "Nothing needs repair, so repair is recommended."
+            if not_checked:
+                check_suffix = "s" if len(not_checked) != 1 else ""
+                recommendation_reason = (
+                    "No problems were found in what could be checked, but "
+                    + str(len(not_checked))
+                    + " check"
+                    + check_suffix
+                    + " could not be run, so repair is recommended."
+                )
+            else:
+                recommendation_reason = "Nothing needs repair, so repair is recommended."
         elif recommendation == "rebuild":
             recommendation_reason = (
                 "Rebuild is recommended because fixing everything costs about "
@@ -879,6 +950,10 @@ def _build_findings_impl(facts):
             )
     except Exception:
         recommendation_reason = "Nothing needs repair, so repair is recommended."
+    try:
+        recommendation_reason = _clean_screen_names(recommendation_reason)
+    except Exception:
+        pass
 
     try:
         bot_reason = _bot_wall_reason(data)

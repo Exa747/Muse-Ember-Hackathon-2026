@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:20:40.785006+00:00",
+  "purpose": "fixcode_images_alt",
+  "audit_id": "20261202-212018-49e846",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: images_alt\nMeasured fact: 20 of 53 image(s) are missing alt text.\nSite address: https://arielsjewelry.com/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<img src=\\\"product.jpg\\\" alt=\\\"Gold diamond necklace product view\\\">\\n<img src=\\\"ring.jpg\\\" alt=\\\"Gold diamond ring product view\\\">\\n<img src=\\\"earrings.jpg\\\" alt=\\\"Gold diamond earrings product view\\\">\\n<!-- Repeat: add a descriptive alt=\\\"...\\\" to every <img> missing one;\\n     use alt=\\\"\\\" only for purely decorative images. -->\", \"where\": \"Add a descriptive alt attribute to every img tag missing one in the page HTML templates.\"}",
+  "prompt_tokens": 158,
+  "completion_tokens": 543,
+  "elapsed_seconds": 2.13,
+  "estimated_cost_usd": 0.000287,
+  "http_status": 200,
+  "error": null
+}

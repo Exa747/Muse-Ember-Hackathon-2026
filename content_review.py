@@ -5,6 +5,7 @@ import warnings
 import requests
 
 from ember_client import call_ember, parse_json_reply
+from netguard import BlockedAddress, safe_get, safe_head
 
 
 _KINDS = {
@@ -272,12 +273,24 @@ def review_privacy_policy(privacy_url, audit_id=""):
                     requests.packages.urllib3.disable_warnings()
                 except Exception:
                     pass
-                response = requests.get(
+                response = safe_get(
                     privacy_url,
                     headers=dict(_DESKTOP_HEADERS),
                     timeout=12,
                     verify=False,
                 )
+        except BlockedAddress:
+            return {
+                "found": False,
+                "blocked": False,
+                "ok": False,
+                "looks_unfinished": False,
+                "problems": [],
+                "dropped_unverified": 0,
+                "estimated_cost_usd": 0.0,
+                "elapsed_seconds": 0.0,
+                "error": "blocked: private or local address",
+            }
         except Exception as exc:
             message = str(exc) if str(exc) else exc.__class__.__name__
             return {

@@ -1,5 +1,7 @@
 import ipaddress
+import queue
 import socket
+import threading
 import urllib.parse
 
 
@@ -26,9 +28,19 @@ def check_url(url):
             return (False, "the host name could not be resolved")
         if hostname in ("127.0.0.1", "localhost") and port == 5055 and parts.path.startswith("/demo-broken"):
             return (True, "")
+        result_queue = queue.Queue()
+        def lookup():
+            try:
+                result_queue.put((True, socket.getaddrinfo(hostname, None)))
+            except Exception:
+                result_queue.put((False, None))
+        worker = threading.Thread(target=lookup, daemon=True)
+        worker.start()
         try:
-            infos = socket.getaddrinfo(hostname, None)
-        except Exception:
+            ok, infos = result_queue.get(timeout=5)
+        except queue.Empty:
+            return (False, "the host name could not be resolved in time")
+        if not ok:
             return (False, "the host name could not be resolved")
         if not infos:
             return (False, "the host name could not be resolved")

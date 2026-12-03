@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T21:21:15.283016-05:00",
+  "purpose": "build",
+  "name": "demo_form_page",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "medium",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "You write ONE file. Return only the complete file inside one html code block, no explanation. ASCII only.\nFile: demo_sites/broken/order-form.html, a small extra page of the fictional neglected site \"Rivera Plumbing Miami\", used to test that an automated visitor never sends a form.\nR1. The page has a heading \"Order a visit\", one form with a text field for a name, a text field for a street, and one submit button whose text is \"Send order\". The form posts to \"order-sent.html\".\nR2. The page has one link with the text \"Our partner\" that goes to https://example.com and one link with the text \"Back to home\" that goes to \"index.html\".\nR3. The page looks like the same neglected 2009 site: small gray text, a fixed 980 pixel wide layout, no viewport meta tag.\n"
+    }
+  ],
+  "response_text": "```html\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\n<head>\n<meta http-equiv=\"Content-Type\" content=\"text/html; charset=iso-8859-1\" />\n<title>Rivera Plumbing Miami - Order a visit</title>\n<style type=\"text/css\">\nbody {\n  font-family: Verdana, Arial, Helvetica, sans-serif;\n  font-size: 11px;\n  color: #666666;\n  background-color: #ffffff;\n  margin: 0;\n  padding: 0;\n}\n#container {\n  width: 980px;\n  margin: 0 auto;\n  border: 1px solid #cccccc;\n  padding: 10px;\n}\nh1 {\n  font-size: 18px;\n  color: #333333;\n}\na {\n  color: #0000cc;\n  font-size: 11px;\n}\n.header {\n  font-size: 12px;\n  color: #999999;\n  border-bottom: 1px solid #cccccc;\n  padding-bottom: 5px;\n}\n.footer {\n  font-size: 10px;\n  color: #999999;\n  border-top: 1px solid #cccccc;\n  margin-top: 20px;\n  padding-top: 5px;\n}\n</style>\n</head>\n<body>\n<div id=\"container\">\n  <div class=\"header\">Rivera Plumbing Miami</div>\n  <h1>Order a visit</h1>\n  <p>Please fill in your name and street below.</p>\n  <form method=\"post\" action=\"order-sent.html\">\n    <p>Name: <input type=\"text\" name=\"name\" size=\"30\" /></p>\n    <p>Street: <input type=\"text\" name=\"street\" size=\"30\" /></p>\n    <p><button type=\"submit\">Send order</button></p>\n  </form>\n  <p><a href=\"https://example.com\">Our partner</a> | <a href=\"index.html\">Back to home</a></p>\n  <div class=\"footer\">Copyright Rivera Plumbing Miami. All rights reserved.</div>\n</div>\n</body>\n</html>\n```",
+  "usage": {
+    "input_tokens": 191,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 1239,
+    "output_tokens_details": {
+      "reasoning_tokens": 731
+    },
+    "total_tokens": 1430
+  },
+  "prompt_tokens": 191,
+  "completion_tokens": 1239,
+  "elapsed_seconds": 3.24,
+  "estimated_cost_usd": 0.000639
+}

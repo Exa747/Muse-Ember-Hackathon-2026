@@ -5,6 +5,7 @@ import time
 from urllib.parse import urlparse, urljoin
 
 from ember_client import call_ember_tools
+from netguard import guard_sync_context
 
 
 def run_shopper(url, out_dir, audit_id="", max_steps=5):
@@ -443,6 +444,7 @@ def run_shopper(url, out_dir, audit_id="", max_steps=5):
                     user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
                     ignore_https_errors=True,
                 )
+                guard_sync_context(context)
                 page = context.new_page()
                 try:
                     page.set_default_timeout(20000)

@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:20:42.563850+00:00",
+  "purpose": "fixcode_visual_glitch",
+  "audit_id": "20261202-212018-49e846",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_glitch\nMeasured fact: 3 screen size(s) look broken: phone_360x800, phone_390x844, phone_414x896, with issues including Chat button overlaps and hides part of the collection heading at the bottom., Bottom collection heading is cut off at the screen edge and unreadable., Hero headline stretches almost edge to edge over a busy photo, hurting readability..\nSite address: https://arielsjewelry.com/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"@media (max-width:480px){\\n html,body{overflow-x:hidden}\\n h1,.hero h1,.banner h1,.hero__heading,.slideshow h1{\\n font-size:clamp(1.8rem,8.5vw,2.6rem)!important;line-height:1.15!important;\\n max-width:92%!important;margin-inline:auto!important;padding:.4em .6em!important;\\n background:rgba(0,0,0,.5);text-shadow:0 1px 8px rgba(0,0,0,.85);text-wrap:balance}\\n h2,h3,.collection-heading,.featured-collection h2{\\n max-width:100%;padding-inline:1rem;overflow-wrap:break-word;text-wrap:balance}\\n main,section,footer,.collection,.featured-collection{padding-bottom:6rem!important}\\n [class*=\\\"chat\\\"],[id*=\\\"chat\\\"],iframe[src*=\\\"chat\\\"]{\\n bottom:.75rem!important;right:.75rem!important;transform:scale(.9);transform-origin:bottom right}\\n}\", \"where\": \"Add this CSS to the main stylesheet or in a style block in the page head.\"}",
+  "prompt_tokens": 219,
+  "completion_tokens": 1163,
+  "elapsed_seconds": 3.92,
+  "estimated_cost_usd": 0.000603,
+  "http_status": 200,
+  "error": null
+}

@@ -3,6 +3,8 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
+from netguard import guard_async_context
+
 VIEWPORTS = [
     {"name": "phone_360x800", "kind": "phone", "width": 360, "height": 800},
     {"name": "phone_390x844", "kind": "phone", "width": 390, "height": 844},
@@ -145,6 +147,7 @@ async def _check_one(browser, viewport, url, out_dir_path):
                 "ignore_https_errors": True,
             }
         context = await browser.new_context(**context_kwargs)
+        await guard_async_context(context)
         page = await context.new_page()
         await page.goto(url, wait_until="load", timeout=25000)
         await page.wait_for_timeout(1500)

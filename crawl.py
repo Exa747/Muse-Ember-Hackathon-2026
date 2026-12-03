@@ -9,6 +9,7 @@ from urllib.parse import urljoin, urlparse, urlunparse
 import requests
 from playwright.async_api import async_playwright
 
+from netguard import BlockedAddress, guard_async_context, safe_get, safe_head
 from checks_seo import run_seo_checks
 from content_review import review_content
 from ember_client import call_ember, parse_json_reply
@@ -160,6 +161,7 @@ async def _capture_one(browser, url_value, reason_value, index, out_dir_str):
     context = None
     try:
         context = await browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True, ignore_https_errors=True, user_agent=_MOBILE_UA)
+        await guard_async_context(context)
         page = await context.new_page()
         try:
             response = await page.goto(url_value, wait_until="load", timeout=20000)
@@ -289,7 +291,9 @@ def crawl_site(url, out_dir, audit_id=""):
             pass
         headers = {"User-Agent": _DESKTOP_UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "en-US,en;q=0.9"}
         try:
-            response = requests.get(url, headers=headers, timeout=15, allow_redirects=True, verify=False)
+            response = safe_get(url, headers=headers, timeout=15, allow_redirects=True, verify=False)
+        except BlockedAddress:
+            return {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "blocked: private or local address"}
         except Exception as exc:
             return {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": _short_error(exc)}
         if response is None:

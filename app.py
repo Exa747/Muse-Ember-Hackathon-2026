@@ -106,20 +106,21 @@ pre { max-width: 100%; }
 .estimate-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
 .estimate-value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 22px; }
 .rec-explain { font-size: 18px; max-width: 820px; margin: 22px 0 0; }
-.finding-item { display: grid; grid-template-columns: 88px 1fr; gap: 24px; border-top: 1px solid #171713; padding: 26px 0; }
-.finding-item.has-evidence { grid-template-columns: 88px 1fr auto; }
-.evidence-box { width: fit-content; max-width: 100%; align-self: start; justify-self: start; border: 1px solid #171713; padding: 10px; box-sizing: border-box; }
-.evidence-label { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
-.evidence-img { width: auto; height: auto; max-width: 340px; max-height: 280px; display: block; border: 1px solid #171713; cursor: zoom-in; background: #efe8d8; }
-.evidence-caption { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; margin: 8px 0 0; overflow-wrap: break-word; }
-.finding-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 34px; line-height: 1; }
+.finding-item { display: flex; flex-wrap: wrap; gap: 16px; border-top: 1px solid #171713; padding: 26px 0; container-type: inline-size; box-sizing: border-box; max-width: 100%; }
+.finding-item > div:not(.finding-num):not(.evidence-box) { flex: 1 0 60%; min-width: 420px; max-width: 100%; box-sizing: border-box; }
+.evidence-box { flex: 0 1 340px; width: 340px; max-width: 340px; min-width: 0; align-self: flex-start; border: 1px solid #171713; padding: 10px; box-sizing: border-box; }
+.evidence-label { display: block; width: 100%; max-width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; box-sizing: border-box; }
+.evidence-img { width: 100%; height: auto; max-width: 340px; max-height: 280px; display: block; border: 1px solid #171713; cursor: zoom-in; background: #efe8d8; box-sizing: border-box; }
+.evidence-caption { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.4; margin: 8px 0 0; overflow-wrap: break-word; word-break: normal; width: 100%; max-width: 100%; box-sizing: border-box; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; max-height: 67px; cursor: zoom-in; }
+.finding-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 34px; line-height: 1; flex: 0 0 48px; min-width: 0; box-sizing: border-box; }
 .sev-line { display: flex; align-items: center; gap: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
 .sev-square { width: 10px; height: 10px; display: inline-block; flex: none; }
 .sev-critical .sev-square { background: #b91c1c; }
 .sev-important .sev-square { background: #171713; }
 .sev-minor .sev-square { border: 1px solid #171713; background: transparent; }
 .finding-category { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #57534a; }
-.finding-title { font-family: Georgia, "Times New Roman", Times, serif; font-size: 25px; font-weight: 700; line-height: 1.25; margin: 0 0 10px; }
+.finding-title { font-family: Georgia, "Times New Roman", Times, serif; font-size: 25px; font-weight: 700; line-height: 1.25; margin: 0 0 10px; word-break: normal; overflow-wrap: normal; hyphens: none; width: 100%; min-width: 100%; box-sizing: border-box; }
+.finding-item h3 { word-break: normal; overflow-wrap: normal; hyphens: none; }
 .finding-plain { font-size: 17px; margin: 0 0 18px; max-width: 760px; }
 .fix-panel { border-left: 1px solid #171713; padding-left: 18px; margin: 0 0 16px; max-width: 760px; }
 .fix-panel strong { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
@@ -309,6 +310,20 @@ button { min-height: 44px; }
 .fix-code-block { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; overflow: hidden; }
 .raw-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; overflow: hidden; }
 }
+@container (max-width: 819.98px) {
+.finding-item > div:not(.finding-num):not(.evidence-box) { flex: 0 0 100%; width: 100%; min-width: 0; max-width: 100%; }
+.finding-item .evidence-box { flex: 0 0 100%; width: 100%; max-width: 100%; }
+.finding-item .evidence-img { max-width: 100%; }
+.finding-item .evidence-label { max-width: 100%; }
+.finding-item .evidence-caption { max-width: 100%; }
+}
+@media (max-width: 883px) {
+.finding-item > div:not(.finding-num):not(.evidence-box) { flex: 0 0 100%; width: 100%; min-width: 0; max-width: 100%; }
+.finding-item .evidence-box { flex: 0 0 100%; width: 100%; max-width: 100%; }
+.finding-item .evidence-img { max-width: 100%; }
+.finding-item .evidence-label { max-width: 100%; }
+.finding-item .evidence-caption { max-width: 100%; }
+}
 """
 
 START_TEMPLATE = """<!DOCTYPE html>
@@ -492,7 +507,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
 </div>
 {% if ev_entry and ev_entry.get("image") %}
-<div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
+<div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.src)">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
 {% endif %}
 </div>
 {% endif %}
@@ -516,7 +531,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
 </div>
 {% if ev_entry and ev_entry.get("image") %}
-<div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
+<div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.src)">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
 {% endif %}
 </div>
 {% endif %}
@@ -600,7 +615,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
 </div>
 {% if ev_entry and ev_entry.get("image") %}
-<div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
+<div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.src)">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
 {% endif %}
 </div>
 {% endif %}
@@ -624,7 +639,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
 </div>
 {% if ev_entry and ev_entry.get("image") %}
-<div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
+<div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.src)">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
 {% endif %}
 </div>
 {% endif %}

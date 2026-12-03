@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T21:21:17.502575-05:00",
+  "purpose": "build",
+  "name": "r10_url_guard.py",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "high",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "You write ONE file of a Python project. Return only the complete file inside one python code block, no explanation, ASCII only in the source (use HTML entities for any other character). The FILE below works. You shall return the complete file with ONLY the changes listed under CHANGES; everything not named in CHANGES stays exactly as it is.\n\nCHANGES\nC1. The host name lookup shall have a time limit of 5 seconds: it is run in a worker thread, and when no answer arrives in time the function returns (False, \"the host name could not be resolved in time\").\n\n\nFILE url_guard.py\nimport ipaddress\nimport socket\nimport urllib.parse\n\n\ndef check_url(url):\n    try:\n        if not isinstance(url, str):\n            return (False, \"the address has no host name\")\n        text = url.strip()\n        if \"://\" not in text:\n            text = \"https://\" + text\n        parts = urllib.parse.urlsplit(text)\n        scheme = parts.scheme.lower()\n        if scheme != \"http\" and scheme != \"https\":\n            return (False, \"only http and https addresses are allowed\")\n        try:\n            hostname = parts.hostname\n        except Exception:\n            return (False, \"the address has no host name\")\n        if not hostname:\n            return (False, \"the address has no host name\")\n        try:\n            port = parts.port\n        except Exception:\n            return (False, \"the host name could not be resolved\")\n        if hostname in (\"127.0.0.1\", \"localhost\") and port == 5055 and parts.path.startswith(\"/demo-broken\"):\n            return (True, \"\")\n        try:\n            infos = socket.getaddrinfo(hostname, None)\n        except Exception:\n            return (False, \"the host name could not be resolved\")\n        if not infos:\n            return (False, \"the host name could not be resolved\")\n        for info in infos:\n            try:\n                address = info[4][0]\n                ip = ipaddress.ip_address(address)\n            except Exception:\n                return (False, \"the host name could not be resolved\")\n            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:\n                return (False, \"private or local network addresses are not allowed\")\n        return (True, \"\")\n    except Exception:\n        return (False, \"the host name could not be resolved\")\n"
+    }
+  ],
+  "response_text": "```python\nimport ipaddress\nimport queue\nimport socket\nimport threading\nimport urllib.parse\n\n\ndef check_url(url):\n    try:\n        if not isinstance(url, str):\n            return (False, \"the address has no host name\")\n        text = url.strip()\n        if \"://\" not in text:\n            text = \"https://\" + text\n        parts = urllib.parse.urlsplit(text)\n        scheme = parts.scheme.lower()\n        if scheme != \"http\" and scheme != \"https\":\n            return (False, \"only http and https addresses are allowed\")\n        try:\n            hostname = parts.hostname\n        except Exception:\n            return (False, \"the address has no host name\")\n        if not hostname:\n            return (False, \"the address has no host name\")\n        try:\n            port = parts.port\n        except Exception:\n            return (False, \"the host name could not be resolved\")\n        if hostname in (\"127.0.0.1\", \"localhost\") and port == 5055 and parts.path.startswith(\"/demo-broken\"):\n            return (True, \"\")\n        result_queue = queue.Queue()\n        def lookup():\n            try:\n                result_queue.put((True, socket.getaddrinfo(hostname, None)))\n            except Exception:\n                result_queue.put((False, None))\n        worker = threading.Thread(target=lookup, daemon=True)\n        worker.start()\n        try:\n            ok, infos = result_queue.get(timeout=5)\n        except queue.Empty:\n            return (False, \"the host name could not be resolved in time\")\n        if not ok:\n            return (False, \"the host name could not be resolved\")\n        if not infos:\n            return (False, \"the host name could not be resolved\")\n        for info in infos:\n            try:\n                address = info[4][0]\n                ip = ipaddress.ip_address(address)\n            except Exception:\n                return (False, \"the host name could not be resolved\")\n            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:\n                return (False, \"private or local network addresses are not allowed\")\n        return (True, \"\")\n    except Exception:\n        return (False, \"the host name could not be resolved\")\n```",
+  "usage": {
+    "input_tokens": 518,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 2354,
+    "output_tokens_details": {
+      "reasoning_tokens": 1871
+    },
+    "total_tokens": 2872
+  },
+  "prompt_tokens": 518,
+  "completion_tokens": 2354,
+  "elapsed_seconds": 5.46,
+  "estimated_cost_usd": 0.001229
+}

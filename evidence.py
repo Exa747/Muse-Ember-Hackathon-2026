@@ -3,6 +3,7 @@ import math
 import os
 import threading
 
+from netguard import guard_async_context
 from playwright.async_api import async_playwright
 
 _HANDLED_CHECKS = (
@@ -442,8 +443,9 @@ async def _capture_async(url, out_dir, checks, dead_links, visual_issues=None):
             try:
                 for check in checks:
                     page = None
+                    context = None
                     try:
-                        page = await browser.new_page(
+                        context = await browser.new_context(
                             viewport={"width": 390, "height": 844},
                             device_scale_factor=2,
                             has_touch=True,
@@ -451,6 +453,8 @@ async def _capture_async(url, out_dir, checks, dead_links, visual_issues=None):
                             user_agent=_PHONE_USER_AGENT,
                             ignore_https_errors=True,
                         )
+                        await guard_async_context(context)
+                        page = await context.new_page()
                         try:
                             page.set_default_timeout(20000)
                         except Exception:
@@ -525,6 +529,11 @@ async def _capture_async(url, out_dir, checks, dead_links, visual_issues=None):
                         if page is not None:
                             try:
                                 await page.close()
+                            except Exception:
+                                pass
+                        if context is not None:
+                            try:
+                                await context.close()
                             except Exception:
                                 pass
             finally:

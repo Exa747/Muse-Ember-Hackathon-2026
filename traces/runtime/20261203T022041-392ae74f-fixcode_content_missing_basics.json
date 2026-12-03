@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:20:41.697844+00:00",
+  "purpose": "fixcode_content_missing_basics",
+  "audit_id": "20261202-212018-49e846",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: content_missing_basics\nMeasured fact: Basic content is missing: Customers cannot find the store's street address on this page; Customers cannot find the store's opening hours on this page.\nSite address: https://arielsjewelry.com/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<section aria-label=\\\"Store information\\\">\\n<h2>Visit Us</h2>\\n<address>\\n[Street address]<br>\\n[City, State ZIP]\\n</address>\\n<h3>Opening Hours</h3>\\n<ul>\\n<li>Monday-Friday: [Opening time] - [Closing time]</li>\\n<li>Saturday: [Opening time] - [Closing time]</li>\\n<li>Sunday: [Opening time] - [Closing time]</li>\\n</ul>\\n</section>\", \"where\": \"Add this section to the footer of the main page template so the street address and opening hours appear on the page.\"}",
+  "prompt_tokens": 176,
+  "completion_tokens": 895,
+  "elapsed_seconds": 3.05,
+  "estimated_cost_usd": 0.000465,
+  "http_status": 200,
+  "error": null
+}

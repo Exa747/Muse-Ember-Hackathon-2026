@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:20:44.392401+00:00",
+  "purpose": "fixcode_trackers_before_consent",
+  "audit_id": "20261202-212018-49e846",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: trackers_before_consent\nMeasured fact: Trackers loaded before consent include Google Tag Manager (www.googletagmanager.com), Meta Pixel (connect.facebook.net), TikTok Pixel (analytics.tiktok.com), Google Analytics (www.google-analytics.com), Google Ads and DoubleClick (cm.g.doubleclick.net), and no consent banner was found.\nSite address: https://arielsjewelry.com/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<!-- Change every GTM/Meta/TikTok/GA/DoubleClick tag to: <script type=\\\"text/plain\\\" data-consent=\\\"marketing\\\" src=\\\"...\\\"> -->\\n<div id=\\\"cookie-consent\\\" style=\\\"position:fixed;inset:auto 0 0 0;z-index:99999;background:#111;color:#fff;padding:16px;text-align:center;font-family:sans-serif\\\">We use optional marketing/analytics cookies. <button id=\\\"cc-accept\\\">Accept</button> <button id=\\\"cc-reject\\\">Reject</button></div>\\n<script>\\nwindow.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}\\ngtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'denied',security_storage:'granted'});\\nfunction loadTrackers(){document.querySelectorAll('script[type=\\\"text/plain\\\"][data-consent=\\\"marketing\\\"]').forEach(function(s){var e=document.createElement('script');if(s.src)e.src=s.src;e.async=true;e.textContent=s.textContent;document.head.appendChild(e)})}\\nfunction setConsent(v){localStorage.setItem('consent',v);gtag('consent','update',{ad_storage:v,ad_user_data:v,ad_personalization:v,analytics_storage:v});if(v==='granted')loadTrackers();document.getElementById('cookie-consent').remove()}\\ndocument.getElementById('cc-accept').onclick=function(){setConsent('granted')};\\ndocument.getElementById('cc-reject').onclick=function(){setConsent('denied')};\\nif(localStorage.getItem('consent')==='granted'){document.getElementById('cookie-consent').remove();loadTrackers()}else if(localStorage.getItem('consent')==='denied'){document.getElementById('cookie-consent').remove()}\\n</script>\", \"where\": \"Add this to the page head and change all existing Google Tag Manager, Meta Pixel, TikTok Pixel, Google Analytics and DoubleClick script tags in the page head to type=\\\"text/plain\\\" data-consent=\\\"marketing\\\".\"}",
+  "prompt_tokens": 208,
+  "completion_tokens": 1959,
+  "elapsed_seconds": 5.75,
+  "estimated_cost_usd": 0.001,
+  "http_status": 200,
+  "error": null
+}

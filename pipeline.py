@@ -2,7 +2,7 @@ import json
 import secrets
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as _FuturesTimeoutError
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
@@ -87,7 +87,8 @@ def run_audit(url, pagespeed_timeout=20):
         _shopper_executor = ThreadPoolExecutor(max_workers=1)
         _crawl_executor = ThreadPoolExecutor(max_workers=1)
         _fut_crawl_early = _crawl_executor.submit(crawl_site, url, run_dir, audit_id)
-        with ThreadPoolExecutor(max_workers=7) as _executor:
+        _executor = ThreadPoolExecutor(max_workers=7)
+        try:
             _fut_http = _executor.submit(run_http_checks, url)
             _fut_render = _executor.submit(run_render_checks, url, run_dir)
             _fut_bot = _executor.submit(check_bot_wall, url)
@@ -96,7 +97,9 @@ def run_audit(url, pagespeed_timeout=20):
             _fut_browser = _executor.submit(run_browser_checks, url)
             def _run_shopper_guarded():
                 try:
-                    _bot_res = _fut_bot.result()
+                    _bot_res = _fut_bot.result(timeout=45)
+                except (_FuturesTimeoutError, TimeoutError):
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "timed out"}
                 except Exception as _exc:
                     _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
                 try:
@@ -111,36 +114,55 @@ def run_audit(url, pagespeed_timeout=20):
             if not _is_local:
                 _fut_ps = _executor.submit(run_pagespeed, url, pagespeed_timeout)
             try:
-                _http_result = _fut_http.result()
+                _http_result = _fut_http.result(timeout=45)
+            except (_FuturesTimeoutError, TimeoutError):
+                _http_result = {"error": "timed out"}
             except Exception as _exc:
                 _http_result = {"error": str(_exc)}
             try:
-                _render_result = _fut_render.result()
+                _render_result = _fut_render.result(timeout=45)
+            except (_FuturesTimeoutError, TimeoutError):
+                _render_result = {"error": "timed out"}
             except Exception as _exc:
                 _render_result = {"error": str(_exc)}
             try:
-                _bot_wall_result = _fut_bot.result()
+                _bot_wall_result = _fut_bot.result(timeout=45)
+            except (_FuturesTimeoutError, TimeoutError):
+                _bot_wall_result = {"detected": False, "reason": "", "http_status": 0, "error": "timed out"}
             except Exception as _exc:
                 _bot_wall_result = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
             try:
-                _seo_result = _fut_seo.result()
+                _seo_result = _fut_seo.result(timeout=45)
+            except (_FuturesTimeoutError, TimeoutError):
+                _seo_result = {"error": "timed out"}
             except Exception as _exc:
                 _seo_result = {"error": str(_exc)}
             try:
-                _trust_result = _fut_trust.result()
+                _trust_result = _fut_trust.result(timeout=45)
+            except (_FuturesTimeoutError, TimeoutError):
+                _trust_result = {"error": "timed out"}
             except Exception as _exc:
                 _trust_result = {"error": str(_exc)}
             try:
-                _browser_result = _fut_browser.result()
+                _browser_result = _fut_browser.result(timeout=45)
+            except (_FuturesTimeoutError, TimeoutError):
+                _browser_result = {"error": "timed out"}
             except Exception as _exc:
                 _browser_result = {"error": str(_exc)}
             if _is_local:
                 _pagespeed_result = {"score": None, "top_issues": [], "error": "not reachable from the public internet"}
             else:
                 try:
-                    _pagespeed_result = _fut_ps.result()
+                    _pagespeed_result = _fut_ps.result(timeout=45)
+                except (_FuturesTimeoutError, TimeoutError):
+                    _pagespeed_result = {"error": "timed out"}
                 except Exception as _exc:
                     _pagespeed_result = {"error": str(_exc)}
+        finally:
+            try:
+                _executor.shutdown(wait=False)
+            except Exception:
+                pass
         _step_seconds["measure"] = float(time.perf_counter() - _measure_start)
         if not isinstance(_http_result, dict):
             _http_result = {"error": "not available"}
@@ -211,7 +233,8 @@ def run_audit(url, pagespeed_timeout=20):
         _content_result = {"error": "not available"}
         _privacy_result = {"error": "not available"}
         _visual = []
-        with ThreadPoolExecutor(max_workers=3) as _executor_v:
+        _executor_v = ThreadPoolExecutor(max_workers=3)
+        try:
             _fut_visual = None
             if not _bot_detected:
                 _fut_visual = _executor_v.submit(judge_viewports, _viewports, audit_id)
@@ -219,17 +242,28 @@ def run_audit(url, pagespeed_timeout=20):
             _fut_privacy = _executor_v.submit(review_privacy_policy, _privacy_link_value, audit_id)
             if _fut_visual is not None:
                 try:
-                    _visual = _fut_visual.result()
+                    _visual = _fut_visual.result(timeout=60)
+                except (_FuturesTimeoutError, TimeoutError):
+                    _visual = []
                 except Exception:
                     _visual = []
             try:
-                _content_result = _fut_content.result()
+                _content_result = _fut_content.result(timeout=40)
+            except (_FuturesTimeoutError, TimeoutError):
+                _content_result = {"error": "timed out"}
             except Exception as _exc:
                 _content_result = {"error": str(_exc)}
             try:
-                _privacy_result = _fut_privacy.result()
+                _privacy_result = _fut_privacy.result(timeout=40)
+            except (_FuturesTimeoutError, TimeoutError):
+                _privacy_result = {"error": "timed out"}
             except Exception as _exc:
                 _privacy_result = {"error": str(_exc)}
+        finally:
+            try:
+                _executor_v.shutdown(wait=False)
+            except Exception:
+                pass
         if _bot_detected:
             _visual = []
         if _visual is None:
@@ -257,24 +291,24 @@ def run_audit(url, pagespeed_timeout=20):
         facts["visual"] = _visual
         if _fut_shopper is not None:
             try:
-                _shopper_result = _fut_shopper.result(timeout=10)
+                _shopper_result = _fut_shopper.result(timeout=15)
             except Exception as _exc:
                 if _fut_shopper.done():
                     _shopper_result = {"ran": False, "error": str(_exc)}
                 else:
-                    _shopper_result = {"ran": False, "error": "still running"}
+                    _shopper_result = {"ran": False, "error": "did not finish in time"}
                     _shopper_still_running = True
         if not isinstance(_shopper_result, dict):
             _shopper_result = {"error": "not available"}
         facts["shopper"] = _shopper_result
         if _fut_crawl_early is not None:
             try:
-                _crawl_result = _fut_crawl_early.result(timeout=20)
+                _crawl_result = _fut_crawl_early.result(timeout=15)
             except Exception as _exc:
                 if _fut_crawl_early.done():
                     _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
                 else:
-                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "still running"}
+                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "did not finish in time"}
                     _crawl_still_running = True
         if not isinstance(_crawl_result, dict):
             _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
@@ -339,27 +373,41 @@ def run_audit(url, pagespeed_timeout=20):
                         break
         except Exception:
             _visual_issues = []
-        with ThreadPoolExecutor(max_workers=5) as _executor2:
+        _executor2 = ThreadPoolExecutor(max_workers=5)
+        try:
             _fut_en = _executor2.submit(write_report, facts, "en", audit_id)
             _fut_es = _executor2.submit(write_report, facts, "es", audit_id)
             _fut_fix = _executor2.submit(write_fix_patches, _findings_list, url, audit_id)
             _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links, visual_issues=_visual_issues)
             try:
-                _rep_en = _fut_en.result()
+                _rep_en = _fut_en.result(timeout=75)
+            except (_FuturesTimeoutError, TimeoutError):
+                _rep_en = {"error": "timed out"}
             except Exception as _exc:
                 _rep_en = {"error": str(_exc)}
             try:
-                _rep_es = _fut_es.result()
+                _rep_es = _fut_es.result(timeout=75)
+            except (_FuturesTimeoutError, TimeoutError):
+                _rep_es = {"error": "timed out"}
             except Exception as _exc:
                 _rep_es = {"error": str(_exc)}
             try:
-                _fix_result = _fut_fix.result()
+                _fix_result = _fut_fix.result(timeout=60)
+            except (_FuturesTimeoutError, TimeoutError):
+                _fix_result = {}
             except Exception:
                 _fix_result = {}
             try:
-                _evidence_result = _fut_evidence.result()
+                _evidence_result = _fut_evidence.result(timeout=45)
+            except (_FuturesTimeoutError, TimeoutError):
+                _evidence_result = {}
             except Exception:
                 _evidence_result = {}
+        finally:
+            try:
+                _executor2.shutdown(wait=False)
+            except Exception:
+                pass
         if not isinstance(_crawl_result, dict):
             _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
         _more_pages = _crawl_result
@@ -375,83 +423,62 @@ def run_audit(url, pagespeed_timeout=20):
         _verify_start = time.perf_counter()
         _ver_en = dict(_verify_default)
         _ver_es = dict(_verify_default)
-        with ThreadPoolExecutor(max_workers=2) as _executor3:
+        _executor3 = ThreadPoolExecutor(max_workers=2)
+        try:
             _fut_ver_en = _executor3.submit(verify_report, facts, _rep_en, audit_id)
             _fut_ver_es = _executor3.submit(verify_report, facts, _rep_es, audit_id)
             try:
-                _ver_en = _fut_ver_en.result()
+                _ver_en = _fut_ver_en.result(timeout=40)
+            except (_FuturesTimeoutError, TimeoutError):
+                _ver_en = dict(_verify_default)
             except Exception:
                 _ver_en = dict(_verify_default)
             try:
-                _ver_es = _fut_ver_es.result()
+                _ver_es = _fut_ver_es.result(timeout=40)
+            except (_FuturesTimeoutError, TimeoutError):
+                _ver_es = dict(_verify_default)
             except Exception:
                 _ver_es = dict(_verify_default)
+        finally:
+            try:
+                _executor3.shutdown(wait=False)
+            except Exception:
+                pass
         if not isinstance(_ver_en, dict):
             _ver_en = dict(_verify_default)
         if not isinstance(_ver_es, dict):
             _ver_es = dict(_verify_default)
         _verification = {"en": _ver_en, "es": _ver_es}
         _step_seconds["verify"] = float(time.perf_counter() - _verify_start)
-        _late_rebuild = False
-        try:
-            _late_rebuild = bool(_shopper_still_running or _crawl_still_running)
-        except Exception:
-            _late_rebuild = False
         if _shopper_still_running and _fut_shopper is not None:
             try:
-                _shopper_result = _fut_shopper.result(timeout=20)
+                _late_shopper_result = _fut_shopper.result(timeout=10)
                 _shopper_still_running = False
+                if not isinstance(_late_shopper_result, dict):
+                    _shopper_result = {"error": "not available"}
+                else:
+                    _shopper_result = dict(_late_shopper_result)
+                    _shopper_result["late"] = True
             except Exception as _exc:
                 if _fut_shopper.done():
                     _shopper_result = {"ran": False, "error": str(_exc)}
                     _shopper_still_running = False
-                else:
-                    _shopper_result = {"ran": False, "error": "still running"}
-            if not isinstance(_shopper_result, dict):
-                _shopper_result = {"error": "not available"}
-            else:
-                facts["shopper"] = _shopper_result
         if _crawl_still_running and _fut_crawl_early is not None:
             try:
-                _crawl_result = _fut_crawl_early.result(timeout=20)
+                _late_crawl_result = _fut_crawl_early.result(timeout=10)
                 _crawl_still_running = False
+                if not isinstance(_late_crawl_result, dict):
+                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
+                    _more_pages = _crawl_result
+                else:
+                    _crawl_result = dict(_late_crawl_result)
+                    _crawl_result["late"] = True
+                    _more_pages = _crawl_result
             except Exception as _exc:
                 if _fut_crawl_early.done():
                     _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
+                    _more_pages = _crawl_result
                     _crawl_still_running = False
-                else:
-                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "still running"}
-            if not isinstance(_crawl_result, dict):
-                _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
-            facts["more_pages"] = _crawl_result
-            _more_pages = _crawl_result
-        if _late_rebuild:
-            try:
-                if isinstance(_shopper_result, dict):
-                    facts["shopper"] = _shopper_result
-                if not isinstance(_crawl_result, dict):
-                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
-                facts["more_pages"] = _crawl_result
-                _more_pages = _crawl_result
-                _first_findings_late = build_findings(facts)
-                _second_findings_late = build_extra_findings(facts)
-                _merged_findings_late = merge_findings(_first_findings_late, _second_findings_late)
-                if isinstance(_merged_findings_late, dict):
-                    for _late_key in ("checklist", "passed", "not_checked"):
-                        if _late_key in _merged_findings_late:
-                            facts[_late_key] = _merged_findings_late[_late_key]
-            except Exception:
-                pass
-        try:
-            if _shopper_executor is not None:
-                _shopper_executor.shutdown(wait=False)
-        except Exception:
-            pass
-        try:
-            if _crawl_executor is not None:
-                _crawl_executor.shutdown(wait=False)
-        except Exception:
-            pass
         _ember_calls = 4
         _cost_total = 0.0
         _crawl_calls = 0
@@ -732,6 +759,17 @@ def run_audit(url, pagespeed_timeout=20):
                 "verification": {"en": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}, "es": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}},
                 "shopper": {"ran": False, "error": "not available"},
             }
+    finally:
+        try:
+            if _shopper_executor is not None:
+                _shopper_executor.shutdown(wait=False)
+        except Exception:
+            pass
+        try:
+            if _crawl_executor is not None:
+                _crawl_executor.shutdown(wait=False)
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

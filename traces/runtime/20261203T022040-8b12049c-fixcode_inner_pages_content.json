@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:20:40.845771+00:00",
+  "purpose": "fixcode_inner_pages_content",
+  "audit_id": "20261202-212018-49e846",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: inner_pages_content\nMeasured fact: Inner pages contain placeholder, template or typo text, for example \"10K &NUM;1 DAD CHARM\" on https://arielsjewelry.com/collections/all, \"© 2026 All Right Reserved\" on https://arielsjewelry.com/collections/all, \"Welcome to our store\" on https://arielsjewelry.com/collections/all.\nSite address: https://arielsjewelry.com/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<h1>Collections</h1>\\n<h2>10K &#8470;1 Dad Charm</h2>\\n<p>Shop our complete collection of fine jewelry at Ariels Jewelry.</p>\\n<p>&copy; 2026 All Rights Reserved. Ariels Jewelry.</p>\", \"where\": \"Change the collection page template and the site footer template shared by inner pages.\"}",
+  "prompt_tokens": 224,
+  "completion_tokens": 649,
+  "elapsed_seconds": 2.2,
+  "estimated_cost_usd": 0.000347,
+  "http_status": 200,
+  "error": null
+}

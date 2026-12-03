@@ -2,6 +2,8 @@ import warnings
 
 import requests
 
+from netguard import BlockedAddress, safe_get, safe_head
+
 try:
     import urllib3
 
@@ -57,13 +59,20 @@ def check_bot_wall(url):
 
         try:
             warnings.filterwarnings("ignore")
-            response = requests.get(
+            response = safe_get(
                 target,
                 headers=headers,
                 timeout=12,
                 allow_redirects=True,
                 verify=False,
             )
+        except BlockedAddress:
+            return {
+                "detected": False,
+                "reason": "",
+                "http_status": 0,
+                "error": "blocked: private or local address",
+            }
         except Exception as exc:
             message = str(exc).strip()
             if not message:
@@ -115,6 +124,13 @@ def check_bot_wall(url):
             "reason": "",
             "http_status": status,
             "error": None,
+        }
+    except BlockedAddress:
+        return {
+            "detected": False,
+            "reason": "",
+            "http_status": 0,
+            "error": "blocked: private or local address",
         }
     except Exception as exc:
         try:
