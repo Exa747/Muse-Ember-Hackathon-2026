@@ -1,6 +1,6 @@
 # Website QA Auditor Lite
 
-A solo entry for the Muse Ember Hackathon, prize track: Scale the Real World. Paste a website URL into a local web page and get a plain-language QA report for a non-technical small-business owner, in English and Spanish, with how to fix each problem, an expandable technical detail, a rough cost range per fix, and a repair-or-rebuild recommendation.
+Solo entry for the Muse Ember Hackathon, prize track: Scale the Real World. Paste a website URL into a local web page and get a plain-language QA report for a non-technical small-business owner, in English and Spanish, with how to fix each problem, an expandable technical detail, a rough cost range per fix, and a repair-or-rebuild recommendation.
 
 ## The rule
 
@@ -8,15 +8,14 @@ Code measures, Muse Ember judges and summarizes. Ember never invents findings; e
 
 ## How it works
 
-1. Code runs the measurements listed below, with no AI.
-2. Ember looks at each of the 6 screenshots in 6 parallel calls and returns a structured judgment.
-3. All at the same time, 2 calls write the owner report in English and Spanish from the measured facts, and one call per finding writes a ready-to-paste code fix as a senior web developer would.
-4. Finally, 2 calls fact-check both reports against the measured facts and list any unsupported claim.
-5. On the demo page that is 18 Ember calls per audit: 6 looking, 2 writing, 8 fixing, 2 checking.
+1. Paste a website URL into the local web page.
+2. Code measures the site, with no AI.
+3. Ember looks at each of the 6 screenshots in 6 parallel calls.
+4. Then, all at the same time: 2 calls write the owner report in English and Spanish from the measured facts; one call per finding writes a ready-to-paste code fix as a senior web developer would; and Ember acts as an agent that reads the links on the page, chooses up to 3 inner pages that matter to a customer, and judges a phone screenshot of each.
+5. Finally, 2 calls fact-check both reports against the measured facts and list any unsupported claim.
+6. The report is returned in English and Spanish. On the demo page that is 20 Ember calls per audit.
 
-The interface is styled as a printed inspection report.
-
-Files in this repository:
+Files:
 
 - app.py - local web interface
 - pipeline.py - runs one audit
@@ -26,6 +25,8 @@ Files in this repository:
 - report.py - Ember writes the report
 - fixes.py - Ember writes a code fix per finding
 - verify.py - Ember fact-checks the report
+- crawl.py - Ember chooses and inspects inner pages
+- evidence.py - code photographs each problem on a phone screen with the offending elements outlined in red
 - botwall.py - detects a bot wall or human check
 - url_guard.py - refuses local and private addresses
 - ember_client.py - the only place that calls Ember; writes the trace
@@ -33,13 +34,13 @@ Files in this repository:
 
 ## What code measures
 
-No AI is used for these measurements:
+Code measures, with no AI:
 
 - HTTPS, certificate and redirects
 - Up to 40 links checked for dead links
 - Contact or quote path: phone link, email link, form, contact words in English and Spanish
 - Google PageSpeed mobile score
-- Rendering in headless Chromium at 6 screen sizes: phones 360x800, 390x844, 414x896; desktops 1366x768, 1536x864, 1920x1080, checked for horizontal overflow, elements wider than the screen, tiny text, tiny tap targets, viewport meta tag, images without alt text
+- Rendering in headless Chromium at 6 screen sizes: phones 360x800, 390x844, 414x896; desktops 1366x768, 1536x864, 1920x1080, checked for horizontal overflow, elements wider than the screen, tiny text, tiny tap targets, viewport meta tag, and images without alt text
 
 The report also lists all 12 requirements of a sound website with pass, fail or not checked and the measured value, not only the failures.
 
@@ -47,51 +48,46 @@ The report also lists all 12 requirements of a sound website with pass, fail or 
 
 Ember looks at each of the 6 screenshots like a human web designer and a customer, in 6 parallel calls, and returns a structured judgment: looks broken or not, quality score 1 to 10, first impression, visible issues.
 
-A page can have valid CSS and still look broken or cheap; only looking at the rendered screen finds that. Eighteen model calls per site, most of them in parallel, only makes sense at Ember's price and speed.
-
-The runtime model is muse-ember-1.0 only, through the Meta Model API Responses endpoint https://api.meta.ai/v1/responses . No other AI model runs in the app.
-
-Bot wall: when a site answers with a bot wall or human check, code detects it, the report says so, and Ember does not judge the screenshots.
+A page can have valid CSS and still look broken or cheap; only looking at the rendered screen finds that. Twenty model calls per site, most of them in parallel, only makes sense at Ember's price and speed.
 
 ## Measured numbers
 
 Measured run on Dec 2, 2026 against the built-in flawed demo page:
 
-- 21.8 seconds end to end
-- 18 Ember calls
-- 0.014173 USD of Ember tokens
+- 22.8 seconds end to end
+- 20 Ember calls
+- 0.015781 USD of Ember tokens
 - 8 findings
 - A code fix written for all 8
+- Evidence photos for 6 findings
 - The fact-check found 0 unsupported claims in both languages
 
-An earlier run of the same page took 25.0 seconds. Prices used: 0.10 USD per million input tokens, 0.50 USD per million output tokens.
+Prices used: 0.10 USD per million input tokens, 0.50 USD per million output tokens.
 
 ## Run it
 
-Requirements: Python 3.11 or newer.
+Requirements: Python 3.11 or newer. The interface is styled as a printed inspection report and works on a phone.
 
     pip install -r requirements.txt
     python -m playwright install chromium
     copy .env.example to .env and paste your Meta Model API key as MODEL_API_KEY
     python app.py
 
-Then open http://127.0.0.1:5055 .
-
-The key is read only from the environment or .env; .env is in .gitignore.
-
-Safety: the app refuses addresses that are not http or https and addresses on private or local networks, and answers only requests made to 127.0.0.1:5055. Fix code written by Ember should be reviewed before use.
+Open http://127.0.0.1:5055 . The key is read only from the environment or .env; .env is in .gitignore.
 
 ## Trace and proof of Ember usage
 
-- traces/build/ has one JSON file per build call (full prompt, full reply, tokens, seconds, cost).
+Runtime model: muse-ember-1.0 only, through the Meta Model API Responses endpoint https://api.meta.ai/v1/responses . No other AI model runs in the app.
+
+- traces/build/ has one JSON file per build call, with the full prompt, full reply, tokens, seconds, and cost.
 - traces/runtime/ has one JSON file per runtime call.
 - traces/ledger.jsonl has one line per call; the sum of estimated_cost_usd is the total spent.
-
-Build spend: the whole build and all test audits cost about 0.30 USD of the 10 USD credit, across 186 Ember calls, per traces/ledger.jsonl at the time of writing.
 
 ## How this was built
 
 Every file in this repository was generated by muse-ember-1.0 from small written specifications, sent in parallel by an orchestration script that is not part of the app. The orchestration and the specifications were prepared by the participant with an AI coding assistant; that assistant wrote no file in this repository. Every build prompt and reply is in traces/build/.
+
+The whole build and all test audits cost about 0.42 USD of the 10 USD credit, across about 270 Ember calls, per traces/ledger.jsonl at the time of writing.
 
 ## Limits
 
@@ -99,3 +95,6 @@ Every file in this repository was generated by muse-ember-1.0 from small written
 - Cost ranges are rough estimates set in findings.py and are not quotes.
 - PageSpeed can time out or be rate limited, in which case the report says it was not checked.
 - Screenshots show the first screen only.
+- When a site answers with a bot wall or human check, code detects it, the report says so, and Ember does not judge the screenshots.
+- The app refuses addresses that are not http or https and addresses on private or local networks, and answers only requests made to 127.0.0.1:5055. Redirects and links found on an audited page are followed without that check.
+- Fix code written by Ember should be reviewed before use.

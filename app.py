@@ -548,7 +548,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <div class="section-label">Raw data</div>
 <details class="raw-panel"><summary>Measured facts (raw JSON from code)</summary><pre>{{ facts_json }}</pre><p><a href="/facts/{{ audit_id }}">Measured facts JSON</a></p></details>
 </details>
-<footer><p>Cost ranges are rough estimates set in findings.py. Every number on this page was measured or assigned by code.</p></footer>
+<footer><p>Repair costs are rough market estimates, not a quote. Every measurement in this report was taken by code; Muse Ember judged what it saw and wrote the explanations.</p></footer>
 </div>
 <div id="lightbox" onclick="closeLightbox()">
 <div class="lightbox-inner">
