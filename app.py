@@ -3,11 +3,34 @@ import os
 import re
 from pathlib import Path
 
+import flask
 from flask import Flask, make_response, render_template_string, request, send_from_directory
 
 from pipeline import RUNS_DIR, run_audit
+from url_guard import check_url
 
 app = Flask(__name__)
+
+
+@app.before_request
+def _check_host_and_origin():
+    try:
+        host = request.host
+    except Exception:
+        host = ""
+    if host not in ("127.0.0.1:5055", "localhost:5055"):
+        return flask.abort(403)
+    try:
+        method = request.method
+        has_origin = "Origin" in request.headers
+        origin = request.headers.get("Origin", "")
+    except Exception:
+        return None
+    if method == "POST" and has_origin:
+        if origin not in ("http://127.0.0.1:5055", "http://localhost:5055"):
+            return flask.abort(403)
+    return None
+
 
 CSS = """
 body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f4f6f8; color: #1a1a1a; margin: 0; padding: 16px; line-height: 1.5; }
@@ -284,6 +307,9 @@ def audit():
         url = str(url).strip()
         if not url or len(url) > 2000:
             return render_template_string(START_TEMPLATE, error="Please enter a URL with at most 2000 characters.")
+        allowed, reason = check_url(url)
+        if not allowed:
+            return render_template_string(START_TEMPLATE, error="This address cannot be audited: " + str(reason))
         result = run_audit(url)
         context = _build_context(result)
         return render_template_string(REPORT_TEMPLATE, **context)

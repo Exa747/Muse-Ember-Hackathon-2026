@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T20:35:05.743844-05:00",
+  "purpose": "build",
+  "name": "url_guard.py",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "medium",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "You write ONE file of a Python 3.13 project that runs on Windows. The project is \"Website QA Auditor Lite\": code measures a website, the AI model Muse Ember judges and writes the report.\nOutput rules: You shall return only the complete file inside one ```python code block. You shall write no explanation. You shall use only the Python standard library plus the libraries named in the spec. You shall write complete working code with no placeholders and no TODO. You shall use ASCII characters only in the source. Every public function shall catch its own exceptions and shall return the documented value; it shall never raise. You shall use exactly the function names, argument names and dictionary keys given in the spec.\n\nSPEC\nFile: url_guard.py. Libraries: none (standard library only: urllib.parse, socket, ipaddress).\nPurpose: security check. Decide whether a user-supplied address may be audited, so the tool cannot be used to read local files or reach private network services.\nR1. Function check_url(url) shall return a tuple (allowed: bool, reason: str). reason is \"\" when allowed is true.\nR2. It shall strip the url; when the url does not contain \"://\" it shall prepend \"https://\". It shall parse it with urllib.parse.urlsplit.\nR3. When the scheme is not \"http\" and not \"https\" it shall return (False, \"only http and https addresses are allowed\").\nR4. When there is no hostname it shall return (False, \"the address has no host name\").\nR5. Built-in demo exception: when the hostname is \"127.0.0.1\" or \"localhost\", the port is 5055 and the path starts with \"/demo-broken\", it shall return (True, \"\").\nR6. It shall resolve the hostname with socket.getaddrinfo(hostname, None). When resolution fails it shall return (False, \"the host name could not be resolved\").\nR7. For every resolved address it shall build ipaddress.ip_address(address). When any address is private, loopback, link-local, reserved, multicast or unspecified it shall return (False, \"private or local network addresses are not allowed\").\nR8. Otherwise it shall return (True, \"\").\n"
+    }
+  ],
+  "response_text": "```python\nimport ipaddress\nimport socket\nimport urllib.parse\n\n\ndef check_url(url):\n    try:\n        if not isinstance(url, str):\n            return (False, \"the address has no host name\")\n        text = url.strip()\n        if \"://\" not in text:\n            text = \"https://\" + text\n        parts = urllib.parse.urlsplit(text)\n        scheme = parts.scheme.lower()\n        if scheme != \"http\" and scheme != \"https\":\n            return (False, \"only http and https addresses are allowed\")\n        try:\n            hostname = parts.hostname\n        except Exception:\n            return (False, \"the address has no host name\")\n        if not hostname:\n            return (False, \"the address has no host name\")\n        try:\n            port = parts.port\n        except Exception:\n            return (False, \"the host name could not be resolved\")\n        if hostname in (\"127.0.0.1\", \"localhost\") and port == 5055 and parts.path.startswith(\"/demo-broken\"):\n            return (True, \"\")\n        try:\n            infos = socket.getaddrinfo(hostname, None)\n        except Exception:\n            return (False, \"the host name could not be resolved\")\n        if not infos:\n            return (False, \"the host name could not be resolved\")\n        for info in infos:\n            try:\n                address = info[4][0]\n                ip = ipaddress.ip_address(address)\n            except Exception:\n                return (False, \"the host name could not be resolved\")\n            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:\n                return (False, \"private or local network addresses are not allowed\")\n        return (True, \"\")\n    except Exception:\n        return (False, \"the host name could not be resolved\")\n```",
+  "usage": {
+    "input_tokens": 469,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 3420,
+    "output_tokens_details": {
+      "reasoning_tokens": 3024
+    },
+    "total_tokens": 3889
+  },
+  "prompt_tokens": 469,
+  "completion_tokens": 3420,
+  "elapsed_seconds": 11.84,
+  "estimated_cost_usd": 0.001757
+}

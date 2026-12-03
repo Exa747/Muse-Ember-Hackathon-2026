@@ -33,16 +33,10 @@ def run_pagespeed(url, timeout=40):
                 "error": "timeout after " + timeout_text + "s",
             }
         except requests.exceptions.RequestException as exc:
-            try:
-                message = str(exc).strip()
-            except Exception:
-                message = ""
-            if not message:
-                message = exc.__class__.__name__
             return {
                 "score": None,
                 "top_issues": [],
-                "error": message[:200],
+                "error": exc.__class__.__name__,
             }
         if response.status_code != 200:
             return {
@@ -119,14 +113,8 @@ def run_pagespeed(url, timeout=40):
             "error": None,
         }
     except Exception as exc:
-        try:
-            message = str(exc).strip()
-        except Exception:
-            message = ""
-        if not message:
-            message = exc.__class__.__name__
         return {
             "score": None,
             "top_issues": [],
-            "error": message[:200],
+            "error": exc.__class__.__name__,
         }
