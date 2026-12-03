@@ -36,6 +36,8 @@ from grade import compute_grade
 from priority import pick_top_takes
 from site_profile import classify_site, apply_site_type
 from explorer import explore_site
+from translate import translate_strings, collect_strings
+from attribution import attribute_findings, count_sources
 
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
@@ -50,12 +52,16 @@ def run_audit(url, pagespeed_timeout=20):
     _run_dir = RUNS_DIR
     _facts = {}
     _reports = {"en": {"error": "not available"}, "es": {"error": "not available"}}
-    _step_seconds = {"measure": 0.0, "vision": 0.0, "report": 0.0, "verify": 0.0, "quiet_measure": 0.0}
+    _step_seconds = {"measure": 0.0, "vision": 0.0, "report": 0.0, "verify": 0.0, "quiet_measure": 0.0, "translate": 0.0}
     _visual = []
     _fix_code = {}
     _evidence = {}
     _cards = {}
     _cards_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
+    _cards_es = {}
+    _cards_es_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
+    _translate_result = {"map": {}, "calls": 0, "estimated_cost_usd": 0.0}
+    _translations = {"es": {}}
     _more_pages = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
     _verify_default = {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}
     _verification = {"en": dict(_verify_default), "es": dict(_verify_default)}
@@ -86,6 +92,7 @@ def run_audit(url, pagespeed_timeout=20):
     _site_type = "business"
     _site_what = ""
     _site_goal = "Find out what the business offers and how to contact them."
+    _sources = {"ember": 0, "code": 0}
     _explore_result = {}
     _exploration = {"ledger": [], "withdrawn": [], "home": {}, "pages_opened": 0}
     _fut_explore = None
@@ -703,6 +710,10 @@ def run_audit(url, pagespeed_timeout=20):
         except Exception:
             pass
         try:
+            facts["findings"] = attribute_findings(facts["findings"])
+        except Exception:
+            pass
+        try:
             facts["grade"] = compute_grade(facts)
         except Exception:
             pass
@@ -961,7 +972,9 @@ def run_audit(url, pagespeed_timeout=20):
         _takes_en = []
         _takes_es = []
         _cards_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
+        _cards_es_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
         _cards = {}
+        _cards_es = {}
         _cards_findings = []
         _skip_checks = ["mobile_viewport_meta", "visual_glitch", "mobile_overflow", "small_text", "small_tap_targets", "images_alt", "dead_links", "unnamed_controls"]
         try:
@@ -1117,13 +1130,14 @@ def run_audit(url, pagespeed_timeout=20):
                 _cards_findings.append(_copy)
         except Exception:
             _cards_findings = _findings_list
-        _executor2 = ThreadPoolExecutor(max_workers=7)
+        _executor2 = ThreadPoolExecutor(max_workers=8)
         try:
             _fut_en = _executor2.submit(write_report, facts, "en", audit_id)
             _fut_es = _executor2.submit(write_report, facts, "es", audit_id)
             _fut_fix = _executor2.submit(write_fix_patches, _findings_list, url, audit_id)
             _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links, visual_issues=_visual_issues, visual_screenshot=_visual_screenshot, quote_targets=_quote_targets, time_budget=15)
             _fut_cards = _executor2.submit(draw_cards, _cards_findings, run_dir, audit_id, _skip_checks)
+            _fut_cards_es = _executor2.submit(draw_cards, _cards_findings, run_dir, audit_id, _skip_checks, language="es")
             _fut_pick_en = _executor2.submit(pick_top_takes, _findings_list, [], url, "en", audit_id)
             _fut_pick_es = _executor2.submit(pick_top_takes, _findings_list, [], url, "es", audit_id)
             try:
@@ -1157,6 +1171,12 @@ def run_audit(url, pagespeed_timeout=20):
             except Exception:
                 _cards_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
             try:
+                _cards_es_result = _fut_cards_es.result(timeout=18)
+            except (_FuturesTimeoutError, TimeoutError):
+                _cards_es_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
+            except Exception:
+                _cards_es_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
+            try:
                 _pick_en_result = _fut_pick_en.result(timeout=75)
             except (_FuturesTimeoutError, TimeoutError):
                 _pick_en_result = {}
@@ -1180,6 +1200,19 @@ def run_audit(url, pagespeed_timeout=20):
             _cards = {}
         try:
             _cards_result["cards"] = _cards
+        except Exception:
+            pass
+        if not isinstance(_cards_es_result, dict):
+            _cards_es_result = {"cards": {}, "calls": 0, "estimated_cost_usd": 0.0}
+        _cards_es = _cards_es_result.get("cards") if isinstance(_cards_es_result, dict) else {}
+        if not isinstance(_cards_es, dict):
+            _cards_es = {}
+        try:
+            _cards_es_result["cards"] = _cards_es
+        except Exception:
+            pass
+        try:
+            _cards_result["cards_es"] = _cards_es
         except Exception:
             pass
         if not isinstance(_pick_en_result, dict):
@@ -1215,32 +1248,13 @@ def run_audit(url, pagespeed_timeout=20):
         _ver_en = dict(_verify_default)
         _ver_es = dict(_verify_default)
         _executor3 = ThreadPoolExecutor(max_workers=2)
+        _fut_ver_en = None
+        _fut_ver_es = None
         try:
             _fut_ver_en = _executor3.submit(verify_report, facts, _rep_en, audit_id)
             _fut_ver_es = _executor3.submit(verify_report, facts, _rep_es, audit_id)
-            try:
-                _ver_en = _fut_ver_en.result(timeout=40)
-            except (_FuturesTimeoutError, TimeoutError):
-                _ver_en = dict(_verify_default)
-            except Exception:
-                _ver_en = dict(_verify_default)
-            try:
-                _ver_es = _fut_ver_es.result(timeout=40)
-            except (_FuturesTimeoutError, TimeoutError):
-                _ver_es = dict(_verify_default)
-            except Exception:
-                _ver_es = dict(_verify_default)
-        finally:
-            try:
-                _executor3.shutdown(wait=False)
-            except Exception:
-                pass
-        if not isinstance(_ver_en, dict):
-            _ver_en = dict(_verify_default)
-        if not isinstance(_ver_es, dict):
-            _ver_es = dict(_verify_default)
-        _verification = {"en": _ver_en, "es": _ver_es}
-        _step_seconds["verify"] = float(time.perf_counter() - _verify_start)
+        except Exception:
+            pass
         if _explore_still_running and _fut_explore is not None:
             try:
                 _late_explore_result = _fut_explore.result(timeout=10)
@@ -1268,6 +1282,100 @@ def run_audit(url, pagespeed_timeout=20):
                     _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
                     _more_pages = _crawl_result
                     _explore_still_running = False
+        _translate_start = time.perf_counter()
+        _translate_result = {"map": {}, "calls": 0, "estimated_cost_usd": 0.0}
+        _translate_map = {}
+        _translations = {"es": {}}
+        try:
+            _sources = count_sources(facts.get("findings") if isinstance(facts, dict) else [])
+        except Exception:
+            pass
+        result = {
+            "audit_id": audit_id,
+            "url": url,
+            "run_dir": str(run_dir),
+            "elapsed_seconds": round(float(time.perf_counter() - _start_perf), 1),
+            "step_seconds": {
+                "measure": float(_step_seconds["measure"]),
+                "vision": float(_step_seconds["vision"]),
+                "report": float(_step_seconds["report"]),
+                "verify": float(_step_seconds.get("verify", 0.0)),
+                "quiet_measure": float(_step_seconds.get("quiet_measure", 0.0)),
+                "translate": 0.0,
+            },
+            "ember_calls": 0,
+            "ember_cost_usd": 0.0,
+            "model": "muse-ember-1.0",
+            "facts": facts,
+            "reports": reports,
+            "fix_code": _fix_code,
+            "evidence": _evidence,
+            "cards": _cards,
+            "cards_es": _cards_es,
+            "more_pages": _more_pages,
+            "verification": _verification,
+            "shopper": _shopper_result,
+            "catalog": _catalog_result,
+            "takes": _takes_result,
+            "grade": facts.get("grade") if isinstance(facts, dict) else None,
+            "site_profile": _site_profile,
+            "exploration": _exploration,
+            "translations": _translations,
+            "sources": _sources,
+        }
+        _translate_executor = ThreadPoolExecutor(max_workers=1)
+        try:
+            def _run_translate_guarded():
+                _strings = collect_strings(result)
+                return translate_strings(_strings, audit_id)
+            _fut_translate = _translate_executor.submit(_run_translate_guarded)
+            try:
+                _wait_translate = 18.0 - float(time.perf_counter() - _translate_start)
+                if _wait_translate < 0.0:
+                    _wait_translate = 0.0
+                _translate_result = _fut_translate.result(timeout=_wait_translate)
+            except Exception:
+                _translate_result = {"map": {}, "calls": 0, "estimated_cost_usd": 0.0}
+        except Exception:
+            _translate_result = {"map": {}, "calls": 0, "estimated_cost_usd": 0.0}
+        finally:
+            try:
+                _translate_executor.shutdown(wait=False)
+            except Exception:
+                pass
+        if not isinstance(_translate_result, dict):
+            _translate_result = {"map": {}, "calls": 0, "estimated_cost_usd": 0.0}
+        _translate_map = _translate_result.get("map") if isinstance(_translate_result, dict) else {}
+        if not isinstance(_translate_map, dict):
+            _translate_map = {}
+        _translations = {"es": _translate_map}
+        _step_seconds["translate"] = float(time.perf_counter() - _translate_start)
+        try:
+            if _fut_ver_en is not None:
+                try:
+                    _ver_en = _fut_ver_en.result(timeout=40)
+                except (_FuturesTimeoutError, TimeoutError):
+                    _ver_en = dict(_verify_default)
+                except Exception:
+                    _ver_en = dict(_verify_default)
+            if _fut_ver_es is not None:
+                try:
+                    _ver_es = _fut_ver_es.result(timeout=40)
+                except (_FuturesTimeoutError, TimeoutError):
+                    _ver_es = dict(_verify_default)
+                except Exception:
+                    _ver_es = dict(_verify_default)
+        finally:
+            try:
+                _executor3.shutdown(wait=False)
+            except Exception:
+                pass
+        if not isinstance(_ver_en, dict):
+            _ver_en = dict(_verify_default)
+        if not isinstance(_ver_es, dict):
+            _ver_es = dict(_verify_default)
+        _verification = {"en": _ver_en, "es": _ver_es}
+        _step_seconds["verify"] = float(time.perf_counter() - _verify_start)
         _cards_calls = 0
         try:
             if isinstance(_cards_result, dict):
@@ -1279,6 +1387,28 @@ def run_audit(url, pagespeed_timeout=20):
                         _cards_calls = 0
         except Exception:
             _cards_calls = 0
+        _cards_es_calls = 0
+        try:
+            if isinstance(_cards_es_result, dict):
+                _ccards_es = _cards_es_result.get("calls")
+                if _ccards_es is not None and not isinstance(_ccards_es, bool):
+                    try:
+                        _cards_es_calls = int(_ccards_es)
+                    except Exception:
+                        _cards_es_calls = 0
+        except Exception:
+            _cards_es_calls = 0
+        _translate_calls = 0
+        try:
+            if isinstance(_translate_result, dict):
+                _tcc = _translate_result.get("calls")
+                if _tcc is not None and not isinstance(_tcc, bool):
+                    try:
+                        _translate_calls = int(_tcc)
+                    except Exception:
+                        _translate_calls = 0
+        except Exception:
+            _translate_calls = 0
         _ember_calls = 4
         _cost_total = 0.0
         _crawl_calls = 0
@@ -1336,7 +1466,7 @@ def run_audit(url, pagespeed_timeout=20):
                         _report_calls += 1
             except Exception:
                 _report_calls = 2
-            _ember_calls = int(_ok_count + _report_calls + _fix_count + 2 + _explore_calls + 1 + _privacy_calls + _catalog_calls + _reading_calls + 2 + _cards_calls + 1)
+            _ember_calls = int(_ok_count + _report_calls + _fix_count + 2 + _explore_calls + 1 + _privacy_calls + _catalog_calls + _reading_calls + 2 + _cards_calls + _cards_es_calls + _translate_calls + 1)
         except Exception:
             _ember_calls = 4
             _fix_count = int(len(_fix_code)) if isinstance(_fix_code, dict) else 0
@@ -1437,38 +1567,94 @@ def run_audit(url, pagespeed_timeout=20):
                         pass
         except Exception:
             pass
+        try:
+            if isinstance(_cards_es_result, dict):
+                _v = _cards_es_result.get("estimated_cost_usd")
+                if _v is not None and not isinstance(_v, bool):
+                    try:
+                        _cost_total += float(_v)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+        try:
+            if isinstance(_translate_result, dict):
+                _v = _translate_result.get("estimated_cost_usd")
+                if _v is not None and not isinstance(_v, bool):
+                    try:
+                        _cost_total += float(_v)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
         _elapsed = round(float(time.perf_counter() - _start_perf), 1)
         if not isinstance(_elapsed, float):
             _elapsed = float(_elapsed)
-        result = {
-            "audit_id": audit_id,
-            "url": url,
-            "run_dir": str(run_dir),
-            "elapsed_seconds": _elapsed,
-            "step_seconds": {
+        try:
+            result["elapsed_seconds"] = _elapsed
+            result["step_seconds"] = {
                 "measure": float(_step_seconds["measure"]),
                 "vision": float(_step_seconds["vision"]),
                 "report": float(_step_seconds["report"]),
                 "verify": float(_step_seconds.get("verify", 0.0)),
                 "quiet_measure": float(_step_seconds.get("quiet_measure", 0.0)),
-            },
-            "ember_calls": int(_ember_calls),
-            "ember_cost_usd": round(float(_cost_total), 6),
-            "model": "muse-ember-1.0",
-            "facts": facts,
-            "reports": reports,
-            "fix_code": _fix_code,
-            "evidence": _evidence,
-            "cards": _cards,
-            "more_pages": _more_pages,
-            "verification": _verification,
-            "shopper": _shopper_result,
-            "catalog": _catalog_result,
-            "takes": _takes_result,
-            "grade": facts.get("grade") if isinstance(facts, dict) else None,
-            "site_profile": _site_profile,
-            "exploration": _exploration,
-        }
+                "translate": float(_step_seconds.get("translate", 0.0)),
+            }
+            result["ember_calls"] = int(_ember_calls)
+            result["ember_cost_usd"] = round(float(_cost_total), 6)
+            result["verification"] = _verification
+            result["translations"] = _translations
+            result["cards"] = _cards
+            result["cards_es"] = _cards_es
+            result["more_pages"] = _more_pages
+            result["shopper"] = _shopper_result
+            result["exploration"] = _exploration
+            result["grade"] = facts.get("grade") if isinstance(facts, dict) else None
+            result["facts"] = facts
+            result["reports"] = reports
+            result["fix_code"] = _fix_code
+            result["evidence"] = _evidence
+            result["catalog"] = _catalog_result
+            result["takes"] = _takes_result
+            result["site_profile"] = _site_profile
+            result["audit_id"] = audit_id
+            result["url"] = url
+            result["run_dir"] = str(run_dir)
+            result["model"] = "muse-ember-1.0"
+        except Exception:
+            result = {
+                "audit_id": audit_id,
+                "url": url,
+                "run_dir": str(run_dir),
+                "elapsed_seconds": _elapsed,
+                "step_seconds": {
+                    "measure": float(_step_seconds["measure"]),
+                    "vision": float(_step_seconds["vision"]),
+                    "report": float(_step_seconds["report"]),
+                    "verify": float(_step_seconds.get("verify", 0.0)),
+                    "quiet_measure": float(_step_seconds.get("quiet_measure", 0.0)),
+                    "translate": float(_step_seconds.get("translate", 0.0)),
+                },
+                "ember_calls": int(_ember_calls),
+                "ember_cost_usd": round(float(_cost_total), 6),
+                "model": "muse-ember-1.0",
+                "facts": facts,
+                "reports": reports,
+                "fix_code": _fix_code,
+                "evidence": _evidence,
+                "cards": _cards,
+                "cards_es": _cards_es,
+                "more_pages": _more_pages,
+                "verification": _verification,
+                "shopper": _shopper_result,
+                "catalog": _catalog_result,
+                "takes": _takes_result,
+                "grade": facts.get("grade") if isinstance(facts, dict) else None,
+                "site_profile": _site_profile,
+                "exploration": _exploration,
+                "translations": _translations,
+                "sources": _sources,
+            }
         try:
             run_dir.mkdir(parents=True, exist_ok=True)
             with open(run_dir / "measured_facts.json", "w", encoding="utf-8") as _f:
@@ -1603,9 +1789,41 @@ def run_audit(url, pagespeed_timeout=20):
                             pass
             except Exception:
                 pass
+            _cards_es_calls = 0
+            try:
+                if isinstance(_cards_es_result, dict):
+                    _ccards_es = _cards_es_result.get("calls")
+                    if _ccards_es is not None and not isinstance(_ccards_es, bool):
+                        _cards_es_calls = int(_ccards_es)
+                    _v = _cards_es_result.get("estimated_cost_usd")
+                    if _v is not None and not isinstance(_v, bool):
+                        try:
+                            _cost_total += float(_v)
+                        except Exception:
+                            pass
+            except Exception:
+                pass
+            _translate_calls = 0
+            try:
+                if isinstance(_translate_result, dict):
+                    _tcc = _translate_result.get("calls")
+                    if _tcc is not None and not isinstance(_tcc, bool):
+                        _translate_calls = int(_tcc)
+                    _v = _translate_result.get("estimated_cost_usd")
+                    if _v is not None and not isinstance(_v, bool):
+                        try:
+                            _cost_total += float(_v)
+                        except Exception:
+                            pass
+            except Exception:
+                pass
             _cards = _cards_result.get("cards") if isinstance(_cards_result, dict) else {}
             if not isinstance(_cards, dict):
                 _cards = {}
+            if not isinstance(_cards_es, dict):
+                _cards_es = {}
+            if not isinstance(_translations, dict) or "es" not in _translations:
+                _translations = {"es": {}}
             _privacy_calls = 0
             try:
                 if isinstance(_privacy_result, dict) and _privacy_result.get("found") is True:
@@ -1651,8 +1869,9 @@ def run_audit(url, pagespeed_timeout=20):
                     "report": float(_step_seconds.get("report", 0.0)),
                     "verify": float(_step_seconds.get("verify", 0.0)),
                     "quiet_measure": float(_step_seconds.get("quiet_measure", 0.0)),
+                    "translate": float(_step_seconds.get("translate", 0.0)),
                 },
-                "ember_calls": int(_ok_count + _report_calls + len(_fix_code) + 2 + _explore_calls + 1 + _privacy_calls + _catalog_calls + _reading_calls + 2 + _cards_calls + 1),
+                "ember_calls": int(_ok_count + _report_calls + len(_fix_code) + 2 + _explore_calls + 1 + _privacy_calls + _catalog_calls + _reading_calls + 2 + _cards_calls + _cards_es_calls + _translate_calls + 1),
                 "ember_cost_usd": round(float(_cost_total), 6),
                 "model": "muse-ember-1.0",
                 "facts": _facts,
@@ -1660,6 +1879,7 @@ def run_audit(url, pagespeed_timeout=20):
                 "fix_code": _fix_code,
                 "evidence": _evidence,
                 "cards": _cards,
+                "cards_es": _cards_es,
                 "more_pages": _more_pages,
                 "verification": _verification,
                 "shopper": _shopper_result if isinstance(_shopper_result, dict) else {"ran": False, "error": "not available"},
@@ -1668,6 +1888,8 @@ def run_audit(url, pagespeed_timeout=20):
                 "grade": _facts.get("grade") if isinstance(_facts, dict) else None,
                 "site_profile": _site_profile if isinstance(_site_profile, dict) else {"type": "business", "what_it_is": "", "visitor_goal": "Find out what the business offers and how to contact them.", "estimated_cost_usd": 0.0},
                 "exploration": _exploration if isinstance(_exploration, dict) else {"ledger": [], "withdrawn": [], "home": {}, "pages_opened": 0},
+                "translations": _translations,
+                "sources": _sources,
             }
             try:
                 _run_dir.mkdir(parents=True, exist_ok=True)
@@ -1684,7 +1906,7 @@ def run_audit(url, pagespeed_timeout=20):
                 "url": "",
                 "run_dir": str(RUNS_DIR),
                 "elapsed_seconds": 0.0,
-                "step_seconds": {"measure": 0.0, "vision": 0.0, "report": 0.0, "verify": 0.0, "quiet_measure": 0.0},
+                "step_seconds": {"measure": 0.0, "vision": 0.0, "report": 0.0, "verify": 0.0, "quiet_measure": 0.0, "translate": 0.0},
                 "ember_calls": 4,
                 "ember_cost_usd": 0.0,
                 "model": "muse-ember-1.0",
@@ -1693,6 +1915,7 @@ def run_audit(url, pagespeed_timeout=20):
                 "fix_code": {},
                 "evidence": _evidence if isinstance(_evidence, dict) else {},
                 "cards": _cards if isinstance(_cards, dict) else {},
+                "cards_es": _cards_es if isinstance(_cards_es, dict) else {},
                 "more_pages": {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"},
                 "verification": {"en": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}, "es": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}},
                 "shopper": {"ran": False, "error": "not available"},
@@ -1701,6 +1924,8 @@ def run_audit(url, pagespeed_timeout=20):
                 "grade": {},
                 "site_profile": _site_profile if isinstance(_site_profile, dict) else {"type": "business", "what_it_is": "", "visitor_goal": "Find out what the business offers and how to contact them.", "estimated_cost_usd": 0.0},
                 "exploration": _exploration if isinstance(_exploration, dict) else {"ledger": [], "withdrawn": [], "home": {}, "pages_opened": 0},
+                "translations": _translations if isinstance(_translations, dict) else {"es": {}},
+                "sources": _sources,
             }
     finally:
         try:

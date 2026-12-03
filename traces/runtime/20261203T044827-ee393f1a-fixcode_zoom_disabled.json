@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T04:48:27.656360+00:00",
+  "purpose": "fixcode_zoom_disabled",
+  "audit_id": "20261202-234739-7d1947",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "[withheld: third-party site content; 815 characters]",
+  "image_files": [],
+  "response_text": "[withheld: third-party site content; 195 characters]",
+  "prompt_tokens": 187,
+  "completion_tokens": 418,
+  "elapsed_seconds": 1.54,
+  "estimated_cost_usd": 0.000228,
+  "http_status": 200,
+  "error": null
+}

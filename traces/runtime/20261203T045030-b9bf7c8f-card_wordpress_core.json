@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T04:50:30.571527+00:00",
+  "purpose": "card_wordpress_core",
+  "audit_id": "20261202-234935-07ea67",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "[withheld: third-party site content; 1781 characters]",
+  "image_files": [],
+  "response_text": "[withheld: third-party site content; 1963 characters]",
+  "prompt_tokens": 443,
+  "completion_tokens": 2417,
+  "elapsed_seconds": 7.95,
+  "estimated_cost_usd": 0.001253,
+  "http_status": 200,
+  "error": null
+}

@@ -85,6 +85,17 @@ p, li { max-width: 75ch; }
 .lang-switch button { background: transparent; border: 0; border-radius: 0; padding: 0 0 4px; color: #6b675c; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
 .lang-switch button:hover { color: #b91c1c; }
 .lang-switch button.active { color: #171713; border-bottom: 2px solid #b91c1c; }
+.source-switch { display: flex; gap: 28px; margin: 18px 0 8px; flex-wrap: wrap; }
+.source-switch button { background: transparent; border: 0; border-radius: 0; padding: 0 0 4px; color: #6b675c; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
+.source-switch button:hover { color: #b91c1c; }
+.source-switch button.active { color: #171713; border-bottom: 2px solid #b91c1c; }
+.sources-line { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; margin: 16px 0 0; color: #171713; }
+.found-by { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+.found-by-ember { color: #b91c1c; }
+.found-by-code { color: #171713; }
+.found-dot { width: 8px; height: 8px; border-radius: 50%; background: #b91c1c; display: inline-block; flex: none; }
+.found-square { width: 8px; height: 8px; background: #171713; display: inline-block; flex: none; }
+.found-how { color: #57534a; text-transform: none; letter-spacing: 0; }
 .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #171713; border-bottom: 1px solid #171713; margin-top: 28px; }
 .stat-tile { padding: 22px 20px 18px; border-left: 1px solid #171713; }
 .stat-tile:first-child { border-left: 0; padding-left: 0; }
@@ -123,12 +134,17 @@ p, li { max-width: 75ch; }
 .proof-detail { margin-top: 16px; }
 .evidence-caption { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.4; margin: 8px 0 0; padding: 0 10px 10px; overflow-wrap: break-word; word-break: normal; width: 100%; max-width: 100%; box-sizing: border-box; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; max-height: 67px; cursor: zoom-in; }
 .finding-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 34px; line-height: 1; flex: 0 0 48px; min-width: 0; box-sizing: border-box; }
-.sev-line { display: flex; align-items: center; gap: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+.sev-line { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+.sev-line-main { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+.sev-line-found { display: flex; align-items: center; gap: 6px; white-space: nowrap; margin-top: 2px; flex-wrap: nowrap; }
+.sev-line-found .found-by { margin-left: 0; white-space: nowrap; }
+.sev-line-found .found-how { white-space: nowrap; }
+.sev-word { white-space: nowrap; }
 .sev-square { width: 10px; height: 10px; display: inline-block; flex: none; }
 .sev-critical .sev-square { background: #b91c1c; }
 .sev-important .sev-square { background: #171713; }
 .sev-minor .sev-square { border: 1px solid #171713; background: transparent; }
-.finding-category { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #57534a; }
+.finding-category { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #57534a; white-space: nowrap; }
 .finding-title { font-family: Georgia, "Times New Roman", Times, serif; font-size: 25px; font-weight: 700; line-height: 1.25; margin: 0 0 10px; word-break: normal; overflow-wrap: normal; hyphens: none; width: 100%; min-width: 100%; box-sizing: border-box; }
 .finding-item h3 { word-break: normal; overflow-wrap: normal; hyphens: none; }
 .finding-plain { font-size: 17px; margin: 0 0 18px; max-width: 72ch; }
@@ -233,8 +249,9 @@ footer { margin-top: 52px; padding: 16px 0; border-top: 1px solid #171713; borde
 footer p { margin: 0; max-width: 75ch; }
 #lightbox { position: fixed; inset: 0; z-index: 100; display: none; overflow: auto; background: #f7f2e7; padding: 28px 20px 48px; }
 #lightbox.open { display: block; }
-.lightbox-inner { max-width: 1100px; margin: 0 auto; }
-.lightbox-img { width: auto; max-width: 100%; height: auto; max-height: 80vh; display: block; margin: 0 auto; object-fit: contain; object-position: top center; border: 1px solid #171713; border-radius: 0; background: #efe8d8; }
+.lightbox-inner { max-width: 1100px; margin: 0 auto; text-align: center; }
+.lightbox-img { width: min(1000px, 92vw); max-width: 92vw; height: auto; display: block; margin: 0 auto; object-fit: contain; object-position: top center; border: 1px solid #171713; border-radius: 0; background: #efe8d8; }
+.lightbox-error { text-align: center; font-size: 17px; margin: 24px auto; max-width: 72ch; }
 .lightbox-hint { text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; margin: 16px 0 0; }
 .minor-toggle { border-top: 1px solid #171713; padding-top: 14px; margin-top: 8px; }
 .shopper-section { max-width: 100%; box-sizing: border-box; }
@@ -261,7 +278,7 @@ footer p { margin: 0; max-width: 75ch; }
 .grade-headline { font-family: Georgia, "Times New Roman", Times, serif; font-size: 34px; font-weight: 700; line-height: 1.2; letter-spacing: -0.5px; margin: 0 0 28px; max-width: 72ch; }
 .grade-figures { display: flex; gap: 36px; flex-wrap: wrap; border-top: 1px solid #171713; padding-top: 20px; }
 .grade-figure { min-width: 100px; }
-.grade-figure-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 44px; line-height: 1; }
+.grade-figure-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 44px; line-height: 1; white-space: nowrap; }
 .grade-figure-num.grade-critical-num { color: #b91c1c; }
 .grade-figure-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-top: 10px; color: #57534a; }
 .grade-phone { flex: none; width: 260px; }
@@ -389,6 +406,7 @@ body { font-size: 16px; }
 summary { min-height: 44px; display: flex; align-items: center; padding: 10px 0; box-sizing: border-box; }
 .copy-btn { min-height: 44px; padding: 12px 0; }
 .lang-switch button { min-height: 44px; padding: 12px 0; }
+.source-switch button { min-height: 44px; padding: 12px 0; }
 .btn-primary { min-height: 44px; }
 .btn-secondary { min-height: 44px; display: inline-flex; align-items: center; }
 .new-audit { min-height: 44px; display: inline-flex; align-items: center; }
@@ -397,6 +415,41 @@ button { min-height: 44px; }
 .raw-panel a { min-height: 44px; display: inline-flex; align-items: center; }
 .fix-code-block { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; overflow: hidden; }
 .raw-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; overflow: hidden; }
+.input-row input[type="text"] { height: 48px; min-height: 48px; font-size: 16px; }
+a { min-height: 40px; display: inline-flex; align-items: center; }
+.full-detail-link { min-height: 40px; display: inline-flex; align-items: center; }
+.show-all-btn { min-height: 40px; }
+.stat-label { font-size: 11px; }
+.grade-figure-label { font-size: 11px; }
+.proof-lines, .evidence-caption, .shopper-note, .shopper-step-caption, .votes-line, .demo-note, .sources-line, .verify-banner, .lightbox-hint, footer, .chosen-line, .catalog-batches, .checklist-summary, .checklist-key, .req-measured, .step-labels, .report-meta, .inspected-line, .explored-line, .mono-fact, .shopper-evidence, .catalog-reason, .catalog-withheld, .first-impression, .issue-where, .more-page-url, .more-page-why, .withdrawn-line, .shot-caption, .checklist-cat-count, .cost-chip, .fix-where, .catalog-title, .catalog-price { font-size: 13px; }
+.grade-figure-num, .checklist-cat-count, .stat-num { white-space: nowrap; }
+.grade-figure { white-space: nowrap; }
+.take-row { width: 100%; max-width: 100%; box-sizing: border-box; flex-direction: column; align-items: stretch; overflow-wrap: anywhere; word-break: break-word; }
+.take-main { width: 100%; max-width: 100%; min-width: 0; flex: 1 1 auto; box-sizing: border-box; overflow-wrap: anywhere; word-break: break-word; }
+.take-evidence { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.take-num { flex: 0 0 auto; width: auto; max-width: 100%; }
+.take-frame, .take-proof-frame, .take-evidence .img-frame, .take-evidence .evidence-box { width: 100%; max-width: 100%; flex: none; box-sizing: border-box; }
+.grade-block, .rec-layout, .estimate-ledger, .estimate-row, .finding-item, .finding-compact, .compact-row, .checklist-cat, .checklist-cat-row, .checklist-table, .checklist-row, .req-row, .req-main, .more-page-row, .shopper-section, .shopper-layout, .shopper-main, .shopper-steps, .stats-grid, .stat-tile, .exhibits-grid, .other-exhibits, .other-exhibits-grid, .shot, .catalog-flag-row, .issue-item, .issue-list, .fix-panel, .fix-code-wrap, .fix-code-block-wrap, .evidence-box, .proof-slip, .grade-main, .grade-figures, .grade-phone, .hero-grid, .hero-main, .hero-side, .fine-grid, .whatworks-list, .whatworks-item, .withdrawn-block, .learned-block, .ledger-list, .tested-details, .run-details, .bot-wall, .raw-panel, .showall-wrap, .minor-toggle, .source-switch, .lang-switch, .report-head, .report-meta, .grade-section, .matters-section, .wrong-section, .cost-section, .priority-section, .tested-section, .checklist-section, .what-works, .first-fix { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.section-label, .section-title, .row-title, .take-title, .take-why, .finding-title, .finding-plain, .grade-headline, .rec-explain, .shopper-sentence, .catalog-reason, .catalog-title, .more-page-why, .first-impression, .whatworks-item, .req-label, .checklist-label, .compact-title, .compact-plain, .inspected-line, .withdrawn-line, .chosen-line { max-width: 100%; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+p, li, h1, h2, h3, span, a, code, pre, summary, div { overflow-wrap: anywhere; word-break: break-word; }
+.sev-line-main, .sev-word, .finding-category, .grade-figure-num, .grade-figure, .compact-cost, .catalog-kind, .compact-num, .stat-num, .checklist-cat-count, .grade-stamp, .rec-badge, .shopper-badge { white-space: normal; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
+.finding-item > div:not(.finding-num):not(.evidence-box) { flex: 1 1 100%; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; word-break: break-word; }
+.estimate-label, .estimate-value, .stat-num, .grade-figure-num, .sources-line, .report-title, .more-page-url, .demo-note, .catalog-price { overflow-wrap: anywhere; word-break: break-word; white-space: normal; max-width: 100%; }
+img, .img-frame, .evidence-img, .shot-img, .more-page-img, .shopper-step-img { max-width: 100%; box-sizing: border-box; }
+.sev-line-found { flex-wrap: wrap; white-space: normal; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; row-gap: 2px; }
+.sev-line-found .found-by { white-space: normal; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.sev-line-found .found-how { white-space: normal; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; min-width: 0; flex: 1 1 100%; box-sizing: border-box; }
+}
+@media (max-width: 699px) {
+.container ul, .container ol { width: auto; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; word-break: break-word; }
+.container ul li, .container ol li { width: auto; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
+.container ol li::marker, .container ul li::marker { overflow-wrap: anywhere; word-break: break-word; }
+.container ol.ledger-list, .container .ledger-list { width: auto; max-width: calc(100% - 20px); margin-left: 20px; margin-right: 0; padding-left: 0; padding-right: 0; list-style-position: outside; overflow-wrap: anywhere; word-break: break-word; }
+.container ol li a, .container ul li a, .container ol li span, .container ul li span, .container ol li code, .container ul li code { overflow-wrap: anywhere; word-break: break-word; white-space: normal; max-width: 100%; }
+.container .withdrawn-block { width: auto; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; word-break: break-word; }
+.container .withdrawn-block .withdrawn-line, .container .withdrawn-block p, .container .withdrawn-block span, .container .withdrawn-block .mono, .container .withdrawn-block a { width: auto; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
+.container .withdrawn-block .mono, .container .withdrawn-block a { word-break: break-all; }
+.container .learned-block, .container .showall-wrap { width: auto; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; word-break: break-word; }
 }
 @container (max-width: 819.98px) {
 .finding-item > div:not(.finding-num):not(.evidence-box) { flex: 0 0 100%; width: 100%; min-width: 0; max-width: 100%; }
@@ -500,19 +553,20 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 <div class="container">
-<header class="site-header"><div class="nameplate">QA Auditor Lite</div><div class="inspector">Inspection by Muse Ember</div></header>
+{% macro found_label(f) %}{% if f and f.get("found_by") == "ember" %}<span class="found-by found-by-ember"><span class="found-dot"></span><span class="lang-en">Found by Ember</span><span class="lang-es" style="display:none;">Hallado por Ember</span></span>{% elif f and f.get("found_by") == "code" %}<span class="found-by found-by-code"><span class="found-square"></span><span class="lang-en">Measured by code</span><span class="lang-es" style="display:none;">Medido por c&oacute;digo</span></span>{% endif %}{% if f and f.get("found_how") %}<span class="found-how"><span class="lang-en">{{ f.get("found_how") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(f.get("found_how"), f.get("found_how")) if translations_es else f.get("found_how") }}</span></span>{% endif %}{% endmacro %}
+<header class="site-header"><div class="nameplate">QA Auditor Lite</div><div class="inspector"><span class="lang-en">Inspection by Muse Ember</span><span class="lang-es" style="display:none;">Inspecci&oacute;n realizada por Muse Ember</span></div></header>
 <div class="double-rule"></div>
 <div class="report-head">
-<div class="section-label">Inspection report</div>
+<div class="section-label"><span class="lang-en">Inspection report</span><span class="lang-es" style="display:none;">Informe de inspecci&oacute;n</span></div>
 <h1 class="report-title">{{ url }}</h1>
-<div class="report-meta"><span>Date: <span id="report-date"></span></span><a class="new-audit" href="/">New audit</a></div>
+<div class="report-meta"><span><span class="lang-en">Date:</span><span class="lang-es" style="display:none;">Fecha:</span> <span id="report-date"></span></span><a class="new-audit" href="/"><span class="lang-en">New audit</span><span class="lang-es" style="display:none;">Nueva auditor&iacute;a</span></a></div>
 </div>
 {% set bot_wall_info = (facts.get("bot_wall") if (facts is defined and facts and facts.get("bot_wall")) else (bot_wall if (bot_wall is defined and bot_wall) else {"detected": False, "reason": ""})) %}
 {% if bot_wall_info and bot_wall_info.get("detected") %}
 <div class="bot-wall">
-<p class="bot-wall-label">Bot wall detected</p>
-<p class="bot-wall-text">This site answered with a bot wall or human check, so Ember did not judge the screenshots.</p>
-{% if bot_wall_info.get("reason") %}<p class="bot-wall-reason">{{ bot_wall_info.get("reason") }}</p>{% endif %}
+<p class="bot-wall-label"><span class="lang-en">Bot wall detected</span><span class="lang-es" style="display:none;">Muro anti-bots detectado</span></p>
+<p class="bot-wall-text"><span class="lang-en">This site answered with a bot wall or human check, so Ember did not judge the screenshots.</span><span class="lang-es" style="display:none;">Este sitio respondi&oacute; con un muro anti-bots o una verificaci&oacute;n de humano, por lo que Ember no evalu&oacute; las capturas de pantalla.</span></p>
+{% if bot_wall_info.get("reason") %}<p class="bot-wall-reason"><span class="lang-en">{{ bot_wall_info.get("reason") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(bot_wall_info.get("reason"), bot_wall_info.get("reason")) if translations_es else bot_wall_info.get("reason") }}</span></p>{% endif %}
 </div>
 {% endif %}
 <div class="lang-switch">
@@ -520,19 +574,21 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <button type="button" id="btn-es" onclick="showLang('es')">ESPA&Ntilde;OL</button>
 </div>
 <section class="grade-section">
-<div class="section-label">At a glance</div>
+<div class="section-label"><span class="lang-en">At a glance</span><span class="lang-es" style="display:none;">De un vistazo</span></div>
 <div class="grade-block tone-{{ grade.tone }}">
 <div class="grade-main">
-{% if grade.grade %}<span class="grade-stamp tone-{{ grade.tone }}">{{ grade.grade }}</span>{% endif %}
+{% set stamp_en = grade.grade %}{% set stamp_es = stamp_en %}{% if stamp_en|upper == "FAILING" %}{% set stamp_es = "REPROBADO" %}{% elif stamp_en|upper == "AT RISK" %}{% set stamp_es = "EN RIESGO" %}{% elif stamp_en|upper == "NEEDS WORK" %}{% set stamp_es = "NECESITA MEJORAS" %}{% elif stamp_en|upper == "GOOD" %}{% set stamp_es = "BIEN" %}{% elif stamp_en|upper == "EXCELLENT" %}{% set stamp_es = "EXCELENTE" %}{% elif stamp_en|upper == "REPAIR" %}{% set stamp_es = "REPARAR" %}{% elif stamp_en|upper == "REBUILD" %}{% set stamp_es = "REHACER" %}{% elif stamp_en|upper == "KEEP AS IS" or stamp_en|upper == "KEEP" %}{% set stamp_es = "MANTENER" %}{% elif stamp_en|upper == "REACHED" %}{% set stamp_es = "LOGRADO" %}{% elif stamp_en|upper == "STUCK" %}{% set stamp_es = "ATASCADO" %}{% endif %}
+{% if grade.grade %}<span class="grade-stamp tone-{{ grade.tone }}"><span class="lang-en">{{ stamp_en }}</span><span class="lang-es" style="display:none;">{{ stamp_es }}</span></span>{% endif %}
 <div class="lang-en"><h2 class="grade-headline">{{ reports.en.verdict }}</h2></div>
 <div class="lang-es" style="display:none;"><h2 class="grade-headline">{{ reports.es.verdict }}</h2></div>
-{% if site_profile and (site_profile.get("type_plain") or site_profile.get("what_it_is")) %}<p class="inspected-line">Inspected as: {% if site_profile.get("type_plain") %}{{ site_profile.get("type_plain") }}{% endif %}{% if site_profile.get("what_it_is") %} <span class="inspected-what">{{ site_profile.get("what_it_is") }}</span>{% endif %}</p>{% endif %}
+{% if site_profile and (site_profile.get("type_plain") or site_profile.get("what_it_is")) %}<p class="inspected-line"><span class="lang-en">Inspected as:</span><span class="lang-es" style="display:none;">Inspeccionado como:</span> {% if site_profile.get("type_plain") %}<span class="lang-en">{{ site_profile.get("type_plain") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(site_profile.get("type_plain"), site_profile.get("type_plain")) if translations_es else site_profile.get("type_plain") }}</span>{% endif %}{% if site_profile.get("what_it_is") %} <span class="inspected-what"><span class="lang-en">{{ site_profile.get("what_it_is") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(site_profile.get("what_it_is"), site_profile.get("what_it_is")) if translations_es else site_profile.get("what_it_is") }}</span></span>{% endif %}</p>{% endif %}
 <div class="grade-figures">
-<div class="grade-figure"><div class="grade-figure-num{% if grade.critical > 0 %} grade-critical-num{% endif %}">{{ grade.critical }}</div><div class="grade-figure-label">{{ "critical problem" if grade.critical == 1 else "critical problems" }}</div></div>
-<div class="grade-figure"><div class="grade-figure-num">{{ grade.important }}</div><div class="grade-figure-label">{{ "important problem" if grade.important == 1 else "important problems" }}</div></div>
-<div class="grade-figure"><div class="grade-figure-num">{{ grade.minor }}</div><div class="grade-figure-label">{{ "minor item" if grade.minor == 1 else "minor items" }}</div></div>
-<div class="grade-figure"><div class="grade-figure-num">{{ grade.met }} of {{ grade.checked }}</div><div class="grade-figure-label">Requirements met</div></div>
+<div class="grade-figure"><div class="grade-figure-num{% if grade.critical > 0 %} grade-critical-num{% endif %}">{{ grade.critical }}</div><div class="grade-figure-label"><span class="lang-en">{{ "critical problem" if grade.critical == 1 else "critical problems" }}</span><span class="lang-es" style="display:none;">{% if grade.critical == 1 %}problema cr&iacute;tico{% else %}problemas cr&iacute;ticos{% endif %}</span></div></div>
+<div class="grade-figure"><div class="grade-figure-num">{{ grade.important }}</div><div class="grade-figure-label"><span class="lang-en">{{ "important problem" if grade.important == 1 else "important problems" }}</span><span class="lang-es" style="display:none;">{% if grade.important == 1 %}problema importante{% else %}problemas importantes{% endif %}</span></div></div>
+<div class="grade-figure"><div class="grade-figure-num">{{ grade.minor }}</div><div class="grade-figure-label"><span class="lang-en">{{ "minor item" if grade.minor == 1 else "minor items" }}</span><span class="lang-es" style="display:none;">{% if grade.minor == 1 %}elemento menor{% else %}elementos menores{% endif %}</span></div></div>
+<div class="grade-figure"><div class="grade-figure-num"><span class="lang-en">{{ grade.met }} of {{ grade.checked }}</span><span class="lang-es" style="display:none;">{{ grade.met }} de {{ grade.checked }}</span></div><div class="grade-figure-label"><span class="lang-en">Requirements met</span><span class="lang-es" style="display:none;">Requisitos cumplidos</span></div></div>
 </div>
+<p class="sources-line"><span class="lang-en">{{ sources_ember }} found by Ember's own judgment, {{ sources_code }} measured by code</span><span class="lang-es" style="display:none;">{{ sources_ember }} hallados por el juicio propio de Ember, {{ sources_code }} medidos por c&oacute;digo</span></p>
 </div>
 {% set phone_ns = namespace(found=False, item=none) %}
 {% for item in facts.visual %}
@@ -543,7 +599,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% endfor %}
 {% if phone_ns.found and phone_ns.item and phone_ns.item.name and phone_ns.item.quality_score is defined and phone_ns.item.quality_score is not none and phone_ns.item.quality_score != "" %}
 <div class="grade-phone">
-<div class="img-frame grade-phone-frame"><img class="shot-img" src="/shots/{{ audit_id }}/{{ phone_ns.item.name }}.png" alt="Phone screenshot" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>
+<div class="img-frame grade-phone-frame"><img class="shot-img" src="/shots/{{ audit_id }}/{{ phone_ns.item.name }}.png" alt="Phone screenshot" data-alt-en="Phone screenshot" data-alt-es="Captura de pantalla del tel&#233;fono" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>
 <span class="shot-score">{{ phone_ns.item.quality_score }}/10</span>
 </div>
 {% endif %}
@@ -551,31 +607,31 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </section>
 {% if grade.tone == "good" %}
 <section class="what-works">
-<div class="section-label">What works</div>
-<h2 class="section-title">This site is in good shape</h2>
+<div class="section-label"><span class="lang-en">What works</span><span class="lang-es" style="display:none;">Lo que funciona</span></div>
+<h2 class="section-title"><span class="lang-en">This site is in good shape</span><span class="lang-es" style="display:none;">Este sitio est&aacute; en buenas condiciones</span></h2>
 <div class="showall-wrap">
 <ul class="whatworks-list">
-{% for item_text in what_works[:5] %}<li class="whatworks-item"><span class="fine-check">&#10003;</span>{{ item_text }}</li>{% endfor %}
-{% if not what_works %}{% for item_text in reports.en.whats_fine[:5] %}<li class="whatworks-item"><span class="fine-check">&#10003;</span>{{ item_text }}</li>{% endfor %}{% endif %}
+{% for item_text in what_works[:5] %}<li class="whatworks-item"><span class="fine-check">&#10003;</span><span class="lang-en">{{ item_text }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(item_text, item_text) if translations_es else item_text }}</span></li>{% endfor %}
+{% if not what_works %}{% for item_text in reports.en.whats_fine[:5] %}{% set es_text = reports.es.whats_fine[loop.index-1] if reports.es.whats_fine|length >= loop.index else item_text %}<li class="whatworks-item"><span class="fine-check">&#10003;</span><span class="lang-en">{{ item_text }}</span><span class="lang-es" style="display:none;">{{ es_text }}</span></li>{% endfor %}{% endif %}
 </ul>
-{% if what_works|length > 5 %}<div class="showall-extra" style="display:none;"><ul class="whatworks-list">{% for item_text in what_works[5:10] %}<li class="whatworks-item"><span class="fine-check">&#10003;</span>{{ item_text }}</li>{% endfor %}</ul></div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)">Show all</button>{% endif %}
-{% if what_works|length <= 5 and reports.en.whats_fine|length > 5 %}<div class="showall-extra" style="display:none;"><ul class="whatworks-list">{% for item_text in reports.en.whats_fine[5:10] %}<li class="whatworks-item"><span class="fine-check">&#10003;</span>{{ item_text }}</li>{% endfor %}</ul></div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)">Show all</button>{% endif %}
+{% if what_works|length > 5 %}<div class="showall-extra" style="display:none;"><ul class="whatworks-list">{% for item_text in what_works[5:10] %}<li class="whatworks-item"><span class="fine-check">&#10003;</span><span class="lang-en">{{ item_text }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(item_text, item_text) if translations_es else item_text }}</span></li>{% endfor %}</ul></div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)"><span class="lang-en">Show all</span><span class="lang-es" style="display:none;">Mostrar todo</span></button>{% endif %}
+{% if what_works|length <= 5 and reports.en.whats_fine|length > 5 %}<div class="showall-extra" style="display:none;"><ul class="whatworks-list">{% for item_text in reports.en.whats_fine[5:10] %}{% set es_text = reports.es.whats_fine[loop.index+4] if reports.es.whats_fine|length >= loop.index+5 else item_text %}<li class="whatworks-item"><span class="fine-check">&#10003;</span><span class="lang-en">{{ item_text }}</span><span class="lang-es" style="display:none;">{{ es_text }}</span></li>{% endfor %}</ul></div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)"><span class="lang-en">Show all</span><span class="lang-es" style="display:none;">Mostrar todo</span></button>{% endif %}
 </div>
 {% if shopper and shopper.get("ran") and shopper.get("reached_goal") %}
 <div class="shopper-section">
 <div class="shopper-layout">
-<span class="shopper-badge reached">REACHED</span>
+<span class="shopper-badge reached"><span class="lang-en">REACHED</span><span class="lang-es" style="display:none;">LOGRADO</span></span>
 <div class="shopper-main">
-<p class="shopper-sentence">Ember found a way to get in touch in {{ shopper.get("steps_taken") }} steps:{% if shopper.get("evidence") %} <span class="shopper-evidence">{{ shopper.get("evidence") }}</span>{% endif %}</p>
-{% if shopper.get("evidence_verified") %}<p class="shopper-note">confirmed on the page by code</p>{% endif %}
+<p class="shopper-sentence"><span class="lang-en">Ember found a way to get in touch in {{ shopper.get("steps_taken") }} steps:</span><span class="lang-es" style="display:none;">Ember encontr&oacute; una forma de ponerse en contacto en {{ shopper.get("steps_taken") }} pasos:</span>{% if shopper.get("evidence") %} <span class="shopper-evidence"><span class="lang-en">{{ shopper.get("evidence") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(shopper.get("evidence"), shopper.get("evidence")) if translations_es else shopper.get("evidence") }}</span></span>{% endif %}</p>
+{% if shopper.get("evidence_verified") %}<p class="shopper-note"><span class="lang-en">confirmed on the page by code</span><span class="lang-es" style="display:none;">confirmado en la p&aacute;gina por c&oacute;digo</span></p>{% endif %}
 </div>
 </div>
 {% if shopper.get("steps") %}
 <div class="shopper-steps">
 {% for step in shopper.get("steps") %}
 <div class="shopper-step">
-{% if step.get("image") %}<div class="img-frame shopper-frame"><img class="shopper-step-img" src="/shots/{{ audit_id }}/{{ step.get("image") }}" alt="Step {{ step.get("n", loop.index) }}" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% else %}<div class="img-frame shopper-frame shopper-step-empty"></div>{% endif %}
-<p class="shopper-step-caption"><span class="shopper-step-n">{{ step.get("n", loop.index) }}</span> {{ step.get("action", "") }}</p>
+{% if step.get("image") %}<div class="img-frame shopper-frame"><img class="shopper-step-img" src="/shots/{{ audit_id }}/{{ step.get("image") }}" alt="Step {{ step.get("n", loop.index) }}" data-alt-en="Step {{ step.get("n", loop.index) }}" data-alt-es="Paso {{ step.get("n", loop.index) }}" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% else %}<div class="img-frame shopper-frame shopper-step-empty"></div>{% endif %}
+<p class="shopper-step-caption"><span class="shopper-step-n">{{ step.get("n", loop.index) }}</span> <span class="lang-en">{{ step.get("action", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(step.get("action", ""), step.get("action", "")) if translations_es else step.get("action", "") }}</span></p>
 </div>
 {% endfor %}
 </div>
@@ -586,8 +642,8 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% endif %}
 {% if takes and (takes.get("en") or takes.get("es")) %}
 <section class="matters-section">
-<div class="section-label">What matters most</div>
-<h2 class="section-title">The findings that carry the most weight</h2>
+<div class="section-label"><span class="lang-en">What matters most</span><span class="lang-es" style="display:none;">Lo m&aacute;s importante</span></div>
+<h2 class="section-title"><span class="lang-en">The findings that carry the most weight</span><span class="lang-es" style="display:none;">Los hallazgos que tienen m&aacute;s peso</span></h2>
 <div class="lang-en">
 <p class="chosen-line">Chosen by Muse Ember from {{ reports.en.findings|length }} findings</p>
 {% for take in takes.en %}
@@ -598,7 +654,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <div class="take-row sev-{{ take_sev_class }}">
 <div class="take-num">{{ loop.index }}</div>
 <div class="take-main">
-<div class="sev-line"><span class="sev-square"></span><span>{{ take_sev }}</span>{% if take_ns.finding.category %}<span class="finding-category">{{ take_ns.finding.category }}</span>{% endif %}</div>
+<div class="sev-line"><span class="sev-line-main"><span class="sev-square"></span><span class="sev-word">{{ take_sev }}</span>{% if take_ns.finding.category %}<span class="finding-category">{{ take_ns.finding.category }}</span>{% endif %}</span><span class="sev-line-found">{{ found_label(take_ns.finding) }}</span></div>
 <h3 class="take-title">{{ take_ns.finding.title }}</h3>
 <p class="take-why">{{ take.why }}</p>
 <a class="full-detail-link" href="#finding-{{ take_ns.finding.check if take_ns.finding.check else take_ns.finding.num }}" onclick="openFinding(this)">Full detail</a>
@@ -617,27 +673,27 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% endfor %}
 </div>
 <div class="lang-es" style="display:none;">
-<p class="chosen-line">Chosen by Muse Ember from {{ reports.es.findings|length }} findings</p>
+<p class="chosen-line">Elegido por Muse Ember entre {{ reports.es.findings|length }} hallazgos</p>
 {% for take in takes.es %}
 {% set take_ns = namespace(finding=none, ev=none, card=none, proof=[]) %}
-{% for finding in reports.es.findings %}{% if take.check and finding.check == take.check %}{% set take_ns.finding = finding %}{% set take_ns.ev = evidence.get(take.check) if evidence and take.check else none %}{% set take_ns.card = cards.get(take.check) if (cards is defined and cards and take.check) else none %}{% set take_ns.proof = proof_by_check.get(take.check, []) if proof_by_check and take.check else [] %}{% endif %}{% endfor %}
+{% for finding in reports.es.findings %}{% if take.check and finding.check == take.check %}{% set take_ns.finding = finding %}{% set take_ns.ev = evidence.get(take.check) if evidence and take.check else none %}{% set take_ns.card = (cards_es.get(take.check) if (cards_es is defined and cards_es and take.check and cards_es.get(take.check) and cards_es.get(take.check).get("image")) else (cards.get(take.check) if (cards is defined and cards and take.check) else none)) %}{% set take_ns.proof = proof_by_check.get(take.check, []) if proof_by_check and take.check else [] %}{% endif %}{% endfor %}
 {% if take_ns.finding %}
-{% if take_ns.finding.severity == "SUPER_HIGH" %}{% set take_sev = "Critical" %}{% set take_sev_class = "critical" %}{% elif take_ns.finding.severity == "MEDIUM" %}{% set take_sev = "Important" %}{% set take_sev_class = "important" %}{% else %}{% set take_sev = "Minor" %}{% set take_sev_class = "minor" %}{% endif %}
+{% if take_ns.finding.severity == "SUPER_HIGH" %}{% set take_sev = "Cr\u00edtico" %}{% set take_sev_class = "critical" %}{% elif take_ns.finding.severity == "MEDIUM" %}{% set take_sev = "Importante" %}{% set take_sev_class = "important" %}{% else %}{% set take_sev = "Menor" %}{% set take_sev_class = "minor" %}{% endif %}
 <div class="take-row sev-{{ take_sev_class }}">
 <div class="take-num">{{ loop.index }}</div>
 <div class="take-main">
-<div class="sev-line"><span class="sev-square"></span><span>{{ take_sev }}</span>{% if take_ns.finding.category %}<span class="finding-category">{{ take_ns.finding.category }}</span>{% endif %}</div>
+<div class="sev-line"><span class="sev-line-main"><span class="sev-square"></span><span class="sev-word">{{ take_sev }}</span>{% if take_ns.finding.category %}<span class="finding-category">{{ translations_es.get(take_ns.finding.category, take_ns.finding.category) if translations_es else take_ns.finding.category }}</span>{% endif %}</span><span class="sev-line-found">{{ found_label(take_ns.finding) }}</span></div>
 <h3 class="take-title">{{ take_ns.finding.title }}</h3>
 <p class="take-why">{{ take.why }}</p>
-<a class="full-detail-link" href="#finding-{{ take_ns.finding.check if take_ns.finding.check else take_ns.finding.num }}" onclick="openFinding(this)">Full detail</a>
+<a class="full-detail-link" href="#finding-{{ take_ns.finding.check if take_ns.finding.check else take_ns.finding.num }}" onclick="openFinding(this)">Detalle completo</a>
 </div>
 <div class="take-evidence">
 {% if take_ns.ev and take_ns.ev.get("image") %}
-<div class="img-frame take-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ take_ns.ev.get("image") }}" alt="Evidence" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>
+<div class="img-frame take-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ take_ns.ev.get("image") }}" alt="Evidencia" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>
 {% elif take_ns.card and take_ns.card.get("image") %}
-<span class="evidence-label">Evidence</span><div class="img-frame take-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ take_ns.card.get("image") }}" alt="Evidence" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% if take_ns.card.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.firstElementChild.src)">{{ take_ns.card.get("caption") }}</p>{% endif %}
+<span class="evidence-label">Evidencia</span><div class="img-frame take-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ take_ns.card.get("image") }}" alt="Evidencia" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% if take_ns.card.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.firstElementChild.src)">{{ translations_es.get(take_ns.card.get("caption"), take_ns.card.get("caption")) if translations_es else take_ns.card.get("caption") }}</p>{% endif %}
 {% else %}
-<div class="evidence-box proof-slip take-proof-frame"><span class="evidence-label">Measured by code</span><div class="proof-lines">{% if take_ns.proof %}{% for proof_line in take_ns.proof[:5] %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}{% endif %}</div></div>
+<div class="evidence-box proof-slip take-proof-frame"><span class="evidence-label">Medido por c&oacute;digo</span><div class="proof-lines">{% if take_ns.proof %}{% for proof_line in take_ns.proof[:5] %}<span class="proof-line">{{ translations_es.get(proof_line, proof_line) if translations_es else proof_line }}</span>{% endfor %}{% endif %}</div></div>
 {% endif %}
 </div>
 </div>
@@ -647,8 +703,13 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </section>
 {% endif %}
 <section class="wrong-section">
-<div class="section-label">Everything that is wrong</div>
-<h2 class="section-title">What needs fixing</h2>
+<div class="section-label"><span class="lang-en">Everything that is wrong</span><span class="lang-es" style="display:none;">Todo lo que est&aacute; mal</span></div>
+<h2 class="section-title"><span class="lang-en">What needs fixing</span><span class="lang-es" style="display:none;">Qu&eacute; hay que corregir</span></h2>
+<div class="source-switch">
+<button type="button" class="source-btn active" data-source="all" onclick="showSource('all')"><span class="lang-en">All {{ sources_total }}</span><span class="lang-es" style="display:none;">Todos {{ sources_total }}</span></button>
+<button type="button" class="source-btn" data-source="ember" onclick="showSource('ember')"><span class="lang-en">Found by Ember {{ sources_ember }}</span><span class="lang-es" style="display:none;">Hallado por Ember {{ sources_ember }}</span></button>
+<button type="button" class="source-btn" data-source="code" onclick="showSource('code')"><span class="lang-en">Measured by code {{ sources_code }}</span><span class="lang-es" style="display:none;">Medido por c&oacute;digo {{ sources_code }}</span></button>
+</div>
 <div class="lang-en">
 {% for finding in reports.en.findings %}
 {% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Critical" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Important" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Minor" %}{% set sev_class = "minor" %}{% endif %}
@@ -661,15 +722,15 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% set proof_ns = namespace(lines=[]) %}
 {% if proof_by_check is defined and proof_by_check and check_name and proof_by_check.get(check_name) %}{% set proof_ns.lines = proof_by_check.get(check_name) %}{% elif finding.proof is defined and finding.proof %}{% set proof_ns.lines = finding.proof %}{% elif facts is defined and facts and facts.get("findings") and facts.get("findings") is iterable and facts.get("findings") is not string %}{% for fact_item in facts.get("findings") %}{% if fact_item is mapping and fact_item.get("proof") and (fact_item.get("check") == check_name or fact_item.get("check_name") == check_name or fact_item.get("name") == check_name) %}{% set proof_ns.lines = fact_item.get("proof") %}{% endif %}{% endfor %}{% endif %}
 {% if proof_ns.lines is string %}{% set proof_ns.lines = [proof_ns.lines] %}{% endif %}
-<div class="finding-item sev-{{ sev_class }}{% if disp_entry or proof_ns.lines %} has-evidence{% endif %}" id="finding-{{ check_name if check_name else finding.num }}">
+<div class="finding-item sev-{{ sev_class }}{% if disp_entry or proof_ns.lines %} has-evidence{% endif %}" data-found-by="{{ finding.found_by or '' }}" id="finding-{{ check_name if check_name else finding.num }}">
 <div class="finding-num">{{ finding.num if finding.num is defined and finding.num else loop.index }}</div>
 <div>
-<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</div>
+<div class="sev-line"><span class="sev-line-main"><span class="sev-square"></span><span class="sev-word">{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</span><span class="sev-line-found">{{ found_label(finding) }}</span></div>
 <h3 class="finding-title">{{ finding.title }}</h3>
 <p class="finding-plain">{{ finding.plain }}</p>
 <div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
 <div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
-<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}{% if disp_entry and proof_ns.lines %}<div class="proof-detail"><span class="proof-label">Measured by code</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}</div></div>{% endif %}</details>
+<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)"><span class="lang-en">Copy</span><span class="lang-es" style="display:none;">Copiar</span></button></div></div>{% endif %}{% if disp_entry and proof_ns.lines %}<div class="proof-detail"><span class="proof-label">Measured by code</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}</div></div>{% endif %}</details>
 </div>
 {% if disp_entry %}
 <div class="evidence-box"><span class="evidence-label">Evidence</span><div class="img-frame evidence-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ disp_entry.get("image") }}" alt="Evidence" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% if disp_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.firstElementChild.src)">{{ disp_entry.get("caption") }}</p>{% endif %}</div>
@@ -690,17 +751,17 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% set proof_ns = namespace(lines=[]) %}
 {% if proof_by_check is defined and proof_by_check and check_name and proof_by_check.get(check_name) %}{% set proof_ns.lines = proof_by_check.get(check_name) %}{% elif finding.proof is defined and finding.proof %}{% set proof_ns.lines = finding.proof %}{% elif facts is defined and facts and facts.get("findings") and facts.get("findings") is iterable and facts.get("findings") is not string %}{% for fact_item in facts.get("findings") %}{% if fact_item is mapping and fact_item.get("proof") and (fact_item.get("check") == check_name or fact_item.get("check_name") == check_name or fact_item.get("name") == check_name) %}{% set proof_ns.lines = fact_item.get("proof") %}{% endif %}{% endfor %}{% endif %}
 {% if proof_ns.lines is string %}{% set proof_ns.lines = [proof_ns.lines] %}{% endif %}
-<details class="finding-compact" id="finding-{{ check_name if check_name else finding.num }}">
-<summary class="compact-row"><span class="compact-num">{{ finding.num }}</span><span class="compact-title">{{ finding.title }}</span><span class="compact-plain">{{ finding.plain.split(".")[0] }}.</span><span class="cost-chip compact-cost">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></summary>
+<details class="finding-compact" data-found-by="{{ finding.found_by or '' }}" id="finding-{{ check_name if check_name else finding.num }}">
+<summary class="compact-row"><span class="compact-num">{{ finding.num }}</span><span class="compact-title">{{ finding.title }}</span>{{ found_label(finding) }}<span class="compact-plain">{{ finding.plain.split(".")[0] }}.</span><span class="cost-chip compact-cost">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></summary>
 <div class="finding-item sev-{{ sev_class }}{% if disp_entry or proof_ns.lines %} has-evidence{% endif %}">
 <div class="finding-num">{{ finding.num }}</div>
 <div>
-<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</div>
+<div class="sev-line"><span class="sev-line-main"><span class="sev-square"></span><span class="sev-word">{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</span><span class="sev-line-found">{{ found_label(finding) }}</span></div>
 <h3 class="finding-title">{{ finding.title }}</h3>
 <p class="finding-plain">{{ finding.plain }}</p>
 <div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
 <div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
-<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}{% if disp_entry and proof_ns.lines %}<div class="proof-detail"><span class="proof-label">Measured by code</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}</div></div>{% endif %}</details>
+<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)"><span class="lang-en">Copy</span><span class="lang-es" style="display:none;">Copiar</span></button></div></div>{% endif %}{% if disp_entry and proof_ns.lines %}<div class="proof-detail"><span class="proof-label">Measured by code</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}</div></div>{% endif %}</details>
 </div>
 {% if disp_entry %}
 <div class="evidence-box"><span class="evidence-label">Evidence</span><div class="img-frame evidence-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ disp_entry.get("image") }}" alt="Evidence" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% if disp_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.firstElementChild.src)">{{ disp_entry.get("caption") }}</p>{% endif %}</div>
@@ -726,17 +787,17 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% set proof_ns = namespace(lines=[]) %}
 {% if proof_by_check is defined and proof_by_check and check_name and proof_by_check.get(check_name) %}{% set proof_ns.lines = proof_by_check.get(check_name) %}{% elif finding.proof is defined and finding.proof %}{% set proof_ns.lines = finding.proof %}{% elif facts is defined and facts and facts.get("findings") and facts.get("findings") is iterable and facts.get("findings") is not string %}{% for fact_item in facts.get("findings") %}{% if fact_item is mapping and fact_item.get("proof") and (fact_item.get("check") == check_name or fact_item.get("check_name") == check_name or fact_item.get("name") == check_name) %}{% set proof_ns.lines = fact_item.get("proof") %}{% endif %}{% endfor %}{% endif %}
 {% if proof_ns.lines is string %}{% set proof_ns.lines = [proof_ns.lines] %}{% endif %}
-<details class="finding-compact" id="finding-{{ check_name if check_name else finding.num }}">
-<summary class="compact-row"><span class="compact-num">{{ finding.num }}</span><span class="compact-title">{{ finding.title }}</span><span class="compact-plain">{{ finding.plain.split(".")[0] }}.</span><span class="cost-chip compact-cost">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></summary>
+<details class="finding-compact" data-found-by="{{ finding.found_by or '' }}" id="finding-{{ check_name if check_name else finding.num }}">
+<summary class="compact-row"><span class="compact-num">{{ finding.num }}</span><span class="compact-title">{{ finding.title }}</span>{{ found_label(finding) }}<span class="compact-plain">{{ finding.plain.split(".")[0] }}.</span><span class="cost-chip compact-cost">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></summary>
 <div class="finding-item sev-{{ sev_class }}{% if disp_entry or proof_ns.lines %} has-evidence{% endif %}">
 <div class="finding-num">{{ finding.num }}</div>
 <div>
-<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</div>
+<div class="sev-line"><span class="sev-line-main"><span class="sev-square"></span><span class="sev-word">{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</span><span class="sev-line-found">{{ found_label(finding) }}</span></div>
 <h3 class="finding-title">{{ finding.title }}</h3>
 <p class="finding-plain">{{ finding.plain }}</p>
 <div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
 <div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
-<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}{% if disp_entry and proof_ns.lines %}<div class="proof-detail"><span class="proof-label">Measured by code</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}</div></div>{% endif %}</details>
+<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)"><span class="lang-en">Copy</span><span class="lang-es" style="display:none;">Copiar</span></button></div></div>{% endif %}{% if disp_entry and proof_ns.lines %}<div class="proof-detail"><span class="proof-label">Measured by code</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}</div></div>{% endif %}</details>
 </div>
 {% if disp_entry %}
 <div class="evidence-box"><span class="evidence-label">Evidence</span><div class="img-frame evidence-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ disp_entry.get("image") }}" alt="Evidence" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% if disp_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.firstElementChild.src)">{{ disp_entry.get("caption") }}</p>{% endif %}</div>
@@ -752,61 +813,61 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </div>
 <div class="lang-es" style="display:none;">
 {% for finding in reports.es.findings %}
-{% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Critical" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Important" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Minor" %}{% set sev_class = "minor" %}{% endif %}
+{% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Cr\u00edtico" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Importante" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Menor" %}{% set sev_class = "minor" %}{% endif %}
 {% if sev_class == "critical" %}
 {% set check_name = finding.check if finding.check is defined and finding.check else "" %}
 {% set fix_entry = fix_code.get(check_name) if fix_code is defined and fix_code and check_name else none %}
 {% set ev_entry = evidence.get(check_name) if evidence is defined and evidence and check_name and evidence.get(check_name) else none %}
-{% set card_entry = cards.get(check_name) if cards is defined and cards and check_name and cards.get(check_name) else none %}
+{% set card_entry = cards_es.get(check_name) if cards_es is defined and cards_es and check_name and cards_es.get(check_name) and cards_es.get(check_name).get("image") else (cards.get(check_name) if cards is defined and cards and check_name and cards.get(check_name) else none) %}
 {% set disp_entry = ev_entry if (ev_entry and ev_entry.get("image")) else (card_entry if (card_entry and card_entry.get("image")) else none) %}
 {% set proof_ns = namespace(lines=[]) %}
 {% if proof_by_check is defined and proof_by_check and check_name and proof_by_check.get(check_name) %}{% set proof_ns.lines = proof_by_check.get(check_name) %}{% elif finding.proof is defined and finding.proof %}{% set proof_ns.lines = finding.proof %}{% elif facts is defined and facts and facts.get("findings") and facts.get("findings") is iterable and facts.get("findings") is not string %}{% for fact_item in facts.get("findings") %}{% if fact_item is mapping and fact_item.get("proof") and (fact_item.get("check") == check_name or fact_item.get("check_name") == check_name or fact_item.get("name") == check_name) %}{% set proof_ns.lines = fact_item.get("proof") %}{% endif %}{% endfor %}{% endif %}
 {% if proof_ns.lines is string %}{% set proof_ns.lines = [proof_ns.lines] %}{% endif %}
-<div class="finding-item sev-{{ sev_class }}{% if disp_entry or proof_ns.lines %} has-evidence{% endif %}" id="finding-es-{{ check_name if check_name else finding.num }}">
+<div class="finding-item sev-{{ sev_class }}{% if disp_entry or proof_ns.lines %} has-evidence{% endif %}" data-found-by="{{ finding.found_by or '' }}" id="finding-es-{{ check_name if check_name else finding.num }}">
 <div class="finding-num">{{ finding.num if finding.num is defined and finding.num else loop.index }}</div>
 <div>
-<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</div>
+<div class="sev-line"><span class="sev-line-main"><span class="sev-square"></span><span class="sev-word">{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ translations_es.get(finding.category, finding.category) if translations_es else finding.category }}</span>{% endif %}</span><span class="sev-line-found">{{ found_label(finding) }}</span></div>
 <h3 class="finding-title">{{ finding.title }}</h3>
 <p class="finding-plain">{{ finding.plain }}</p>
-<div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
-<div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
-<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}{% if disp_entry and proof_ns.lines %}<div class="proof-detail"><span class="proof-label">Measured by code</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}</div></div>{% endif %}</details>
+<div class="fix-panel"><strong>C&oacute;mo corregirlo:</strong> {{ finding.fix_simple }}</div>
+<div class="finding-foot"><span class="cost-chip">Costo aproximado ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
+<details><summary>Detalle t&eacute;cnico</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ translations_es.get(finding.fact, finding.fact) if translations_es else finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Correcci&oacute;n lista para pegar escrita por Ember</span><span class="review-note">Rev&iacute;selo antes de usarlo.</span><span class="fix-lang-tag">{{ translations_es.get(fix_entry.get("language", ""), fix_entry.get("language", "")) if translations_es else fix_entry.get("language", "") }}</span><p class="fix-where">{{ translations_es.get(fix_entry.get("where", ""), fix_entry.get("where", "")) if translations_es else fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)"><span class="lang-en">Copy</span><span class="lang-es" style="display:none;">Copiar</span></button></div></div>{% endif %}{% if disp_entry and proof_ns.lines %}<div class="proof-detail"><span class="proof-label">Medido por c&oacute;digo</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ translations_es.get(proof_line, proof_line) if translations_es else proof_line }}</span>{% endfor %}</div></div>{% endif %}</details>
 </div>
 {% if disp_entry %}
-<div class="evidence-box"><span class="evidence-label">Evidence</span><div class="img-frame evidence-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ disp_entry.get("image") }}" alt="Evidence" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% if disp_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.firstElementChild.src)">{{ disp_entry.get("caption") }}</p>{% endif %}</div>
+<div class="evidence-box"><span class="evidence-label">Evidencia</span><div class="img-frame evidence-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ disp_entry.get("image") }}" alt="Evidencia" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% if disp_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.firstElementChild.src)">{{ translations_es.get(disp_entry.get("caption"), disp_entry.get("caption")) if translations_es else disp_entry.get("caption") }}</p>{% endif %}</div>
 {% elif proof_ns.lines %}
-<div class="evidence-box proof-slip"><span class="evidence-label">Measured by code</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}</div></div>
+<div class="evidence-box proof-slip"><span class="evidence-label">Medido por c&oacute;digo</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ translations_es.get(proof_line, proof_line) if translations_es else proof_line }}</span>{% endfor %}</div></div>
 {% endif %}
 </div>
 {% endif %}
 {% endfor %}
 {% for finding in reports.es.findings %}
-{% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Critical" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Important" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Minor" %}{% set sev_class = "minor" %}{% endif %}
+{% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Cr\u00edtico" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Importante" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Menor" %}{% set sev_class = "minor" %}{% endif %}
 {% if sev_class == "important" %}
 {% set check_name = finding.check if finding.check is defined and finding.check else "" %}
 {% set fix_entry = fix_code.get(check_name) if fix_code is defined and fix_code and check_name else none %}
 {% set ev_entry = evidence.get(check_name) if evidence is defined and evidence and check_name and evidence.get(check_name) else none %}
-{% set card_entry = cards.get(check_name) if cards is defined and cards and check_name and cards.get(check_name) else none %}
+{% set card_entry = cards_es.get(check_name) if cards_es is defined and cards_es and check_name and cards_es.get(check_name) and cards_es.get(check_name).get("image") else (cards.get(check_name) if cards is defined and cards and check_name and cards.get(check_name) else none) %}
 {% set disp_entry = ev_entry if (ev_entry and ev_entry.get("image")) else (card_entry if (card_entry and card_entry.get("image")) else none) %}
 {% set proof_ns = namespace(lines=[]) %}
 {% if proof_by_check is defined and proof_by_check and check_name and proof_by_check.get(check_name) %}{% set proof_ns.lines = proof_by_check.get(check_name) %}{% elif finding.proof is defined and finding.proof %}{% set proof_ns.lines = finding.proof %}{% elif facts is defined and facts and facts.get("findings") and facts.get("findings") is iterable and facts.get("findings") is not string %}{% for fact_item in facts.get("findings") %}{% if fact_item is mapping and fact_item.get("proof") and (fact_item.get("check") == check_name or fact_item.get("check_name") == check_name or fact_item.get("name") == check_name) %}{% set proof_ns.lines = fact_item.get("proof") %}{% endif %}{% endfor %}{% endif %}
 {% if proof_ns.lines is string %}{% set proof_ns.lines = [proof_ns.lines] %}{% endif %}
-<details class="finding-compact" id="finding-es-{{ check_name if check_name else finding.num }}">
-<summary class="compact-row"><span class="compact-num">{{ finding.num }}</span><span class="compact-title">{{ finding.title }}</span><span class="compact-plain">{{ finding.plain.split(".")[0] }}.</span><span class="cost-chip compact-cost">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></summary>
+<details class="finding-compact" data-found-by="{{ finding.found_by or '' }}" id="finding-es-{{ check_name if check_name else finding.num }}">
+<summary class="compact-row"><span class="compact-num">{{ finding.num }}</span><span class="compact-title">{{ finding.title }}</span>{{ found_label(finding) }}<span class="compact-plain">{{ finding.plain.split(".")[0] }}.</span><span class="cost-chip compact-cost">Costo aproximado ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></summary>
 <div class="finding-item sev-{{ sev_class }}{% if disp_entry or proof_ns.lines %} has-evidence{% endif %}">
 <div class="finding-num">{{ finding.num }}</div>
 <div>
-<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</div>
+<div class="sev-line"><span class="sev-line-main"><span class="sev-square"></span><span class="sev-word">{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ translations_es.get(finding.category, finding.category) if translations_es else finding.category }}</span>{% endif %}</span><span class="sev-line-found">{{ found_label(finding) }}</span></div>
 <h3 class="finding-title">{{ finding.title }}</h3>
 <p class="finding-plain">{{ finding.plain }}</p>
-<div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
-<div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
-<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}{% if disp_entry and proof_ns.lines %}<div class="proof-detail"><span class="proof-label">Measured by code</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}</div></div>{% endif %}</details>
+<div class="fix-panel"><strong>C&oacute;mo corregirlo:</strong> {{ finding.fix_simple }}</div>
+<div class="finding-foot"><span class="cost-chip">Costo aproximado ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
+<details><summary>Detalle t&eacute;cnico</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ translations_es.get(finding.fact, finding.fact) if translations_es else finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Correcci&oacute;n lista para pegar escrita por Ember</span><span class="review-note">Rev&iacute;selo antes de usarlo.</span><span class="fix-lang-tag">{{ translations_es.get(fix_entry.get("language", ""), fix_entry.get("language", "")) if translations_es else fix_entry.get("language", "") }}</span><p class="fix-where">{{ translations_es.get(fix_entry.get("where", ""), fix_entry.get("where", "")) if translations_es else fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)"><span class="lang-en">Copy</span><span class="lang-es" style="display:none;">Copiar</span></button></div></div>{% endif %}{% if disp_entry and proof_ns.lines %}<div class="proof-detail"><span class="proof-label">Medido por c&oacute;digo</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ translations_es.get(proof_line, proof_line) if translations_es else proof_line }}</span>{% endfor %}</div></div>{% endif %}</details>
 </div>
 {% if disp_entry %}
-<div class="evidence-box"><span class="evidence-label">Evidence</span><div class="img-frame evidence-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ disp_entry.get("image") }}" alt="Evidence" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% if disp_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.firstElementChild.src)">{{ disp_entry.get("caption") }}</p>{% endif %}</div>
+<div class="evidence-box"><span class="evidence-label">Evidencia</span><div class="img-frame evidence-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ disp_entry.get("image") }}" alt="Evidencia" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% if disp_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.firstElementChild.src)">{{ translations_es.get(disp_entry.get("caption"), disp_entry.get("caption")) if translations_es else disp_entry.get("caption") }}</p>{% endif %}</div>
 {% elif proof_ns.lines %}
-<div class="evidence-box proof-slip"><span class="evidence-label">Measured by code</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}</div></div>
+<div class="evidence-box proof-slip"><span class="evidence-label">Medido por c&oacute;digo</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ translations_es.get(proof_line, proof_line) if translations_es else proof_line }}</span>{% endfor %}</div></div>
 {% endif %}
 </div>
 </details>
@@ -815,34 +876,34 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% set minor_es = namespace(count=0) %}
 {% for finding in reports.es.findings %}{% if finding.severity != "SUPER_HIGH" and finding.severity != "MEDIUM" %}{% set minor_es.count = minor_es.count + 1 %}{% endif %}{% endfor %}
 {% if minor_es.count > 0 %}
-<details class="minor-toggle"><summary>{{ minor_es.count }} minor items</summary>
+<details class="minor-toggle"><summary>{{ minor_es.count }} elementos menores</summary>
 {% for finding in reports.es.findings %}
-{% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Critical" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Important" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Minor" %}{% set sev_class = "minor" %}{% endif %}
+{% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Cr\u00edtico" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Importante" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Menor" %}{% set sev_class = "minor" %}{% endif %}
 {% if sev_class == "minor" %}
 {% set check_name = finding.check if finding.check is defined and finding.check else "" %}
 {% set fix_entry = fix_code.get(check_name) if fix_code is defined and fix_code and check_name else none %}
 {% set ev_entry = evidence.get(check_name) if evidence is defined and evidence and check_name and evidence.get(check_name) else none %}
-{% set card_entry = cards.get(check_name) if cards is defined and cards and check_name and cards.get(check_name) else none %}
+{% set card_entry = cards_es.get(check_name) if cards_es is defined and cards_es and check_name and cards_es.get(check_name) and cards_es.get(check_name).get("image") else (cards.get(check_name) if cards is defined and cards and check_name and cards.get(check_name) else none) %}
 {% set disp_entry = ev_entry if (ev_entry and ev_entry.get("image")) else (card_entry if (card_entry and card_entry.get("image")) else none) %}
 {% set proof_ns = namespace(lines=[]) %}
 {% if proof_by_check is defined and proof_by_check and check_name and proof_by_check.get(check_name) %}{% set proof_ns.lines = proof_by_check.get(check_name) %}{% elif finding.proof is defined and finding.proof %}{% set proof_ns.lines = finding.proof %}{% elif facts is defined and facts and facts.get("findings") and facts.get("findings") is iterable and facts.get("findings") is not string %}{% for fact_item in facts.get("findings") %}{% if fact_item is mapping and fact_item.get("proof") and (fact_item.get("check") == check_name or fact_item.get("check_name") == check_name or fact_item.get("name") == check_name) %}{% set proof_ns.lines = fact_item.get("proof") %}{% endif %}{% endfor %}{% endif %}
 {% if proof_ns.lines is string %}{% set proof_ns.lines = [proof_ns.lines] %}{% endif %}
-<details class="finding-compact" id="finding-es-{{ check_name if check_name else finding.num }}">
-<summary class="compact-row"><span class="compact-num">{{ finding.num }}</span><span class="compact-title">{{ finding.title }}</span><span class="compact-plain">{{ finding.plain.split(".")[0] }}.</span><span class="cost-chip compact-cost">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></summary>
+<details class="finding-compact" data-found-by="{{ finding.found_by or '' }}" id="finding-es-{{ check_name if check_name else finding.num }}">
+<summary class="compact-row"><span class="compact-num">{{ finding.num }}</span><span class="compact-title">{{ finding.title }}</span>{{ found_label(finding) }}<span class="compact-plain">{{ finding.plain.split(".")[0] }}.</span><span class="cost-chip compact-cost">Costo aproximado ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></summary>
 <div class="finding-item sev-{{ sev_class }}{% if disp_entry or proof_ns.lines %} has-evidence{% endif %}">
 <div class="finding-num">{{ finding.num }}</div>
 <div>
-<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</div>
+<div class="sev-line"><span class="sev-line-main"><span class="sev-square"></span><span class="sev-word">{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ translations_es.get(finding.category, finding.category) if translations_es else finding.category }}</span>{% endif %}</span><span class="sev-line-found">{{ found_label(finding) }}</span></div>
 <h3 class="finding-title">{{ finding.title }}</h3>
 <p class="finding-plain">{{ finding.plain }}</p>
-<div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
-<div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
-<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}{% if disp_entry and proof_ns.lines %}<div class="proof-detail"><span class="proof-label">Measured by code</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}</div></div>{% endif %}</details>
+<div class="fix-panel"><strong>C&oacute;mo corregirlo:</strong> {{ finding.fix_simple }}</div>
+<div class="finding-foot"><span class="cost-chip">Costo aproximado ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
+<details><summary>Detalle t&eacute;cnico</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ translations_es.get(finding.fact, finding.fact) if translations_es else finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Correcci&oacute;n lista para pegar escrita por Ember</span><span class="review-note">Rev&iacute;selo antes de usarlo.</span><span class="fix-lang-tag">{{ translations_es.get(fix_entry.get("language", ""), fix_entry.get("language", "")) if translations_es else fix_entry.get("language", "") }}</span><p class="fix-where">{{ translations_es.get(fix_entry.get("where", ""), fix_entry.get("where", "")) if translations_es else fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)"><span class="lang-en">Copy</span><span class="lang-es" style="display:none;">Copiar</span></button></div></div>{% endif %}{% if disp_entry and proof_ns.lines %}<div class="proof-detail"><span class="proof-label">Medido por c&oacute;digo</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ translations_es.get(proof_line, proof_line) if translations_es else proof_line }}</span>{% endfor %}</div></div>{% endif %}</details>
 </div>
 {% if disp_entry %}
-<div class="evidence-box"><span class="evidence-label">Evidence</span><div class="img-frame evidence-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ disp_entry.get("image") }}" alt="Evidence" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% if disp_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.firstElementChild.src)">{{ disp_entry.get("caption") }}</p>{% endif %}</div>
+<div class="evidence-box"><span class="evidence-label">Evidencia</span><div class="img-frame evidence-frame"><img class="evidence-img" src="/shots/{{ audit_id }}/{{ disp_entry.get("image") }}" alt="Evidencia" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% if disp_entry.get("caption") %}<p class="evidence-caption" onclick="openLightbox(this.previousElementSibling.firstElementChild.src)">{{ translations_es.get(disp_entry.get("caption"), disp_entry.get("caption")) if translations_es else disp_entry.get("caption") }}</p>{% endif %}</div>
 {% elif proof_ns.lines %}
-<div class="evidence-box proof-slip"><span class="evidence-label">Measured by code</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ proof_line }}</span>{% endfor %}</div></div>
+<div class="evidence-box proof-slip"><span class="evidence-label">Medido por c&oacute;digo</span><div class="proof-lines">{% for proof_line in proof_ns.lines %}<span class="proof-line">{{ translations_es.get(proof_line, proof_line) if translations_es else proof_line }}</span>{% endfor %}</div></div>
 {% endif %}
 </div>
 </details>
@@ -853,8 +914,8 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </div>
 </section>
 <section class="cost-section">
-<div class="section-label">What it would cost</div>
-<h2 class="section-title">Keep, repair or rebuild</h2>
+<div class="section-label"><span class="lang-en">What it would cost</span><span class="lang-es" style="display:none;">Cu&aacute;nto costar&iacute;a</span></div>
+<h2 class="section-title"><span class="lang-en">Keep, repair or rebuild</span><span class="lang-es" style="display:none;">Mantener, reparar o rehacer</span></h2>
 <div class="lang-en">
 <div class="rec-layout">
 {% set rec_en = facts.recommendation | string | upper %}
@@ -869,66 +930,66 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <div class="lang-es" style="display:none;">
 <div class="rec-layout">
 {% set rec_es = facts.recommendation | string | upper %}
-{% if rec_es == "KEEP" %}<span class="rec-badge rec-keep">KEEP AS IS</span>{% elif rec_es == "REBUILD" %}<span class="rec-badge rec-rebuild">{{ rec_es }}</span>{% elif rec_es == "REPAIR" %}<span class="rec-badge rec-repair">{{ rec_es }}</span>{% else %}<span class="rec-badge rec-repair">{{ rec_es }}</span>{% endif %}
+{% if rec_es == "KEEP" %}<span class="rec-badge rec-keep">MANTENER</span>{% elif rec_es == "REBUILD" %}<span class="rec-badge rec-rebuild">REHACER</span>{% elif rec_es == "REPAIR" %}<span class="rec-badge rec-repair">REPARAR</span>{% else %}<span class="rec-badge rec-repair">{{ rec_es }}</span>{% endif %}
 <div class="estimate-ledger">
-<div class="estimate-row"><span class="estimate-label">{% if rec_es == "KEEP" %}Tidying up the minor items{% else %}Repair estimate{% endif %}</span><span class="estimate-value">${{ "%.2f"|format(facts.repair_total_low_usd) }} - ${{ "%.2f"|format(facts.repair_total_high_usd) }}</span></div>
-<div class="estimate-row"><span class="estimate-label">Rebuild estimate</span><span class="estimate-value">${{ "%.2f"|format(facts.rebuild_low_usd) }} - ${{ "%.2f"|format(facts.rebuild_high_usd) }}</span></div>
+<div class="estimate-row"><span class="estimate-label">{% if rec_es == "KEEP" %}Ordenar los elementos menores{% else %}Estimaci&oacute;n de reparaci&oacute;n{% endif %}</span><span class="estimate-value">${{ "%.2f"|format(facts.repair_total_low_usd) }} - ${{ "%.2f"|format(facts.repair_total_high_usd) }}</span></div>
+<div class="estimate-row"><span class="estimate-label">Estimaci&oacute;n de reconstrucci&oacute;n</span><span class="estimate-value">${{ "%.2f"|format(facts.rebuild_low_usd) }} - ${{ "%.2f"|format(facts.rebuild_high_usd) }}</span></div>
 </div>
 </div>
 <p class="rec-explain">{{ reports.es.repair_or_rebuild }}</p>
 </div>
 </section>
 <section class="priority-section">
-<div class="section-label">Priority</div>
-<h2 class="section-title">Fix this first</h2>
+<div class="section-label"><span class="lang-en">Priority</span><span class="lang-es" style="display:none;">Prioridad</span></div>
+<h2 class="section-title"><span class="lang-en">Fix this first</span><span class="lang-es" style="display:none;">Corrija esto primero</span></h2>
 <div class="lang-en"><div class="first-fix"><p>{{ reports.en.first_fix }}</p></div></div>
 <div class="lang-es" style="display:none;"><div class="first-fix"><p>{{ reports.es.first_fix }}</p></div></div>
 </section>
 <section class="tested-section">
-<div class="section-label">How Ember tested this site</div>
-<h2 class="section-title">How Ember tested this site</h2>
+<div class="section-label"><span class="lang-en">How Ember tested this site</span><span class="lang-es" style="display:none;">C&oacute;mo Ember prob&oacute; este sitio</span></div>
+<h2 class="section-title"><span class="lang-en">How Ember tested this site</span><span class="lang-es" style="display:none;">C&oacute;mo Ember prob&oacute; este sitio</span></h2>
 {% if more_pages and more_pages.get("pages") %}
-<details class="tested-details"><summary class="tested-summary"><span class="tested-summary-title">Inner pages</span><span class="tested-summary-text">{{ more_pages.get("links_found", 0) }} links found, {{ more_pages.get("pages") | length }} pages chosen to inspect. Ember chose them and read them like a customer.</span></summary>
-<div class="section-label">One continuous session</div>
-<h2 class="section-title">Ember explored the site, remembering what it saw</h2>
-<p class="mono explored-line">{{ exploration.get("pages_opened") if exploration and exploration.get("pages_opened") else more_pages.get("pages")|length }} pages opened, with the goal: {{ site_profile.get("visitor_goal", "") if site_profile else "" }}</p>
+<details class="tested-details"><summary class="tested-summary"><span class="tested-summary-title"><span class="lang-en">Inner pages</span><span class="lang-es" style="display:none;">P&aacute;ginas internas</span></span><span class="tested-summary-text"><span class="lang-en">{{ more_pages.get("links_found", 0) }} links found, {{ more_pages.get("pages") | length }} pages chosen to inspect. Ember chose them and read them like a customer.</span><span class="lang-es" style="display:none;">{{ more_pages.get("links_found", 0) }} enlaces encontrados, {{ more_pages.get("pages") | length }} p&aacute;ginas elegidas para inspeccionar. Ember las eligi&oacute; y las ley&oacute; como un cliente.</span></span></summary>
+<div class="section-label"><span class="lang-en">One continuous session</span><span class="lang-es" style="display:none;">Una sesi&oacute;n continua</span></div>
+<h2 class="section-title"><span class="lang-en">Ember explored the site, remembering what it saw</span><span class="lang-es" style="display:none;">Ember explor&oacute; el sitio recordando lo que vio</span></h2>
+<p class="mono explored-line"><span class="lang-en">{{ exploration.get("pages_opened") if exploration and exploration.get("pages_opened") else more_pages.get("pages")|length }} pages opened, with the goal:</span><span class="lang-es" style="display:none;">{{ exploration.get("pages_opened") if exploration and exploration.get("pages_opened") else more_pages.get("pages")|length }} p&aacute;ginas abiertas, con el objetivo:</span> <span class="lang-en">{{ site_profile.get("visitor_goal", "") if site_profile else "" }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(site_profile.get("visitor_goal", ""), site_profile.get("visitor_goal", "")) if (translations_es and site_profile) else (site_profile.get("visitor_goal", "") if site_profile else "") }}</span></p>
 {% if exploration and exploration.get("ledger") %}
 <div class="learned-block">
-<div class="row-title">What Ember learned as it went</div>
+<div class="row-title"><span class="lang-en">What Ember learned as it went</span><span class="lang-es" style="display:none;">Lo que Ember aprendi&oacute; durante el recorrido</span></div>
 <div class="showall-wrap">
 <ol class="ledger-list">
-{% for sentence in exploration.get("ledger")[:6] %}<li>{{ sentence }}</li>{% endfor %}
+{% for sentence in exploration.get("ledger")[:6] %}<li><span class="lang-en">{{ sentence }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(sentence, sentence) if translations_es else sentence }}</span></li>{% endfor %}
 </ol>
-{% if exploration.get("ledger")|length > 6 %}<div class="showall-extra" style="display:none;"><ol class="ledger-list" start="7">{% for sentence in exploration.get("ledger")[6:] %}<li>{{ sentence }}</li>{% endfor %}</ol></div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)">Show all</button>{% endif %}
+{% if exploration.get("ledger")|length > 6 %}<div class="showall-extra" style="display:none;"><ol class="ledger-list" start="7">{% for sentence in exploration.get("ledger")[6:] %}<li><span class="lang-en">{{ sentence }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(sentence, sentence) if translations_es else sentence }}</span></li>{% endfor %}</ol></div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)"><span class="lang-en">Show all</span><span class="lang-es" style="display:none;">Mostrar todo</span></button>{% endif %}
 </div>
 </div>
 {% endif %}
 {% if exploration and exploration.get("withdrawn") %}
 <div class="withdrawn-block">
-<div class="row-title">Remarks Ember withdrew</div>
+<div class="row-title"><span class="lang-en">Remarks Ember withdrew</span><span class="lang-es" style="display:none;">Comentarios que Ember retir&oacute;</span></div>
 {% for withdrawn_item in exploration.get("withdrawn") %}
-<p class="withdrawn-line"><span class="withdrawn-remark">{{ withdrawn_item.get("remark", "") }}</span> answered by <span class="mono">{{ withdrawn_item.get("answered_by", "") }}</span></p>
+<p class="withdrawn-line"><span class="withdrawn-remark"><span class="lang-en">{{ withdrawn_item.get("remark", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(withdrawn_item.get("remark", ""), withdrawn_item.get("remark", "")) if translations_es else withdrawn_item.get("remark", "") }}</span></span> <span class="lang-en">answered by</span><span class="lang-es" style="display:none;">respondido por</span> <span class="mono"><span class="lang-en">{{ withdrawn_item.get("answered_by", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(withdrawn_item.get("answered_by", ""), withdrawn_item.get("answered_by", "")) if translations_es else withdrawn_item.get("answered_by", "") }}</span></span></p>
 {% endfor %}
 </div>
 {% endif %}
 {% for page in more_pages.get("pages") %}
 {% set not_judged = (page.get("judged", True) == False) %}
 <div class="more-page-row">
-{% if page.get("image") %}<div class="img-frame more-page-frame{% if not_judged %} muted-frame muted{% endif %}"><img class="more-page-img" src="/shots/{{ audit_id }}/{{ page.get("image") }}" alt="Inner page screenshot" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% endif %}
+{% if page.get("image") %}<div class="img-frame more-page-frame{% if not_judged %} muted-frame muted{% endif %}"><img class="more-page-img" src="/shots/{{ audit_id }}/{{ page.get("image") }}" alt="Inner page screenshot" data-alt-en="Inner page screenshot" data-alt-es="Captura de pantalla de p&#225;gina interna" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% endif %}
 <div>
 <div class="mono more-page-url">{{ page.get("url", "") }}</div>
-<p class="more-page-why">Why Ember chose it: <em>{{ page.get("reason", "") }}</em></p>
+<p class="more-page-why"><span class="lang-en">Why Ember chose it:</span><span class="lang-es" style="display:none;">Por qu&eacute; Ember la eligi&oacute;:</span> <em><span class="lang-en">{{ page.get("reason", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(page.get("reason", ""), page.get("reason", "")) if translations_es else page.get("reason", "") }}</span></em></p>
 {% if not_judged %}
-<div class="more-page-meta"><span class="not-judged-note">Could not be opened{{ (" " ~ page.get("not_judged_reason", "")) if page.get("not_judged_reason") else "" }}</span></div>
+<div class="more-page-meta"><span class="not-judged-note"><span class="lang-en">Could not be opened{{ (" " ~ page.get("not_judged_reason", "")) if page.get("not_judged_reason") else "" }}</span><span class="lang-es" style="display:none;">No se pudo abrir{{ (" " ~ (translations_es.get(page.get("not_judged_reason", ""), page.get("not_judged_reason", "")) if translations_es else page.get("not_judged_reason", ""))) if page.get("not_judged_reason") else "" }}</span></span></div>
 {% else %}
-<div class="more-page-meta"><span class="mono more-page-score">{{ page.get("quality_score", 0) }}/10</span>{% if page.get("looks_broken") %}<span class="broken-badge">LOOKS BROKEN</span>{% endif %}{% if page.get("http_status", 0) >= 400 %}<span class="broken-badge">HTTP {{ page.get("http_status", 0) }} ERROR</span>{% endif %}{% if page.get("horizontal_overflow") %}<span class="broken-badge">HORIZONTAL OVERFLOW - PAGE SCROLLS SIDEWAYS</span>{% endif %}</div>
+<div class="more-page-meta"><span class="mono more-page-score">{{ page.get("quality_score", 0) }}/10</span>{% if page.get("looks_broken") %}<span class="broken-badge"><span class="lang-en">LOOKS BROKEN</span><span class="lang-es" style="display:none;">SE VE ROTO</span></span>{% endif %}{% if page.get("http_status", 0) >= 400 %}<span class="broken-badge"><span class="lang-en">HTTP {{ page.get("http_status", 0) }} ERROR</span><span class="lang-es" style="display:none;">ERROR HTTP {{ page.get("http_status", 0) }}</span></span>{% endif %}{% if page.get("horizontal_overflow") %}<span class="broken-badge"><span class="lang-en">HORIZONTAL OVERFLOW - PAGE SCROLLS SIDEWAYS</span><span class="lang-es" style="display:none;">DESBORDAMIENTO HORIZONTAL - LA P&Aacute;GINA SE DESPLAZA HACIA UN LADO</span></span>{% endif %}</div>
 {% endif %}
-<p class="first-impression">{{ page.get("first_impression", "") }}</p>
-{% if page.get("search_description_present") is not none %}<p class="mono more-page-meta">Search description: {{ "yes" if page.get("search_description_present") else "missing" }}</p>{% endif %}
-{% if page.get("main_headings_count") is not none %}<p class="mono more-page-meta">Main headings: {{ page.get("main_headings_count") }}</p>{% endif %}
-{% if page.get("content_issues") %}<ul class="issue-list content-issues-list">{% for content_issue in page.get("content_issues") %}<li class="issue-item content-issue-item">{% if content_issue.get("quote", "") | trim %}<code class="mono">"{{ content_issue.get("quote", "") }}"</code> {% endif %}<span class="content-issue-problem">{{ content_issue.get("problem", "") }}</span></li>{% endfor %}</ul>{% endif %}
-<details class="issues-details"><summary>{{ page.get("issues") | length }} issues Ember saw</summary>
-<ul class="issue-list">{% for issue in page.get("issues") %}{% set issue_blob = (((issue.what or "") ~ " " ~ (issue.where or "")) | lower) %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% if "missing" in issue_blob or "no contact" in issue_blob or "lack" in issue_blob or "absent" in issue_blob or "without" in issue_blob or "not present" in issue_blob or "not found" in issue_blob or "no " in issue_blob %}{% set issue_class = "minor" %}{% else %}{% set issue_class = "important" %}{% endif %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% if "missing" in issue_blob or "no contact" in issue_blob or "lack" in issue_blob or "absent" in issue_blob or "without" in issue_blob or "not present" in issue_blob or "not found" in issue_blob or "no " in issue_blob %}{% set issue_class = "minor" %}{% else %}{% set issue_class = "important" %}{% endif %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev">{{ issue_label }}</span> {{ issue.what }}<span class="issue-where">{{ issue.where }}</span></span></li>{% endfor %}</ul>
+<p class="first-impression"><span class="lang-en">{{ page.get("first_impression", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(page.get("first_impression", ""), page.get("first_impression", "")) if translations_es else page.get("first_impression", "") }}</span></p>
+{% if page.get("search_description_present") is not none %}<p class="mono more-page-meta"><span class="lang-en">Search description: {{ "yes" if page.get("search_description_present") else "missing" }}</span><span class="lang-es" style="display:none;">Descripci&oacute;n de b&uacute;squeda: {{ "s\u00ed" if page.get("search_description_present") else "falta" }}</span></p>{% endif %}
+{% if page.get("main_headings_count") is not none %}<p class="mono more-page-meta"><span class="lang-en">Main headings: {{ page.get("main_headings_count") }}</span><span class="lang-es" style="display:none;">Encabezados principales: {{ page.get("main_headings_count") }}</span></p>{% endif %}
+{% if page.get("content_issues") %}<ul class="issue-list content-issues-list">{% for content_issue in page.get("content_issues") %}<li class="issue-item content-issue-item">{% if content_issue.get("quote", "") | trim %}<code class="mono">"<span class="lang-en">{{ content_issue.get("quote", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(content_issue.get("quote", ""), content_issue.get("quote", "")) if translations_es else content_issue.get("quote", "") }}</span>"</code> {% endif %}<span class="content-issue-problem"><span class="lang-en">{{ content_issue.get("problem", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(content_issue.get("problem", ""), content_issue.get("problem", "")) if translations_es else content_issue.get("problem", "") }}</span></span></li>{% endfor %}</ul>{% endif %}
+<details class="issues-details"><summary><span class="lang-en">{{ page.get("issues") | length }} issues Ember saw</span><span class="lang-es" style="display:none;">{{ page.get("issues") | length }} problemas que Ember vio</span></summary>
+<ul class="issue-list">{% for issue in page.get("issues") %}{% set issue_blob = (((issue.what or "") ~ " " ~ (issue.where or "")) | lower) %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% if "missing" in issue_blob or "no contact" in issue_blob or "lack" in issue_blob or "absent" in issue_blob or "without" in issue_blob or "not present" in issue_blob or "not found" in issue_blob or "no " in issue_blob %}{% set issue_class = "minor" %}{% else %}{% set issue_class = "important" %}{% endif %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% if "missing" in issue_blob or "no contact" in issue_blob or "lack" in issue_blob or "absent" in issue_blob or "without" in issue_blob or "not present" in issue_blob or "not found" in issue_blob or "no " in issue_blob %}{% set issue_class = "minor" %}{% else %}{% set issue_class = "important" %}{% endif %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}{% set issue_label_es = "Cr\u00edtico" if issue_label == "Critical" else ("Importante" if issue_label == "Important" else "Menor") %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev"><span class="lang-en">{{ issue_label }}</span><span class="lang-es" style="display:none;">{{ issue_label_es }}</span></span> <span class="lang-en">{{ issue.what }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(issue.what, issue.what) if translations_es else issue.what }}</span><span class="issue-where"><span class="lang-en">{{ issue.where }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(issue.where, issue.where) if translations_es else issue.where }}</span></span></span></li>{% endfor %}</ul>
 </details>
 </div>
 </div>
@@ -936,36 +997,36 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </details>
 {% endif %}
 {% if catalog and catalog.get("found") %}
-<details class="tested-details"><summary class="tested-summary"><span class="tested-summary-title">The whole catalog</span><span class="tested-summary-text">{{ catalog.get("products_read", 0) }} listings read. Every listing was read by Ember in parallel.</span></summary>
-<div class="section-label">The whole catalog</div>
-<h2 class="section-title">Ember read every listing</h2>
+<details class="tested-details"><summary class="tested-summary"><span class="tested-summary-title"><span class="lang-en">The whole catalog</span><span class="lang-es" style="display:none;">Todo el cat&aacute;logo</span></span><span class="tested-summary-text"><span class="lang-en">{{ catalog.get("products_read", 0) }} listings read. Every listing was read by Ember in parallel.</span><span class="lang-es" style="display:none;">{{ catalog.get("products_read", 0) }} anuncios le&iacute;dos. Ember ley&oacute; cada anuncio en paralelo.</span></span></summary>
+<div class="section-label"><span class="lang-en">The whole catalog</span><span class="lang-es" style="display:none;">Todo el cat&aacute;logo</span></div>
+<h2 class="section-title"><span class="lang-en">Ember read every listing</span><span class="lang-es" style="display:none;">Ember ley&oacute; cada anuncio</span></h2>
 <div class="stats-grid">
-<div class="stat-tile"><div class="stat-num">{{ catalog.get("products_read", 0) }}</div><div class="stat-label">Listings read</div></div>
-<div class="stat-tile"><div class="stat-num">{{ catalog.get("not_goods_for_sale", 0) }}</div><div class="stat-label">Listings that are not goods for sale</div></div>
-<div class="stat-tile"><div class="stat-num">{{ catalog.get("not_purchasable", 0) }}</div><div class="stat-label">Listings that cannot be bought</div></div>
-<div class="stat-tile"><div class="stat-num">{{ catalog.get("thin_or_empty", 0) }}</div><div class="stat-label">Listings with thin or empty descriptions</div></div>
+<div class="stat-tile"><div class="stat-num">{{ catalog.get("products_read", 0) }}</div><div class="stat-label"><span class="lang-en">Listings read</span><span class="lang-es" style="display:none;">Anuncios le&iacute;dos</span></div></div>
+<div class="stat-tile"><div class="stat-num">{{ catalog.get("not_goods_for_sale", 0) }}</div><div class="stat-label"><span class="lang-en">Listings that are not goods for sale</span><span class="lang-es" style="display:none;">Anuncios que no son productos en venta</span></div></div>
+<div class="stat-tile"><div class="stat-num">{{ catalog.get("not_purchasable", 0) }}</div><div class="stat-label"><span class="lang-en">Listings that cannot be bought</span><span class="lang-es" style="display:none;">Anuncios que no se pueden comprar</span></div></div>
+<div class="stat-tile"><div class="stat-num">{{ catalog.get("thin_or_empty", 0) }}</div><div class="stat-label"><span class="lang-en">Listings with thin or empty descriptions</span><span class="lang-es" style="display:none;">Anuncios con descripciones breves o vac&iacute;as</span></div></div>
 </div>
-<p class="catalog-batches mono">Read in {{ catalog.get("batches", 0) }} parallel batches by Muse Ember{% if catalog.get("truncated") %} (reading stopped early){% endif %}</p>
+<p class="catalog-batches mono"><span class="lang-en">Read in {{ catalog.get("batches", 0) }} parallel batches by Muse Ember{% if catalog.get("truncated") %} (reading stopped early){% endif %}</span><span class="lang-es" style="display:none;">Le&iacute;do en {{ catalog.get("batches", 0) }} lotes en paralelo por Muse Ember{% if catalog.get("truncated") %} (la lectura se detuvo pronto){% endif %}</span></p>
 {% if catalog.get("flags") %}
 <div class="showall-wrap">
 <div>
 {% for flag in catalog.get("flags")[:5] %}
 <div class="catalog-flag-row">
-<span class="catalog-kind">{{ flag.get("kind_label", "") }}</span>
-<p>{% if flag.get("sensitive") %}<span class="catalog-withheld">withheld</span>{% else %}<span class="catalog-title">{{ flag.get("title", "") }}</span>{% endif %} <span class="catalog-price mono">{{ flag.get("price", "") }}</span> {% if flag.get("purchasable") %}<span class="catalog-can-buy">can be bought</span>{% endif %}</p>
-<p>{% if flag.get("sensitive") %}<span class="catalog-withheld">withheld</span>{% else %}<span class="catalog-reason">{{ flag.get("reason", "") }}</span>{% endif %}</p>
+<span class="catalog-kind"><span class="lang-en">{{ flag.get("kind_label", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(flag.get("kind_label", ""), flag.get("kind_label", "")) if translations_es else flag.get("kind_label", "") }}</span></span>
+<p>{% if flag.get("sensitive") %}<span class="catalog-withheld"><span class="lang-en">withheld</span><span class="lang-es" style="display:none;">omitido</span></span>{% else %}<span class="catalog-title"><span class="lang-en">{{ flag.get("title", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(flag.get("title", ""), flag.get("title", "")) if translations_es else flag.get("title", "") }}</span></span>{% endif %} <span class="catalog-price mono">{{ flag.get("price", "") }}</span> {% if flag.get("purchasable") %}<span class="catalog-can-buy"><span class="lang-en">can be bought</span><span class="lang-es" style="display:none;">se puede comprar</span></span>{% endif %}</p>
+<p>{% if flag.get("sensitive") %}<span class="catalog-withheld"><span class="lang-en">withheld</span><span class="lang-es" style="display:none;">omitido</span></span>{% else %}<span class="catalog-reason"><span class="lang-en">{{ flag.get("reason", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(flag.get("reason", ""), flag.get("reason", "")) if translations_es else flag.get("reason", "") }}</span></span>{% endif %}</p>
 </div>
 {% endfor %}
 </div>
-{% if catalog.get("flags")|length > 5 %}<div class="showall-extra" style="display:none;">{% for flag in catalog.get("flags")[5:] %}<div class="catalog-flag-row"><span class="catalog-kind">{{ flag.get("kind_label", "") }}</span><p>{% if flag.get("sensitive") %}<span class="catalog-withheld">withheld</span>{% else %}<span class="catalog-title">{{ flag.get("title", "") }}</span>{% endif %} <span class="catalog-price mono">{{ flag.get("price", "") }}</span> {% if flag.get("purchasable") %}<span class="catalog-can-buy">can be bought</span>{% endif %}</p><p>{% if flag.get("sensitive") %}<span class="catalog-withheld">withheld</span>{% else %}<span class="catalog-reason">{{ flag.get("reason", "") }}</span>{% endif %}</p></div>{% endfor %}</div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)">Show all</button>{% endif %}
+{% if catalog.get("flags")|length > 5 %}<div class="showall-extra" style="display:none;">{% for flag in catalog.get("flags")[5:] %}<div class="catalog-flag-row"><span class="catalog-kind"><span class="lang-en">{{ flag.get("kind_label", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(flag.get("kind_label", ""), flag.get("kind_label", "")) if translations_es else flag.get("kind_label", "") }}</span></span><p>{% if flag.get("sensitive") %}<span class="catalog-withheld"><span class="lang-en">withheld</span><span class="lang-es" style="display:none;">omitido</span></span>{% else %}<span class="catalog-title"><span class="lang-en">{{ flag.get("title", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(flag.get("title", ""), flag.get("title", "")) if translations_es else flag.get("title", "") }}</span></span>{% endif %} <span class="catalog-price mono">{{ flag.get("price", "") }}</span> {% if flag.get("purchasable") %}<span class="catalog-can-buy"><span class="lang-en">can be bought</span><span class="lang-es" style="display:none;">se puede comprar</span></span>{% endif %}</p><p>{% if flag.get("sensitive") %}<span class="catalog-withheld"><span class="lang-en">withheld</span><span class="lang-es" style="display:none;">omitido</span></span>{% else %}<span class="catalog-reason"><span class="lang-en">{{ flag.get("reason", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(flag.get("reason", ""), flag.get("reason", "")) if translations_es else flag.get("reason", "") }}</span></span>{% endif %}</p></div>{% endfor %}</div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)"><span class="lang-en">Show all</span><span class="lang-es" style="display:none;">Mostrar todo</span></button>{% endif %}
 </div>
 {% endif %}
 </details>
 {% endif %}
 {% if facts.visual %}
-<details class="tested-details"><summary class="tested-summary"><span class="tested-summary-title">How it looks to a customer</span><span class="tested-summary-text">Phone and computer screenshots with scores. Ember looked at each screen as a customer would.</span></summary>
-<div class="section-label">Visual review</div>
-<h2 class="section-title">How it looks to a customer</h2>
+<details class="tested-details"><summary class="tested-summary"><span class="tested-summary-title"><span class="lang-en">How it looks to a customer</span><span class="lang-es" style="display:none;">C&oacute;mo se ve para un cliente</span></span><span class="tested-summary-text"><span class="lang-en">Phone and computer screenshots with scores. Ember looked at each screen as a customer would.</span><span class="lang-es" style="display:none;">Capturas de pantalla de tel&eacute;fono y computadora con puntajes. Ember mir&oacute; cada pantalla como lo har&iacute;a un cliente.</span></span></summary>
+<div class="section-label"><span class="lang-en">Visual review</span><span class="lang-es" style="display:none;">Revisi&oacute;n visual</span></div>
+<h2 class="section-title"><span class="lang-en">How it looks to a customer</span><span class="lang-es" style="display:none;">C&oacute;mo se ve para un cliente</span></h2>
 <div class="exhibits-grid">
 {% for item in facts.visual %}
 {% if "390" in item.name or "1366" in item.name or item.width == 390 or item.width == 1366 or item.width == "390" or item.width == "1366" %}
@@ -973,18 +1034,18 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% set is_desktop = ("1366" in item.name or item.width == 1366 or item.width == "1366") %}
 <div class="shot{% if is_phone %} shot-phone{% endif %}{% if is_desktop %} shot-desktop{% endif %}">
 <div class="img-frame{% if is_phone %} exhibit-frame-phone{% endif %}{% if is_desktop %} exhibit-frame-desktop{% endif %}"><img class="shot-img" src="/shots/{{ audit_id }}/{{ item.name }}.png" alt="{{ item.name }}" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>
-{% if "390" in item.name or item.width == 390 or item.width == "390" %}<div class="shot-caption">On a phone</div>{% elif "1366" in item.name or item.width == 1366 or item.width == "1366" %}<div class="shot-caption">On a computer</div>{% else %}<div class="shot-caption">{{ item.name | replace("_", " ") | replace("x", " x ") | capitalize }}</div>{% endif %}
-<div class="shot-meta"><span class="shot-score">{{ item.quality_score }}/10</span>{% if item.looks_broken %}<span class="broken-badge">LOOKS BROKEN</span>{% endif %}</div>
-{% if item.votes %}<p class="votes-line mono">{{ item.votes | length }} independent looks by Ember: {{ item.votes | join(", ") }} (median shown)</p>{% endif %}
-<p class="first-impression">{{ item.first_impression }}</p>
-<details class="issues-details"><summary>{{ item.issues | length }} issues Ember saw</summary>
-<ul class="issue-list">{% for issue in item.issues %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% set issue_class = "critical" %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% set issue_class = "important" %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev">{{ issue_label }}</span> {{ issue.what }}<span class="issue-where">{{ issue.where }}</span></span></li>{% endfor %}</ul>
+{% if "390" in item.name or item.width == 390 or item.width == "390" %}<div class="shot-caption"><span class="lang-en">On a phone</span><span class="lang-es" style="display:none;">En un tel&eacute;fono</span></div>{% elif "1366" in item.name or item.width == 1366 or item.width == "1366" %}<div class="shot-caption"><span class="lang-en">On a computer</span><span class="lang-es" style="display:none;">En una computadora</span></div>{% else %}<div class="shot-caption">{{ item.name | replace("_", " ") | replace("x", " x ") | capitalize }}</div>{% endif %}
+<div class="shot-meta"><span class="shot-score">{{ item.quality_score }}/10</span>{% if item.looks_broken %}<span class="broken-badge"><span class="lang-en">LOOKS BROKEN</span><span class="lang-es" style="display:none;">SE VE ROTO</span></span>{% endif %}</div>
+{% if item.votes %}<p class="votes-line mono"><span class="lang-en">{{ item.votes | length }} independent looks by Ember: {{ item.votes | join(", ") }} (median shown)</span><span class="lang-es" style="display:none;">{{ item.votes | length }} evaluaciones independientes de Ember: {{ item.votes | join(", ") }} (se muestra la mediana)</span></p>{% endif %}
+<p class="first-impression"><span class="lang-en">{{ item.first_impression }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(item.first_impression, item.first_impression) if translations_es else item.first_impression }}</span></p>
+<details class="issues-details"><summary><span class="lang-en">{{ item.issues | length }} issues Ember saw</span><span class="lang-es" style="display:none;">{{ item.issues | length }} problemas que Ember vio</span></summary>
+<ul class="issue-list">{% for issue in item.issues %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% set issue_class = "critical" %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% set issue_class = "important" %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}{% set issue_label_es = "Cr\u00edtico" if issue_label == "Critical" else ("Importante" if issue_label == "Important" else "Menor") %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev"><span class="lang-en">{{ issue_label }}</span><span class="lang-es" style="display:none;">{{ issue_label_es }}</span></span> <span class="lang-en">{{ issue.what }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(issue.what, issue.what) if translations_es else issue.what }}</span><span class="issue-where"><span class="lang-en">{{ issue.where }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(issue.where, issue.where) if translations_es else issue.where }}</span></span></span></li>{% endfor %}</ul>
 </details>
 </div>
 {% endif %}
 {% endfor %}
 </div>
-<details class="other-exhibits"><summary>Other screen sizes checked (4)</summary>
+<details class="other-exhibits"><summary><span class="lang-en">Other screen sizes checked (4)</span><span class="lang-es" style="display:none;">Otros tama&ntilde;os de pantalla revisados (4)</span></summary>
 <div class="other-exhibits-grid">
 {% for item in facts.visual %}
 {% if not ("390" in item.name or "1366" in item.name or item.width == 390 or item.width == 1366 or item.width == "390" or item.width == "1366") %}
@@ -992,11 +1053,11 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <div class="shot">
 <div class="img-frame other-exhibit-frame"><img class="shot-img" src="/shots/{{ audit_id }}/{{ item.name }}.png" alt="{{ friendly }}" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>
 <div class="shot-caption">{{ friendly }}</div>
-<div class="shot-meta"><span class="shot-score">{{ item.quality_score }}/10</span>{% if item.looks_broken %}<span class="broken-badge">LOOKS BROKEN</span>{% endif %}</div>
-{% if item.votes %}<p class="votes-line mono">{{ item.votes | length }} independent looks by Ember: {{ item.votes | join(", ") }} (median shown)</p>{% endif %}
-<p class="first-impression">{{ item.first_impression }}</p>
-<details class="issues-details"><summary>{{ item.issues | length }} issues Ember saw</summary>
-<ul class="issue-list">{% for issue in item.issues %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% set issue_class = "critical" %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% set issue_class = "important" %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev">{{ issue_label }}</span> {{ issue.what }}<span class="issue-where">{{ issue.where }}</span></span></li>{% endfor %}</ul>
+<div class="shot-meta"><span class="shot-score">{{ item.quality_score }}/10</span>{% if item.looks_broken %}<span class="broken-badge"><span class="lang-en">LOOKS BROKEN</span><span class="lang-es" style="display:none;">SE VE ROTO</span></span>{% endif %}</div>
+{% if item.votes %}<p class="votes-line mono"><span class="lang-en">{{ item.votes | length }} independent looks by Ember: {{ item.votes | join(", ") }} (median shown)</span><span class="lang-es" style="display:none;">{{ item.votes | length }} evaluaciones independientes de Ember: {{ item.votes | join(", ") }} (se muestra la mediana)</span></p>{% endif %}
+<p class="first-impression"><span class="lang-en">{{ item.first_impression }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(item.first_impression, item.first_impression) if translations_es else item.first_impression }}</span></p>
+<details class="issues-details"><summary><span class="lang-en">{{ item.issues | length }} issues Ember saw</span><span class="lang-es" style="display:none;">{{ item.issues | length }} problemas que Ember vio</span></summary>
+<ul class="issue-list">{% for issue in item.issues %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% set issue_class = "critical" %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% set issue_class = "important" %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}{% set issue_label_es = "Cr\u00edtico" if issue_label == "Critical" else ("Importante" if issue_label == "Important" else "Menor") %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev"><span class="lang-en">{{ issue_label }}</span><span class="lang-es" style="display:none;">{{ issue_label_es }}</span></span> <span class="lang-en">{{ issue.what }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(issue.what, issue.what) if translations_es else issue.what }}</span><span class="issue-where"><span class="lang-en">{{ issue.where }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(issue.where, issue.where) if translations_es else issue.where }}</span></span></span></li>{% endfor %}</ul>
 </details>
 </div>
 {% endif %}
@@ -1006,22 +1067,22 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </details>
 {% endif %}
 {% if shopper and shopper.get("ran") and not shopper.get("reached_goal") %}
-<details class="tested-details"><summary class="tested-summary"><span class="tested-summary-title">Mystery shopper</span><span class="tested-summary-text">{{ shopper.get("stuck_reason") if shopper.get("stuck_reason") else "Ember got stuck." }}</span></summary>
+<details class="tested-details"><summary class="tested-summary"><span class="tested-summary-title"><span class="lang-en">Mystery shopper</span><span class="lang-es" style="display:none;">Comprador misterioso</span></span><span class="tested-summary-text"><span class="lang-en">{{ shopper.get("stuck_reason") if shopper.get("stuck_reason") else "Ember got stuck." }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(shopper.get("stuck_reason"), shopper.get("stuck_reason")) if (translations_es and shopper.get("stuck_reason")) else ("Ember se atasc\u00f3." if not shopper.get("stuck_reason") else shopper.get("stuck_reason")) }}</span></span></summary>
 <div class="shopper-section">
-<div class="section-label">Mystery shopper</div>
-<h2 class="section-title">{% if site_profile and site_profile.get("visitor_goal") %}Ember tried to {{ site_profile.get("visitor_goal") }}, like a visitor on a phone{% else %}Ember tried to get in touch, like a customer on a phone{% endif %}</h2>
+<div class="section-label"><span class="lang-en">Mystery shopper</span><span class="lang-es" style="display:none;">Comprador misterioso</span></div>
+<h2 class="section-title"><span class="lang-en">{% if site_profile and site_profile.get("visitor_goal") %}Ember tried to {{ site_profile.get("visitor_goal") }}, like a visitor on a phone{% else %}Ember tried to get in touch, like a customer on a phone{% endif %}</span><span class="lang-es" style="display:none;">{% if site_profile and site_profile.get("visitor_goal") %}Ember intent\u00f3 {{ translations_es.get(site_profile.get("visitor_goal"), site_profile.get("visitor_goal")) if translations_es else site_profile.get("visitor_goal") }}, como un visitante en un tel\u00e9fono{% else %}Ember intent\u00f3 ponerse en contacto, como un cliente en un tel\u00e9fono{% endif %}</span></h2>
 <div class="shopper-layout">
-<span class="shopper-badge stuck">STUCK</span>
+<span class="shopper-badge stuck"><span class="lang-en">STUCK</span><span class="lang-es" style="display:none;">ATASCADO</span></span>
 <div class="shopper-main">
-<p class="shopper-sentence">{{ shopper.get("stuck_reason") if shopper.get("stuck_reason") else "Ember got stuck." }}</p>
+<p class="shopper-sentence"><span class="lang-en">{{ shopper.get("stuck_reason") if shopper.get("stuck_reason") else "Ember got stuck." }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(shopper.get("stuck_reason"), shopper.get("stuck_reason")) if (translations_es and shopper.get("stuck_reason")) else ("Ember se atasc\u00f3." if not shopper.get("stuck_reason") else shopper.get("stuck_reason")) }}</span></p>
 </div>
 </div>
 {% if shopper.get("steps") %}
 <div class="shopper-steps">
 {% for step in shopper.get("steps") %}
 <div class="shopper-step">
-{% if step.get("image") %}<div class="img-frame shopper-frame"><img class="shopper-step-img" src="/shots/{{ audit_id }}/{{ step.get("image") }}" alt="Step {{ step.get("n", loop.index) }}" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% else %}<div class="img-frame shopper-frame shopper-step-empty"></div>{% endif %}
-<p class="shopper-step-caption"><span class="shopper-step-n">{{ step.get("n", loop.index) }}</span> {{ step.get("action", "") }}</p>
+{% if step.get("image") %}<div class="img-frame shopper-frame"><img class="shopper-step-img" src="/shots/{{ audit_id }}/{{ step.get("image") }}" alt="Step {{ step.get("n", loop.index) }}" data-alt-en="Step {{ step.get("n", loop.index) }}" data-alt-es="Paso {{ step.get("n", loop.index) }}" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% else %}<div class="img-frame shopper-frame shopper-step-empty"></div>{% endif %}
+<p class="shopper-step-caption"><span class="shopper-step-n">{{ step.get("n", loop.index) }}</span> <span class="lang-en">{{ step.get("action", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(step.get("action", ""), step.get("action", "")) if translations_es else step.get("action", "") }}</span></p>
 </div>
 {% endfor %}
 </div>
@@ -1032,17 +1093,17 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </section>
 {% set checklist_items = (facts.get("checklist") if (facts is defined and facts and facts.get("checklist")) else (checklist if (checklist is defined and checklist) else [])) %}
 <section class="checklist-section">
-<div class="section-label">The full checklist</div>
-<h2 class="section-title">What a sound website needs</h2>
+<div class="section-label"><span class="lang-en">The full checklist</span><span class="lang-es" style="display:none;">La lista de verificaci&oacute;n completa</span></div>
+<h2 class="section-title"><span class="lang-en">What a sound website needs</span><span class="lang-es" style="display:none;">Lo que un sitio web s&oacute;lido necesita</span></h2>
 {% if checklist_items %}
-<p class="checklist-summary">{{ checklist_pass }} of {{ checklist_checked }} requirements met</p>
-<p class="checklist-key"><span><span class="sq sq-pass"></span> Met</span><span><span class="sq sq-fail"></span> Not met</span><span><span class="sq sq-notchecked"></span> Not checked</span></p>
+<p class="checklist-summary"><span class="lang-en">{{ checklist_pass }} of {{ checklist_checked }} requirements met</span><span class="lang-es" style="display:none;">{{ checklist_pass }} de {{ checklist_checked }} requisitos cumplidos</span></p>
+<p class="checklist-key"><span><span class="sq sq-pass"></span><span class="lang-en">Met</span><span class="lang-es" style="display:none;">Cumplido</span></span><span><span class="sq sq-fail"></span><span class="lang-en">Not met</span><span class="lang-es" style="display:none;">No cumplido</span></span><span><span class="sq sq-notchecked"></span><span class="lang-en">Not checked</span><span class="lang-es" style="display:none;">No revisado</span></span></p>
 {% for group in checklist_groups %}
 <details class="checklist-cat">
-<summary class="checklist-cat-row"><span class="checklist-cat-name">{{ group.category }}</span><span class="checklist-strip">{% for checklist_entry in group.entries %}{% if checklist_entry.get("status") == "pass" %}<span class="sq sq-pass"></span>{% elif checklist_entry.get("status") == "fail" %}<span class="sq sq-fail"></span>{% else %}<span class="sq sq-notchecked"></span>{% endif %}{% endfor %}</span><span class="checklist-cat-count">{{ group.passed }} of {{ group.checked }}</span></summary>
+<summary class="checklist-cat-row"><span class="checklist-cat-name"><span class="lang-en">{{ group.category }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(group.category, group.category) if translations_es else group.category }}</span></span><span class="checklist-strip">{% for checklist_entry in group.entries %}{% if checklist_entry.get("status") == "pass" %}<span class="sq sq-pass"></span>{% elif checklist_entry.get("status") == "fail" %}<span class="sq sq-fail"></span>{% else %}<span class="sq sq-notchecked"></span>{% endif %}{% endfor %}</span><span class="checklist-cat-count"><span class="lang-en">{{ group.passed }} of {{ group.checked }}</span><span class="lang-es" style="display:none;">{{ group.passed }} de {{ group.checked }}</span></span></summary>
 <div class="checklist-cat-body">
 {% for checklist_entry in group.entries %}
-<div class="req-row"><div class="req-main">{% if checklist_entry.get("status") == "pass" %}<span class="req-mark req-mark-pass">&#10003;</span>{% elif checklist_entry.get("status") == "fail" %}<span class="req-mark req-mark-fail">&#10007;</span>{% else %}<span class="req-mark req-mark-notchecked">&#9675;</span>{% endif %}<span class="req-label">{{ checklist_entry.get("label", "") }}</span></div>{% if checklist_entry.get("measured") %}<p class="req-measured">{{ checklist_entry.get("measured", "") }}</p>{% endif %}</div>
+<div class="req-row"><div class="req-main">{% if checklist_entry.get("status") == "pass" %}<span class="req-mark req-mark-pass">&#10003;</span>{% elif checklist_entry.get("status") == "fail" %}<span class="req-mark req-mark-fail">&#10007;</span>{% else %}<span class="req-mark req-mark-notchecked">&#9675;</span>{% endif %}<span class="req-label"><span class="lang-en">{{ checklist_entry.get("label", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(checklist_entry.get("label", ""), checklist_entry.get("label", "")) if translations_es else checklist_entry.get("label", "") }}</span></span></div>{% if checklist_entry.get("measured") %}<p class="req-measured"><span class="lang-en">{{ checklist_entry.get("measured", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(checklist_entry.get("measured", ""), checklist_entry.get("measured", "")) if translations_es else checklist_entry.get("measured", "") }}</span></p>{% endif %}</div>
 {% endfor %}
 </div>
 </details>
@@ -1051,31 +1112,31 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </section>
 {% if grade.tone == "bad" or grade.tone == "warn" %}
 <section class="what-works">
-<div class="section-label">What works</div>
-<h2 class="section-title">What works</h2>
+<div class="section-label"><span class="lang-en">What works</span><span class="lang-es" style="display:none;">Lo que funciona</span></div>
+<h2 class="section-title"><span class="lang-en">What works</span><span class="lang-es" style="display:none;">Lo que funciona</span></h2>
 <div class="showall-wrap">
 <ul class="whatworks-list">
-{% for item_text in what_works[:5] %}<li class="whatworks-item"><span class="fine-check">&#10003;</span>{{ item_text }}</li>{% endfor %}
-{% if not what_works %}{% for item_text in reports.en.whats_fine[:5] %}<li class="whatworks-item"><span class="fine-check">&#10003;</span>{{ item_text }}</li>{% endfor %}{% endif %}
+{% for item_text in what_works[:5] %}<li class="whatworks-item"><span class="fine-check">&#10003;</span><span class="lang-en">{{ item_text }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(item_text, item_text) if translations_es else item_text }}</span></li>{% endfor %}
+{% if not what_works %}{% for item_text in reports.en.whats_fine[:5] %}{% set es_text = reports.es.whats_fine[loop.index-1] if reports.es.whats_fine|length >= loop.index else item_text %}<li class="whatworks-item"><span class="fine-check">&#10003;</span><span class="lang-en">{{ item_text }}</span><span class="lang-es" style="display:none;">{{ es_text }}</span></li>{% endfor %}{% endif %}
 </ul>
-{% if what_works|length > 5 %}<div class="showall-extra" style="display:none;"><ul class="whatworks-list">{% for item_text in what_works[5:10] %}<li class="whatworks-item"><span class="fine-check">&#10003;</span>{{ item_text }}</li>{% endfor %}</ul></div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)">Show all</button>{% endif %}
-{% if what_works|length <= 5 and reports.en.whats_fine|length > 5 %}<div class="showall-extra" style="display:none;"><ul class="whatworks-list">{% for item_text in reports.en.whats_fine[5:10] %}<li class="whatworks-item"><span class="fine-check">&#10003;</span>{{ item_text }}</li>{% endfor %}</ul></div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)">Show all</button>{% endif %}
+{% if what_works|length > 5 %}<div class="showall-extra" style="display:none;"><ul class="whatworks-list">{% for item_text in what_works[5:10] %}<li class="whatworks-item"><span class="fine-check">&#10003;</span><span class="lang-en">{{ item_text }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(item_text, item_text) if translations_es else item_text }}</span></li>{% endfor %}</ul></div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)"><span class="lang-en">Show all</span><span class="lang-es" style="display:none;">Mostrar todo</span></button>{% endif %}
+{% if what_works|length <= 5 and reports.en.whats_fine|length > 5 %}<div class="showall-extra" style="display:none;"><ul class="whatworks-list">{% for item_text in reports.en.whats_fine[5:10] %}{% set es_text = reports.es.whats_fine[loop.index+4] if reports.es.whats_fine|length >= loop.index+5 else item_text %}<li class="whatworks-item"><span class="fine-check">&#10003;</span><span class="lang-en">{{ item_text }}</span><span class="lang-es" style="display:none;">{{ es_text }}</span></li>{% endfor %}</ul></div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)"><span class="lang-en">Show all</span><span class="lang-es" style="display:none;">Mostrar todo</span></button>{% endif %}
 </div>
 {% if shopper and shopper.get("ran") and shopper.get("reached_goal") %}
 <div class="shopper-section">
 <div class="shopper-layout">
-<span class="shopper-badge reached">REACHED</span>
+<span class="shopper-badge reached"><span class="lang-en">REACHED</span><span class="lang-es" style="display:none;">LOGRADO</span></span>
 <div class="shopper-main">
-<p class="shopper-sentence">Ember found a way to get in touch in {{ shopper.get("steps_taken") }} steps:{% if shopper.get("evidence") %} <span class="shopper-evidence">{{ shopper.get("evidence") }}</span>{% endif %}</p>
-{% if shopper.get("evidence_verified") %}<p class="shopper-note">confirmed on the page by code</p>{% endif %}
+<p class="shopper-sentence"><span class="lang-en">Ember found a way to get in touch in {{ shopper.get("steps_taken") }} steps:</span><span class="lang-es" style="display:none;">Ember encontr&oacute; una forma de ponerse en contacto en {{ shopper.get("steps_taken") }} pasos:</span>{% if shopper.get("evidence") %} <span class="shopper-evidence"><span class="lang-en">{{ shopper.get("evidence") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(shopper.get("evidence"), shopper.get("evidence")) if translations_es else shopper.get("evidence") }}</span></span>{% endif %}</p>
+{% if shopper.get("evidence_verified") %}<p class="shopper-note"><span class="lang-en">confirmed on the page by code</span><span class="lang-es" style="display:none;">confirmado en la p&aacute;gina por c&oacute;digo</span></p>{% endif %}
 </div>
 </div>
 {% if shopper.get("steps") %}
 <div class="shopper-steps">
 {% for step in shopper.get("steps") %}
 <div class="shopper-step">
-{% if step.get("image") %}<div class="img-frame shopper-frame"><img class="shopper-step-img" src="/shots/{{ audit_id }}/{{ step.get("image") }}" alt="Step {{ step.get("n", loop.index) }}" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% else %}<div class="img-frame shopper-frame shopper-step-empty"></div>{% endif %}
-<p class="shopper-step-caption"><span class="shopper-step-n">{{ step.get("n", loop.index) }}</span> {{ step.get("action", "") }}</p>
+{% if step.get("image") %}<div class="img-frame shopper-frame"><img class="shopper-step-img" src="/shots/{{ audit_id }}/{{ step.get("image") }}" alt="Step {{ step.get("n", loop.index) }}" data-alt-en="Step {{ step.get("n", loop.index) }}" data-alt-es="Paso {{ step.get("n", loop.index) }}" onerror="var f=this.closest?this.closest('.img-frame'):null;if(f){f.style.display='none';}else{this.style.display='none';}" onclick="openLightbox(this.src)"></div>{% else %}<div class="img-frame shopper-frame shopper-step-empty"></div>{% endif %}
+<p class="shopper-step-caption"><span class="shopper-step-n">{{ step.get("n", loop.index) }}</span> <span class="lang-en">{{ step.get("action", "") }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(step.get("action", ""), step.get("action", "")) if translations_es else step.get("action", "") }}</span></p>
 </div>
 {% endfor %}
 </div>
@@ -1084,53 +1145,66 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% endif %}
 </section>
 {% endif %}
-<details class="run-details"><summary>How this inspection was run</summary>
-<div class="section-label">How this inspection was run</div>
-<h2 class="section-title">How this inspection was run</h2>
+<details class="run-details"><summary><span class="lang-en">How this inspection was run</span><span class="lang-es" style="display:none;">C&oacute;mo se realiz&oacute; esta inspecci&oacute;n</span></summary>
+<div class="section-label"><span class="lang-en">How this inspection was run</span><span class="lang-es" style="display:none;">C&oacute;mo se realiz&oacute; esta inspecci&oacute;n</span></div>
+<h2 class="section-title"><span class="lang-en">How this inspection was run</span><span class="lang-es" style="display:none;">C&oacute;mo se realiz&oacute; esta inspecci&oacute;n</span></h2>
 <div class="stats-grid">
-<div class="stat-tile"><div class="stat-num">{{ "%.2f"|format(elapsed_seconds) }}</div><div class="stat-label">Total seconds</div></div>
-<div class="stat-tile"><div class="stat-num">${{ "%.4f"|format(ember_cost_usd) }}</div><div class="stat-label">Ember cost in USD</div></div>
-<div class="stat-tile"><div class="stat-num">{{ ember_calls }}</div><div class="stat-label">Ember calls</div></div>
-<div class="stat-tile"><div class="stat-num stat-num-model">{{ model }}</div><div class="stat-label">Model</div></div>
+<div class="stat-tile"><div class="stat-num">{{ "%.2f"|format(elapsed_seconds) }}</div><div class="stat-label"><span class="lang-en">Total seconds</span><span class="lang-es" style="display:none;">Segundos totales</span></div></div>
+<div class="stat-tile"><div class="stat-num">${{ "%.4f"|format(ember_cost_usd) }}</div><div class="stat-label"><span class="lang-en">Ember cost in USD</span><span class="lang-es" style="display:none;">Costo de Ember en USD</span></div></div>
+<div class="stat-tile"><div class="stat-num">{{ ember_calls }}</div><div class="stat-label"><span class="lang-en">Ember calls</span><span class="lang-es" style="display:none;">Llamadas de Ember</span></div></div>
+<div class="stat-tile"><div class="stat-num stat-num-model">{{ model }}</div><div class="stat-label"><span class="lang-en">Model</span><span class="lang-es" style="display:none;">Modelo</span></div></div>
 </div>
-{% if browser_facts %}<p class="mono mono-fact">Measured in a real browser: first view in {{ browser_facts.get("lcp_seconds", "") }} s, fully loaded in {{ browser_facts.get("load_seconds", "") }} s, {{ browser_facts.get("requests_total", "") }} requests, {{ browser_facts.get("transfer_kb", "") }} KB</p>{% endif %}
-<div class="step-labels"><span>Measure: {{ "%.2f"|format(step_measure) }} seconds</span><span>Vision: {{ "%.2f"|format(step_vision) }} seconds</span><span>Report: {{ "%.2f"|format(step_report) }} seconds</span>{% if has_step_verify %}<span>Verify: {{ "%.2f"|format(step_verify) }} seconds</span>{% endif %}</div>
+{% if browser_facts %}<p class="mono mono-fact"><span class="lang-en">Measured in a real browser: first view in {{ browser_facts.get("lcp_seconds", "") }} s, fully loaded in {{ browser_facts.get("load_seconds", "") }} s, {{ browser_facts.get("requests_total", "") }} requests, {{ browser_facts.get("transfer_kb", "") }} KB</span><span class="lang-es" style="display:none;">Medido en un navegador real: primera vista en {{ browser_facts.get("lcp_seconds", "") }} s, carga completa en {{ browser_facts.get("load_seconds", "") }} s, {{ browser_facts.get("requests_total", "") }} solicitudes, {{ browser_facts.get("transfer_kb", "") }} KB</span></p>{% endif %}
+<div class="step-labels"><span><span class="lang-en">Measure: {{ "%.2f"|format(step_measure) }} seconds</span><span class="lang-es" style="display:none;">Medici&oacute;n: {{ "%.2f"|format(step_measure) }} segundos</span></span><span><span class="lang-en">Vision: {{ "%.2f"|format(step_vision) }} seconds</span><span class="lang-es" style="display:none;">Visi&oacute;n: {{ "%.2f"|format(step_vision) }} segundos</span></span><span><span class="lang-en">Report: {{ "%.2f"|format(step_report) }} seconds</span><span class="lang-es" style="display:none;">Informe: {{ "%.2f"|format(step_report) }} segundos</span></span>{% if has_step_verify %}<span><span class="lang-en">Verify: {{ "%.2f"|format(step_verify) }} seconds</span><span class="lang-es" style="display:none;">Verificaci&oacute;n: {{ "%.2f"|format(step_verify) }} segundos</span></span>{% endif %}</div>
 {% set ver_en_run = verification.get("en") if verification is defined and verification else none %}
-{% if ver_en_run and ver_en_run.get("ok") %}
-{% if ver_en_run.get("faithful") %}
-<div class="verify-banner"><span class="verify-line verify-green">&#10003; Fact-checked by Ember: {{ ver_en_run.get("checked_claims", 0) }} claims checked, 0 unsupported</span></div>
-{% else %}
-<div class="verify-banner"><span class="verify-line verify-amber">&#10003; Fact-check by Ember: {{ (ver_en_run.get("violations") or []) | length }} claims flagged</span><details class="verify-details"><summary>Violations</summary><ul>{% for violation in (ver_en_run.get("violations") or []) %}<li>{{ violation }}</li>{% endfor %}</ul></details></div>
-{% endif %}
-{% endif %}
 {% set ver_es_run = verification.get("es") if verification is defined and verification else none %}
-{% if ver_es_run and ver_es_run.get("ok") %}
-{% if ver_es_run.get("faithful") %}
-<div class="verify-banner"><span class="verify-line verify-green">&#10003; Fact-checked by Ember: {{ ver_es_run.get("checked_claims", 0) }} claims checked, 0 unsupported</span></div>
+{% if (ver_en_run and ver_en_run.get("ok")) or (ver_es_run and ver_es_run.get("ok")) %}
+{% set ver_en_eff = ver_en_run if (ver_en_run and ver_en_run.get("ok")) else ver_es_run %}
+{% set ver_es_eff = ver_es_run if (ver_es_run and ver_es_run.get("ok")) else ver_en_run %}
+<div class="verify-banner">
+{% if ver_en_eff and ver_en_eff.get("faithful") and (not ver_es_eff or ver_es_eff.get("faithful")) %}
+<span class="verify-line verify-green"><span class="lang-en">&#10003; Fact-checked by Ember: {{ ver_en_eff.get("checked_claims", 0) }} claims checked, 0 unsupported</span><span class="lang-es" style="display:none;">&#10003; Verificado por Ember: {{ ver_es_eff.get("checked_claims", 0) }} afirmaciones revisadas, 0 sin fundamento</span></span>
 {% else %}
-<div class="verify-banner"><span class="verify-line verify-amber">&#10003; Fact-check by Ember: {{ (ver_es_run.get("violations") or []) | length }} claims flagged</span><details class="verify-details"><summary>Violations</summary><ul>{% for violation in (ver_es_run.get("violations") or []) %}<li>{{ violation }}</li>{% endfor %}</ul></details></div>
+<span class="verify-line verify-amber"><span class="lang-en">&#10003; Fact-check by Ember: {{ ((ver_en_eff.get("violations") or []) | length) if ver_en_eff else 0 }} claims flagged</span><span class="lang-es" style="display:none;">&#10003; Verificaci&oacute;n de Ember: {{ ((ver_es_eff.get("violations") or []) | length) if ver_es_eff else 0 }} afirmaciones marcadas</span></span>
+<details class="verify-details"><summary><span class="lang-en">Violations</span><span class="lang-es" style="display:none;">Violaciones</span></summary><ul>{% for violation in ((ver_en_eff.get("violations") or []) if ver_en_eff else []) %}<li><span class="lang-en">{{ violation }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(violation, violation) if translations_es else violation }}</span></li>{% endfor %}</ul></details>
 {% endif %}
+</div>
 {% endif %}
 {% if facts.not_checked %}
-<div class="section-label">Not checked this time</div>
-<div class="not-checked-list">{% for entry in facts.not_checked %}<span class="muted-chip">{{ entry.reason }}</span>{% endfor %}</div>
+<div class="section-label"><span class="lang-en">Not checked this time</span><span class="lang-es" style="display:none;">No revisado esta vez</span></div>
+<div class="not-checked-list">{% for entry in facts.not_checked %}<span class="muted-chip"><span class="lang-en">{{ entry.reason }}</span><span class="lang-es" style="display:none;">{{ translations_es.get(entry.reason, entry.reason) if translations_es else entry.reason }}</span></span>{% endfor %}</div>
 {% endif %}
-<div class="section-label">Measured facts</div>
-<details class="raw-panel"><summary>Measured facts file</summary><p><a href="/facts/{{ audit_id }}">Measured facts JSON</a></p></details>
+<div class="section-label"><span class="lang-en">Measured facts</span><span class="lang-es" style="display:none;">Datos medidos</span></div>
+<details class="raw-panel"><summary><span class="lang-en">Measured facts file</span><span class="lang-es" style="display:none;">Archivo de datos medidos</span></summary><p><a href="/facts/{{ audit_id }}"><span class="lang-en">Measured facts JSON</span><span class="lang-es" style="display:none;">Datos medidos en JSON</span></a></p></details>
 </details>
-<footer><p>Repair costs are rough market estimates, not a quote. Every measurement in this report was taken by code; Muse Ember judged what it saw and wrote the explanations.</p></footer>
+<footer><p><span class="lang-en">Repair costs are rough market estimates, not a quote. Every measurement in this report was taken by code; Muse Ember judged what it saw and wrote the explanations.</span><span class="lang-es" style="display:none;">Los costos de reparaci&oacute;n son estimaciones aproximadas del mercado, no un presupuesto. Cada medici&oacute;n de este informe fue tomada por c&oacute;digo; Muse Ember evalu&oacute; lo que vio y escribi&oacute; las explicaciones.</span></p></footer>
 </div>
 <div id="lightbox" onclick="closeLightbox()">
 <div class="lightbox-inner">
-<img id="lightbox-img" class="lightbox-img" src="" alt="Screenshot">
-<p class="lightbox-hint">Click or press Escape to close &times;</p>
+<img id="lightbox-img" class="lightbox-img" src="" alt="Screenshot" data-alt-en="Screenshot" data-alt-es="Captura de pantalla">
+<p id="lightbox-error" class="lightbox-error" style="display:none;"><span class="lang-en">This picture could not be opened</span><span class="lang-es" style="display:none;">No se pudo abrir esta imagen</span></p>
+<p class="lightbox-hint"><span class="lang-en">Click or press Escape to close &times;</span><span class="lang-es" style="display:none;">Haga clic o pulse Escape para cerrar &times;</span></p>
 </div>
 </div>
 <script>
-var dateEl = document.getElementById("report-date");
-if (dateEl) { var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]; var now = new Date(); dateEl.textContent = now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear(); }
+var currentLang = "en";
+function renderDate() {
+  var dateEl = document.getElementById("report-date");
+  if (!dateEl) { return; }
+  var monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var monthsEs = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+  var months = currentLang === "es" ? monthsEs : monthsEn;
+  var now = new Date();
+  dateEl.textContent = now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
+}
 function hideBrokenFrame(img) {
   if (!img) { return; }
+  if (img.id === "lightbox-img") {
+    img.style.display = "none";
+    var err = document.getElementById("lightbox-error");
+    if (err) { err.style.display = "block"; }
+    return;
+  }
   var frame = img.closest ? img.closest(".img-frame") : null;
   if (frame) { frame.style.display = "none"; } else { img.style.display = "none"; }
 }
@@ -1141,34 +1215,67 @@ document.addEventListener("error", function(e) {
 window.addEventListener("load", function() {
   var imgs = document.querySelectorAll("img");
   for (var k = 0; k < imgs.length; k++) {
-    if (imgs[k].complete && imgs[k].naturalWidth === 0 && imgs[k].src) { hideBrokenFrame(imgs[k]); }
+    if (imgs[k].id !== "lightbox-img" && imgs[k].complete && imgs[k].naturalWidth === 0 && imgs[k].src) { hideBrokenFrame(imgs[k]); }
   }
+  renderDate();
 });
 function showLang(lang) {
+  currentLang = lang;
+  document.documentElement.setAttribute("lang", lang);
   var enEls = document.querySelectorAll(".lang-en");
-  for (var i = 0; i < enEls.length; i++) { enEls[i].style.display = lang === "en" ? "block" : "none"; }
+  for (var i = 0; i < enEls.length; i++) { enEls[i].style.display = lang === "en" ? (enEls[i].tagName === "SPAN" ? "inline" : "block") : "none"; }
   var esEls = document.querySelectorAll(".lang-es");
-  for (var j = 0; j < esEls.length; j++) { esEls[j].style.display = lang === "es" ? "block" : "none"; }
+  for (var j = 0; j < esEls.length; j++) { esEls[j].style.display = lang === "es" ? (esEls[j].tagName === "SPAN" ? "inline" : "block") : "none"; }
   var enOld = document.getElementById("report-en");
   if (enOld) { enOld.style.display = lang === "en" ? "block" : "none"; }
   var esOld = document.getElementById("report-es");
   if (esOld) { esOld.style.display = lang === "es" ? "block" : "none"; }
   document.getElementById("btn-en").className = lang === "en" ? "active" : "";
   document.getElementById("btn-es").className = lang === "es" ? "active" : "";
+  var imgs = document.querySelectorAll("img[data-alt-en]");
+  for (var m = 0; m < imgs.length; m++) {
+    var altEs = imgs[m].getAttribute("data-alt-es");
+    var altEn = imgs[m].getAttribute("data-alt-en");
+    if (lang === "es" && altEs) { imgs[m].setAttribute("alt", altEs); } else if (altEn) { imgs[m].setAttribute("alt", altEn); }
+  }
+  renderDate();
+}
+function showSource(src) {
+  var btns = document.querySelectorAll(".source-switch button");
+  for (var i = 0; i < btns.length; i++) {
+    var btnSrc = btns[i].getAttribute("data-source") || "";
+    if (btnSrc === src) { btns[i].className = "source-btn active"; } else { btns[i].className = "source-btn"; }
+  }
+  var els = document.querySelectorAll("[data-found-by]");
+  for (var j = 0; j < els.length; j++) {
+    var val = els[j].getAttribute("data-found-by") || "";
+    els[j].style.display = (src === "all" || val === src) ? "" : "none";
+  }
+}
+function setShowAllText(btn, showing) {
+  var enSpan = btn.querySelector(".lang-en");
+  var esSpan = btn.querySelector(".lang-es");
+  if (enSpan) { enSpan.textContent = showing ? "Show less" : "Show all"; }
+  if (esSpan) { esSpan.textContent = showing ? "Mostrar menos" : "Mostrar todo"; }
+  if (!enSpan && !esSpan) { btn.textContent = showing ? (currentLang === "es" ? "Mostrar menos" : "Show less") : (currentLang === "es" ? "Mostrar todo" : "Show all"); }
 }
 function toggleShowAll(btn) {
   var wrap = btn.closest(".showall-wrap");
   if (!wrap) { return; }
   var extra = wrap.querySelector(".showall-extra");
   if (!extra) { return; }
-  if (extra.style.display === "none") { extra.style.display = "block"; btn.textContent = "Show less"; } else { extra.style.display = "none"; btn.textContent = "Show all"; }
+  var isHidden = extra.style.display === "none" || extra.style.display === "";
+  if (isHidden) { extra.style.display = "block"; setShowAllText(btn, true); } else { extra.style.display = "none"; setShowAllText(btn, false); }
 }
 function openFinding(link) {
   var href = link.getAttribute("href") || "";
   if (href.charAt(0) !== "#") { return; }
   var id = href.slice(1);
   var el = document.getElementById(id);
-  if (!el) { return; }
+  if (!el) {
+    var esEl = document.getElementById("finding-es-" + id.replace("finding-", ""));
+    if (esEl) { el = esEl; } else { return; }
+  }
   var node = el;
   while (node) {
     if (node.tagName === "DETAILS") { node.setAttribute("open", ""); }
@@ -1232,13 +1339,20 @@ function fallbackCopy(text) {
   try { document.execCommand("copy"); } catch (e) {}
   document.body.removeChild(ta);
 }
+function setCopyText(btn, copied) {
+  var enSpan = btn.querySelector(".lang-en");
+  var esSpan = btn.querySelector(".lang-es");
+  if (enSpan) { enSpan.textContent = copied ? "Copied" : "Copy"; }
+  if (esSpan) { esSpan.textContent = copied ? "Copiado" : "Copiar"; }
+  if (!enSpan && !esSpan) { btn.textContent = copied ? (currentLang === "es" ? "Copiado" : "Copied") : (currentLang === "es" ? "Copiar" : "Copy"); }
+}
 function copyFixCode(btn) {
   var block = btn.parentElement;
   var pre = block ? block.querySelector("pre") : null;
   var text = pre ? pre.textContent : "";
   function done() {
-    btn.textContent = "Copied";
-    setTimeout(function() { btn.textContent = "Copy"; }, 1500);
+    setCopyText(btn, true);
+    setTimeout(function() { setCopyText(btn, false); }, 1500);
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(function() { fallbackCopy(text); done(); });
@@ -1249,7 +1363,13 @@ function copyFixCode(btn) {
 }
 function openLightbox(src) {
   var lb = document.getElementById("lightbox");
-  document.getElementById("lightbox-img").src = src;
+  var img = document.getElementById("lightbox-img");
+  var err = document.getElementById("lightbox-error");
+  if (err) { err.style.display = "none"; }
+  img.style.display = "block";
+  img.onload = function() { img.style.display = "block"; if (err) { err.style.display = "none"; } };
+  img.onerror = function() { img.style.display = "none"; if (err) { err.style.display = "block"; } };
+  img.src = src;
   lb.className = "open";
   lb.style.display = "block";
 }
@@ -1606,18 +1726,65 @@ def _build_context(result):
                         "marked": value.get("marked", ""),
                         "caption": str(value.get("caption", "") or ""),
                     }
-        cards_raw = result.get("cards")
-        cards = {}
-        if isinstance(cards_raw, dict):
-            for key, value in cards_raw.items():
-                if isinstance(value, dict):
-                    card_image = str(value.get("image", "") or "")
-                    if not card_image.lower().endswith(".svg"):
-                        card_image = ""
-                    cards[str(key)] = {
-                        "image": card_image,
-                        "caption": str(value.get("caption", "") or ""),
-                    }
+        def _parse_cards(raw_value):
+            parsed = {}
+            if isinstance(raw_value, dict):
+                for key, value in raw_value.items():
+                    if isinstance(value, dict):
+                        card_image = str(value.get("image", "") or "")
+                        parsed[str(key)] = {
+                            "image": card_image,
+                            "caption": str(value.get("caption", "") or ""),
+                        }
+                    elif isinstance(value, str):
+                        parsed[str(key)] = {"image": value, "caption": ""}
+            return parsed
+        cards = _parse_cards(result.get("cards"))
+        cards_es = _parse_cards(result.get("cards_es"))
+        translations_es = {}
+        translations_raw = result.get("translations")
+        if translations_raw is None and isinstance(facts, dict):
+            translations_raw = facts.get("translations")
+        if isinstance(translations_raw, dict):
+            es_map = None
+            if isinstance(translations_raw.get("es"), dict):
+                es_map = translations_raw.get("es")
+            elif isinstance(translations_raw.get("spanish"), dict):
+                es_map = translations_raw.get("spanish")
+            else:
+                es_map = translations_raw
+            if isinstance(es_map, dict):
+                for key, value in es_map.items():
+                    if isinstance(value, str):
+                        translations_es[str(key)] = value
+        _fixed_es_pairs = [
+            ("Security", "Seguridad"), ("SECURITY", "Seguridad"), ("security", "Seguridad"),
+            ("Mobile", "M\u00f3vil"), ("MOBILE", "M\u00f3vil"), ("mobile", "M\u00f3vil"),
+            ("Look and feel", "Aspecto"), ("LOOK AND FEEL", "Aspecto"), ("look and feel", "Aspecto"), ("Look And Feel", "Aspecto"),
+            ("Speed", "Velocidad"), ("SPEED", "Velocidad"), ("speed", "Velocidad"),
+            ("Getting in touch", "Contacto"), ("GETTING IN TOUCH", "Contacto"), ("getting in touch", "Contacto"),
+            ("Links", "Enlaces"), ("LINKS", "Enlaces"), ("links", "Enlaces"),
+            ("Accessibility", "Accesibilidad"), ("ACCESSIBILITY", "Accesibilidad"), ("accessibility", "Accesibilidad"),
+            ("Search", "B\u00fasqueda"), ("SEARCH", "B\u00fasqueda"), ("search", "B\u00fasqueda"),
+            ("Privacy", "Privacidad"), ("PRIVACY", "Privacidad"), ("privacy", "Privacidad"),
+            ("Trust", "Confianza"), ("TRUST", "Confianza"), ("trust", "Confianza"),
+            ("Reliability", "Fiabilidad"), ("RELIABILITY", "Fiabilidad"), ("reliability", "Fiabilidad"),
+            ("Content", "Contenido"), ("CONTENT", "Contenido"), ("content", "Contenido"),
+            ("Catalog", "Cat\u00e1logo"), ("CATALOG", "Cat\u00e1logo"), ("catalog", "Cat\u00e1logo"),
+            ("General", "General"), ("GENERAL", "General"), ("general", "General"),
+            ("a business site", "un sitio web empresarial"), ("A business site", "un sitio web empresarial"),
+            ("an online store", "una tienda en l\u00ednea"), ("An online store", "una tienda en l\u00ednea"),
+            ("a personal site", "un sitio personal"), ("A personal site", "un sitio personal"),
+            ("a blog", "un blog"), ("A blog", "un blog"),
+            ("an organization", "una organizaci\u00f3n"), ("An organization", "una organizaci\u00f3n"),
+            ("a web application", "una aplicaci\u00f3n web"), ("A web application", "una aplicaci\u00f3n web"),
+            ("a website", "un sitio web"), ("A website", "un sitio web"),
+            ("Payment request", "Solicitud de pago"), ("Test or leftover", "Prueba o resto"),
+            ("Customer or order detail", "Detalle de cliente o pedido"), ("Serial number", "N\u00famero de serie"),
+            ("Drawn by Muse Ember from the measured values", "Dibujado por Muse Ember a partir de los valores medidos"),
+        ]
+        for _k, _v in _fixed_es_pairs:
+            translations_es[_k] = _v
         proof_by_check = {}
         try:
             findings_source = None
@@ -1948,6 +2115,57 @@ def _build_context(result):
         for checklist_entry in checklist:
             if checklist_entry.get("status") == "pass" and checklist_entry.get("label"):
                 what_works.append(str(checklist_entry.get("label")))
+        try:
+            facts_source_map = {}
+            facts_findings_raw = None
+            if isinstance(facts.get("findings"), list):
+                facts_findings_raw = facts.get("findings")
+            elif isinstance(result.get("findings"), list):
+                facts_findings_raw = result.get("findings")
+            if isinstance(facts_findings_raw, list):
+                for fact_entry in facts_findings_raw:
+                    if isinstance(fact_entry, dict):
+                        fact_check = fact_entry.get("check") or fact_entry.get("check_name") or fact_entry.get("name") or fact_entry.get("id") or ""
+                        if fact_check:
+                            facts_source_map[str(fact_check)] = {"found_by": str(fact_entry.get("found_by", "") or "").strip().lower(), "found_how": str(fact_entry.get("found_how", "") or "")}
+            for report_obj in (en, es):
+                for finding_obj in report_obj.get("findings", []):
+                    if isinstance(finding_obj, dict):
+                        fb = str(finding_obj.get("found_by", "") or "").strip().lower()
+                        fh = str(finding_obj.get("found_how", "") or "")
+                        check_key = str(finding_obj.get("check", "") or "")
+                        if (not fb or not fh) and check_key and check_key in facts_source_map:
+                            mapped = facts_source_map[check_key]
+                            if not fb:
+                                fb = mapped.get("found_by", "")
+                            if not fh:
+                                fh = mapped.get("found_how", "")
+                        finding_obj["found_by"] = fb if fb in ("ember", "code") else ""
+                        finding_obj["found_how"] = fh
+            sources_raw = result.get("sources")
+            if not isinstance(sources_raw, dict):
+                sources_raw = facts.get("sources") if isinstance(facts.get("sources"), dict) else {}
+            if isinstance(sources_raw, dict) and ("ember" in sources_raw or "code" in sources_raw):
+                sources_ember = _safe_int(sources_raw.get("ember", 0))
+                sources_code = _safe_int(sources_raw.get("code", 0))
+                sources_total = sources_ember + sources_code
+            else:
+                sources_ember = 0
+                sources_code = 0
+                for finding_obj in en.get("findings", []):
+                    if isinstance(finding_obj, dict):
+                        if finding_obj.get("found_by") == "ember":
+                            sources_ember += 1
+                        elif finding_obj.get("found_by") == "code":
+                            sources_code += 1
+                if en.get("findings"):
+                    sources_total = len(en.get("findings"))
+                else:
+                    sources_total = sources_ember + sources_code
+        except Exception:
+            sources_ember = 0
+            sources_code = 0
+            sources_total = 0
         context = {
             "result": result,
             "audit_id": str(result.get("audit_id", "")),
@@ -1965,6 +2183,9 @@ def _build_context(result):
             "verification": verification,
             "evidence": evidence,
             "cards": cards,
+            "cards_es": cards_es,
+            "translations_es": translations_es,
+            "translations": translations_raw if isinstance(translations_raw, dict) else {},
             "proof_by_check": proof_by_check,
             "proof": proof_by_check,
             "facts": facts,
@@ -1987,12 +2208,15 @@ def _build_context(result):
             "site_profile": site_profile,
             "exploration": exploration,
             "visitor_goal": site_profile.get("visitor_goal", ""),
+            "sources_ember": sources_ember,
+            "sources_code": sources_code,
+            "sources_total": sources_total,
         }
         return context
     except Exception:
         empty_facts = {"visual": [], "not_checked": [], "recommendation": "", "repair_total_low_usd": 0.0, "repair_total_high_usd": 0.0, "rebuild_low_usd": 0.0, "rebuild_high_usd": 0.0, "checklist": [], "bot_wall": {"detected": False, "reason": ""}}
         empty_report = {"verdict": "", "findings": [], "whats_fine": [], "first_fix": "", "repair_or_rebuild": ""}
-        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "evidence": {}, "cards": {}, "proof_by_check": {}, "proof": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}, "more_pages": {"links_found": 0, "pages": []}, "catalog": {"found": False, "platform": "", "products_read": 0, "truncated": False, "stats": {"not_purchasable": 0, "short": 0, "empty": 0}, "not_purchasable": 0, "short": 0, "empty": 0, "thin_or_empty": 0, "flag_counts": {"payment_request": 0, "test_or_placeholder": 0, "personal_or_order_data": 0, "serial_number": 0}, "not_goods_for_sale": 0, "flags": [], "batches": 0, "calls": 0}, "scoreboard": {"passed": 0, "checked": 0, "categories": []}, "checklist_groups": [], "shopper": {"ran": False, "goal": "", "reached_goal": False, "evidence": "", "evidence_verified": False, "stuck_reason": "", "steps_taken": 0, "steps": []}, "browser_facts": {}, "browser": {}, "grade": {"grade": "", "tone": "good", "critical": 0, "important": 0, "minor": 0, "met": 0, "checked": 0, "not_checked": 0, "one_line": ""}, "takes": {"en": [], "es": []}, "what_works": [], "site_profile": {"type": "", "type_plain": "", "what_it_is": "", "visitor_goal": ""}, "exploration": {"ledger": [], "withdrawn": [], "home": "", "pages_opened": 0}, "visitor_goal": ""}
+        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "evidence": {}, "cards": {}, "cards_es": {}, "translations_es": {}, "translations": {}, "proof_by_check": {}, "proof": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}, "more_pages": {"links_found": 0, "pages": []}, "catalog": {"found": False, "platform": "", "products_read": 0, "truncated": False, "stats": {"not_purchasable": 0, "short": 0, "empty": 0}, "not_purchasable": 0, "short": 0, "empty": 0, "thin_or_empty": 0, "flag_counts": {"payment_request": 0, "test_or_placeholder": 0, "personal_or_order_data": 0, "serial_number": 0}, "not_goods_for_sale": 0, "flags": [], "batches": 0, "calls": 0}, "scoreboard": {"passed": 0, "checked": 0, "categories": []}, "checklist_groups": [], "shopper": {"ran": False, "goal": "", "reached_goal": False, "evidence": "", "evidence_verified": False, "stuck_reason": "", "steps_taken": 0, "steps": []}, "browser_facts": {}, "browser": {}, "grade": {"grade": "", "tone": "good", "critical": 0, "important": 0, "minor": 0, "met": 0, "checked": 0, "not_checked": 0, "one_line": ""}, "takes": {"en": [], "es": []}, "what_works": [], "site_profile": {"type": "", "type_plain": "", "what_it_is": "", "visitor_goal": ""}, "exploration": {"ledger": [], "withdrawn": [], "home": "", "pages_opened": 0}, "visitor_goal": "", "sources_ember": 0, "sources_code": 0, "sources_total": 0}
 
 
 @app.route("/")

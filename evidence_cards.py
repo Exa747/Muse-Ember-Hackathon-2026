@@ -146,6 +146,30 @@ def _extract_svg(text):
         return None
 
 
+def _with_dimensions(svg):
+    try:
+        match = re.search(r"<svg\b[^>]*>", svg, re.IGNORECASE)
+        if match is None:
+            return svg
+        opening = match.group(0)
+        has_width = re.search(r"\bwidth\s*=", opening, re.IGNORECASE) is not None
+        has_height = re.search(r"\bheight\s*=", opening, re.IGNORECASE) is not None
+        if has_width and has_height:
+            return svg
+        additions = ""
+        if not has_width:
+            additions += ' width="840"'
+        if not has_height:
+            additions += ' height="640"'
+        if opening.endswith("/>"):
+            new_opening = opening[:-2] + additions + "/>"
+        else:
+            new_opening = opening[:-1] + additions + ">"
+        return svg[: match.start()] + new_opening + svg[match.end() :]
+    except Exception:
+        return svg
+
+
 def _passes_safety(svg):
     try:
         if svg is None:
@@ -228,7 +252,7 @@ def _passes_truth(svg, fact, proof_strings):
         return False
 
 
-def _process_finding(finding, out_dir, audit_id):
+def _process_finding(finding, out_dir, audit_id, language="en"):
     result = {
         "check": "",
         "image": None,
@@ -242,6 +266,7 @@ def _process_finding(finding, out_dir, audit_id):
         result["check"] = check
         if check == "":
             return result
+        spanish = _safe_str(language).strip().lower() == "es"
         title = _title_for(finding, check)
         proof_strings = _proof_strings(finding)
         fact = _fact_str(finding)
@@ -260,14 +285,24 @@ def _process_finding(finding, out_dir, audit_id):
                 + lines
                 + "\n</MEASURED_LINES>"
             )
-        filename = "card_" + check + ".svg"
+        if spanish:
+            prompt = prompt + (
+                "\nWrite every word of the drawing in Spanish, "
+                "translating the title and the measured lines you are given, "
+                "keeping every number, address and name unchanged."
+            )
+            filename = "card_" + check + "_es.svg"
+            purpose = "card_es_" + check
+        else:
+            filename = "card_" + check + ".svg"
+            purpose = "card_" + check
         for _attempt in range(2):
             result["calls"] += 1
             response = None
             try:
                 response = call_ember(
                     prompt,
-                    purpose="card_" + check,
+                    purpose=purpose,
                     effort="low",
                     audit_id=audit_id,
                 )
@@ -292,6 +327,7 @@ def _process_finding(finding, out_dir, audit_id):
             if not _passes_truth(svg, fact, proof_strings):
                 result["rejected"] += 1
                 continue
+            svg = _with_dimensions(svg)
             try:
                 os.makedirs(out_dir, exist_ok=True)
                 path = os.path.join(out_dir, filename)
@@ -306,7 +342,7 @@ def _process_finding(finding, out_dir, audit_id):
     return result
 
 
-def draw_cards(findings, out_dir, audit_id="", skip_checks=None, max_cards=30):
+def draw_cards(findings, out_dir, audit_id="", skip_checks=None, max_cards=30, language="en"):
     cards = {}
     drawn = 0
     rejected = 0
@@ -374,7 +410,7 @@ def draw_cards(findings, out_dir, audit_id="", skip_checks=None, max_cards=30):
                         futures = []
                         for finding in eligible:
                             futures.append(
-                                executor.submit(_process_finding, finding, out_dir_str, audit_id)
+                                executor.submit(_process_finding, finding, out_dir_str, audit_id, language)
                             )
                         for future in futures:
                             try:

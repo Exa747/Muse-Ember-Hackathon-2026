@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T04:50:22.926344+00:00",
+  "purpose": "language_edition",
+  "audit_id": "20261202-235016-6030db",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "Judge whether this page is written in the expected language.\nExpected language code: es\nData: page text:\nIr al contenido Software, IT y LED, creados y operados en Miami. Dos divisiones en una sola empresa: servicios de software e IT para empresas, y LED al por mayor directo de fábrica, con algunos artículos en existencias locales. Contáctenos Nuestras divisiones Servicios de software e IT y automatización División de Software e IT Explorar servicios de software e IT Tiras LED, fuentes de poder y productos de bajo voltaje al por mayor División mayorista Explorar productos LED Nuestra plataforma Cotizaciones, facturas, citas y documentos en un solo lugar. Metrolux funciona con ella todos los días. Visite system7x.com (se abre en una pestaña nueva) Quiénes somos Coral Gables, atención presencial Operaciones locales en Coral Gables, con soporte presencial y recogida el mismo día. Tarifa fija y directo de fábrica Planes de IT a tarifa fija y precios de LED directos de fábrica. Sin cargos ocultos, sin intermediarios. Nuestra propia plataforma System 7x gestiona las cotizaciones, facturas, citas y documentos de Metrolux. Sobre Metrolux Contáctenos Llámenos (305) 360-6023 SMS (305) 360-6023 Escríbanos business@metrolux.net WhatsApp Escríbanos cuando quiera Ubicados en Coral Gables, Miami Hablemos Elija su forma preferida de contactarnos. Llámenos (305) 360-6023 Escríbanos business@metrolux.net WhatsApp Escríbanos cuando quiera Cerrar Metrolux Solutions Empresa de tecnología con sede en Miami con dos divisiones especializadas. Servicios de software e IT y distribución mayorista de LED bajo un mismo techo. División de Software e IT Servicios de software e IT Hosting web y email Automatización e IA IT y redes presenciales Base de conocimiento División mayorista LED al por mayor Tiras SMD Tiras COB Fuentes de poder Base de conocimiento Empresa Contacto Nosotros business@metrolux.net (305) 360-6023 Mapa del sitio Para agentes de IA Legal Términos de servicio Política de privacidad Accesibilidad Divulgación © Metrolux Solutions Inc. Todos los Derechos Reservados. Términos de servicio View in English\nTask: estimate the share of the text that is still in another language. Brand and product names are not counted as untranslated.\nAnswer with only a JSON object with \"share_not_translated\" (a number from 0 to 1) and \"examples\" (at most 4 short passages copied exactly from the text that are not in the expected language).\nDo not add any other text.",
+  "image_files": [],
+  "response_text": "{\"share_not_translated\": 0.02, \"examples\": [\"View in English\"]}",
+  "prompt_tokens": 577,
+  "completion_tokens": 941,
+  "elapsed_seconds": 2.5,
+  "estimated_cost_usd": 0.000528,
+  "http_status": 200,
+  "error": null
+}

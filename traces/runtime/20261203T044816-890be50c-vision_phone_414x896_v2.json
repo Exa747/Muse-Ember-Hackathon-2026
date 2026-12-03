@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-12-03T04:48:16.158983+00:00",
+  "purpose": "vision_phone_414x896_v2",
+  "audit_id": "20261202-234739-7d1947",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "[withheld: third-party site content; 2282 characters]",
+  "image_files": [
+    "runs/20261202-234739-7d1947/phone_414x896.png"
+  ],
+  "response_text": "[withheld: third-party site content; 369 characters]",
+  "prompt_tokens": 2444,
+  "completion_tokens": 532,
+  "elapsed_seconds": 4.75,
+  "estimated_cost_usd": 0.00051,
+  "http_status": 200,
+  "error": null
+}

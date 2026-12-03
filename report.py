@@ -160,6 +160,8 @@ def _build_findings(input_findings, model_findings):
                     "fact": item.get("fact", ""),
                     "cost_low_usd": item.get("cost_low_usd", 0),
                     "cost_high_usd": item.get("cost_high_usd", 0),
+                    "found_by": _as_str(item.get("found_by", "")),
+                    "found_how": _as_str(item.get("found_how", "")),
                     "title": title,
                     "plain": plain,
                     "fix_simple": fix_simple,

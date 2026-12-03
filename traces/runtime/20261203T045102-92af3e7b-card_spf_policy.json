@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T04:51:02.828851+00:00",
+  "purpose": "card_spf_policy",
+  "audit_id": "20261202-235006-3062b2",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "[withheld: third-party site content; 1798 characters]",
+  "image_files": [],
+  "response_text": "[withheld: third-party site content; 2013 characters]",
+  "prompt_tokens": 438,
+  "completion_tokens": 2240,
+  "elapsed_seconds": 7.34,
+  "estimated_cost_usd": 0.001164,
+  "http_status": 200,
+  "error": null
+}
