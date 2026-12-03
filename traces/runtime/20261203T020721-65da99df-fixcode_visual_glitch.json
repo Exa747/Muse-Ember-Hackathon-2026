@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:07:21.129205+00:00",
+  "purpose": "fixcode_visual_glitch",
+  "audit_id": "20261202-210704-31f9f6",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_glitch\nMeasured fact: 1 screen size(s) look broken: phone_360x800, with issues including No business name, services, or phone, contact, or quote button is visible., Text explicitly says this is not a service, so a customer would not trust it., Screen is filled with long multilingual disclaimer text instead of business content..\nSite address: https://example.com\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"@media (max-width: 480px) {\\n  [class*=\\\"disclaimer\\\" i], [id*=\\\"disclaimer\\\" i], .legal, .notice {\\n    display: none !important;\\n  }\\n  header, nav, main, .hero, .services {\\n    display: block !important;\\n    visibility: visible !important;\\n    position: static !important;\\n    max-height: none !important;\\n    overflow: visible !important;\\n  }\\n  body { overflow: auto !important; }\\n}\", \"where\": \"Add this to the main stylesheet.\"}",
+  "prompt_tokens": 208,
+  "completion_tokens": 682,
+  "elapsed_seconds": 2.22,
+  "estimated_cost_usd": 0.000362,
+  "http_status": 200,
+  "error": null
+}

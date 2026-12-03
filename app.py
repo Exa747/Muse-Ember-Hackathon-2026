@@ -107,10 +107,10 @@ pre { max-width: 100%; }
 .estimate-value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 22px; }
 .rec-explain { font-size: 18px; max-width: 820px; margin: 22px 0 0; }
 .finding-item { display: grid; grid-template-columns: 88px 1fr; gap: 24px; border-top: 1px solid #171713; padding: 26px 0; }
-.finding-item.has-evidence { grid-template-columns: 88px 1fr 260px; }
-.evidence-box { width: 260px; max-width: 260px; border: 1px solid #171713; padding: 10px; box-sizing: border-box; }
+.finding-item.has-evidence { grid-template-columns: 88px 1fr auto; }
+.evidence-box { width: fit-content; max-width: 100%; align-self: start; justify-self: start; border: 1px solid #171713; padding: 10px; box-sizing: border-box; }
 .evidence-label { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
-.evidence-img { width: 100%; display: block; border: 1px solid #171713; cursor: zoom-in; background: #efe8d8; }
+.evidence-img { width: auto; height: auto; max-width: 340px; max-height: 280px; display: block; border: 1px solid #171713; cursor: zoom-in; background: #efe8d8; }
 .evidence-caption { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; margin: 8px 0 0; overflow-wrap: break-word; }
 .finding-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 34px; line-height: 1; }
 .sev-line { display: flex; align-items: center; gap: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
@@ -118,6 +118,7 @@ pre { max-width: 100%; }
 .sev-critical .sev-square { background: #b91c1c; }
 .sev-important .sev-square { background: #171713; }
 .sev-minor .sev-square { border: 1px solid #171713; background: transparent; }
+.finding-category { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #57534a; }
 .finding-title { font-family: Georgia, "Times New Roman", Times, serif; font-size: 25px; font-weight: 700; line-height: 1.25; margin: 0 0 10px; }
 .finding-plain { font-size: 17px; margin: 0 0 18px; max-width: 760px; }
 .fix-panel { border-left: 1px solid #171713; padding-left: 18px; margin: 0 0 16px; max-width: 760px; }
@@ -157,6 +158,7 @@ summary::-webkit-details-marker { display: none; }
 .shot-caption { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; margin-top: 12px; }
 .shot-meta { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .shot-score { font-size: 15px; font-weight: 700; }
+.votes-line { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; margin: 6px 0 0; }
 .broken-badge { color: #b91c1c; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
 .first-impression { font-family: Georgia, "Times New Roman", Times, serif; font-style: italic; font-size: 16px; margin: 10px 0 4px; }
 .issue-list { list-style: none; margin: 10px 0 0; padding: 0; }
@@ -178,6 +180,9 @@ summary::-webkit-details-marker { display: none; }
 .bot-wall-text { font-size: 17px; margin: 0 0 6px; }
 .bot-wall-reason { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; margin: 0; overflow-wrap: break-word; }
 .checklist-summary { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; margin: 0 0 12px; }
+.checklist-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin: 26px 0 0; }
+.checklist-group-name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; }
+.checklist-group-count { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 .checklist-table { border-top: 1px solid #171713; }
 .checklist-row { display: grid; grid-template-columns: 180px 1fr auto; gap: 24px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid #d8d0bf; }
 .checklist-status { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
@@ -203,6 +208,43 @@ footer p { margin: 0; }
 .lightbox-inner { max-width: 1100px; margin: 0 auto; }
 .lightbox-img { width: 100%; display: block; object-fit: cover; object-position: top; border: 1px solid #171713; border-radius: 0; background: #efe8d8; }
 .lightbox-hint { text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; margin: 16px 0 0; }
+.scoreboard { border-top: 1px solid #171713; border-bottom: 1px solid #171713; margin-top: 28px; padding: 24px 0; display: flex; gap: 48px; align-items: flex-start; max-width: 100%; box-sizing: border-box; }
+.scoreboard-left { flex: none; min-width: 0; }
+.scoreboard-big { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 72px; line-height: 1; font-weight: 700; white-space: nowrap; }
+.scoreboard-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-top: 10px; }
+.scoreboard-right { flex: 1; min-width: 0; }
+.scoreboard-row { display: grid; grid-template-columns: 180px 1fr auto; gap: 16px; align-items: center; padding: 8px 0; border-bottom: 1px solid #d8d0bf; }
+.scoreboard-cat { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; overflow-wrap: break-word; min-width: 0; }
+.scoreboard-bar { display: block; height: 4px; background: #d8d0bf; min-width: 0; }
+.scoreboard-fill { display: block; height: 100%; background: #171713; }
+.scoreboard-count { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; white-space: nowrap; }
+.scoreboard-zero .scoreboard-fill { background: #b91c1c; }
+.scoreboard-zero .scoreboard-bar { background: #b91c1c; }
+.scoreboard-zero .scoreboard-cat { color: #b91c1c; }
+.minor-toggle { border-top: 1px solid #171713; padding-top: 14px; margin-top: 8px; }
+.shopper-section { max-width: 100%; box-sizing: border-box; }
+.shopper-layout { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+.shopper-badge { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 28px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; padding: 10px 20px; border: 3px solid #b91c1c; color: #b91c1c; transform: rotate(-3deg); flex: none; }
+.shopper-badge.reached { border-color: #166534; color: #166534; }
+.shopper-badge.stuck { border-color: #b91c1c; color: #b91c1c; }
+.shopper-main { flex: 1; min-width: 0; }
+.shopper-sentence { font-size: 18px; margin: 0; max-width: 820px; }
+.shopper-evidence { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; background: #efe8d8; border: 1px solid #d8d0bf; padding: 8px 10px; overflow-wrap: break-word; }
+.shopper-note { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #57534a; margin: 10px 0 0; }
+.shopper-steps { display: flex; gap: 20px; overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 14px; border: 1px solid #171713; margin-top: 18px; box-sizing: border-box; }
+.shopper-step { flex: 0 0 150px; width: 150px; min-width: 0; }
+.shopper-step-img { width: 150px; max-width: 150px; display: block; border: 1px solid #171713; cursor: zoom-in; background: #efe8d8; box-sizing: border-box; }
+.shopper-step-empty { height: 200px; }
+.shopper-step-caption { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; margin: 8px 0 0; overflow-wrap: break-word; }
+@media (max-width: 800px) {
+.scoreboard { flex-direction: column; gap: 20px; }
+.shopper-layout { flex-direction: column; gap: 20px; }
+}
+@media (max-width: 699px) {
+.scoreboard-big { font-size: 48px; }
+.scoreboard-row { grid-template-columns: 1fr; gap: 6px; }
+.shopper-sentence { font-size: 16px; }
+}
 @media (max-width: 800px) {
 .container { padding: 0 20px 56px; }
 .site-header { flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -250,6 +292,7 @@ body { font-size: 16px; }
 .finding-num { font-size: 20px; }
 .finding-foot { text-align: left; margin-top: 8px; }
 .evidence-box { width: 100%; max-width: 100%; }
+.evidence-img { width: 100%; max-width: 100%; height: auto; max-height: 280px; }
 .checklist-row { grid-template-columns: auto 1fr; grid-template-areas: "status label" "measured measured"; gap: 4px 12px; }
 .checklist-status { grid-area: status; }
 .checklist-label { grid-area: label; }
@@ -294,11 +337,12 @@ START_TEMPLATE = """<!DOCTYPE html>
 <div id="status" class="progress-panel" style="display:none;">
 <div class="seconds-big"><span id="seconds">0</span></div>
 <p class="seconds-label">seconds &rarr; report on the way</p>
-<div class="progress-step" id="prog-step-1">Measuring the site</div>
-<div class="progress-step" id="prog-step-2">Ember is looking at it on phone and desktop screens</div>
-<div class="progress-step" id="prog-step-3">Ember is choosing inner pages to inspect</div>
-<div class="progress-step" id="prog-step-4">Ember is writing the report and the fixes</div>
-<div class="progress-step" id="prog-step-5">Ember is fact-checking itself</div>
+<div class="progress-step" id="prog-step-1">Measuring the site in a real browser</div>
+<div class="progress-step" id="prog-step-2">Ember is using the site like a customer</div>
+<div class="progress-step" id="prog-step-3">Ember is looking at it on phone and computer screens</div>
+<div class="progress-step" id="prog-step-4">Ember is reading every word</div>
+<div class="progress-step" id="prog-step-5">Ember is writing the report and the fixes</div>
+<div class="progress-step" id="prog-step-6">Ember is fact-checking itself</div>
 </div>
 <div class="demo-wrap">
 <form method="post" action="/audit">
@@ -311,10 +355,10 @@ START_TEMPLATE = """<!DOCTYPE html>
 <div class="hero-side">
 <div class="section-label">Method</div>
 <ol class="method-list">
-<li><span class="method-num">01</span><span class="method-title">Code measures</span></li>
-<li><span class="method-num">02</span><span class="method-title">Ember looks at it like a customer</span></li>
-<li><span class="method-num">03</span><span class="method-title">Ember chooses inner pages to inspect</span></li>
-<li><span class="method-num">04</span><span class="method-title">Ember writes the fix</span></li>
+<li><span class="method-num">01</span><span class="method-title">Code measures in a real browser</span></li>
+<li><span class="method-num">02</span><span class="method-title">Ember uses the site like a customer</span></li>
+<li><span class="method-num">03</span><span class="method-title">Ember looks and reads like a designer and an editor</span></li>
+<li><span class="method-num">04</span><span class="method-title">Ember writes each fix</span></li>
 <li><span class="method-num">05</span><span class="method-title">Ember checks itself</span></li>
 <li><span class="method-num">06</span><span class="method-title">Owner report in English and Spanish</span></li>
 </ol>
@@ -334,7 +378,7 @@ document.getElementById("audit-form").addEventListener("submit", function() {
   setInterval(function() { el.textContent = Math.floor((Date.now() - start) / 1000); }, 1000);
   var steps = document.querySelectorAll(".progress-step");
   for (var i = 0; i < steps.length; i++) {
-    setTimeout(function(step) { step.className = "progress-step active"; }, i * 5000, steps[i]);
+    setTimeout(function(step) { step.className = "progress-step active"; }, i * 6000, steps[i]);
   }
 });
 </script>
@@ -358,6 +402,23 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <h1 class="report-title">{{ url }}</h1>
 <div class="report-meta"><span>Date: <span id="report-date"></span></span><a class="new-audit" href="/">New audit</a></div>
 </div>
+{% if checklist %}
+<div class="scoreboard">
+<div class="scoreboard-left">
+<div class="scoreboard-big">{{ scoreboard.passed }} / {{ scoreboard.checked }}</div>
+<div class="scoreboard-label">requirements met</div>
+</div>
+<div class="scoreboard-right">
+{% for group in scoreboard.categories %}
+<div class="scoreboard-row{% if group.passed == 0 %} scoreboard-zero{% endif %}">
+<span class="scoreboard-cat">{{ group.category }}</span>
+<span class="scoreboard-bar"><span class="scoreboard-fill" style="width: {{ group.pct }}%"></span></span>
+<span class="scoreboard-count">{{ group.passed }} of {{ group.checked }}</span>
+</div>
+{% endfor %}
+</div>
+</div>
+{% endif %}
 {% set bot_wall_info = (facts.get("bot_wall") if (facts is defined and facts and facts.get("bot_wall")) else (bot_wall if (bot_wall is defined and bot_wall) else {"detected": False, "reason": ""})) %}
 {% if bot_wall_info and bot_wall_info.get("detected") %}
 <div class="bot-wall">
@@ -373,6 +434,33 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <div id="report-en">
 <div class="section-label">Verdict</div>
 <div class="verdict-band"><p class="verdict-text">{{ reports.en.verdict }}</p></div>
+{% if shopper and shopper.get("ran") %}
+<div class="shopper-section">
+<div class="section-label">Mystery shopper</div>
+<h2 class="section-title">Ember tried to get in touch, like a customer on a phone</h2>
+<div class="shopper-layout">
+{% if shopper.get("reached_goal") %}<span class="shopper-badge reached">REACHED</span>{% else %}<span class="shopper-badge stuck">STUCK</span>{% endif %}
+<div class="shopper-main">
+{% if shopper.get("reached_goal") %}
+<p class="shopper-sentence">Ember found a way to get in touch in {{ shopper.get("steps_taken") }} steps:{% if shopper.get("evidence") %} <span class="shopper-evidence">{{ shopper.get("evidence") }}</span>{% endif %}</p>
+{% if shopper.get("evidence_verified") %}<p class="shopper-note">confirmed on the page by code</p>{% endif %}
+{% else %}
+<p class="shopper-sentence">{{ shopper.get("stuck_reason") if shopper.get("stuck_reason") else "Ember got stuck." }}</p>
+{% endif %}
+</div>
+</div>
+{% if shopper.get("steps") %}
+<div class="shopper-steps">
+{% for step in shopper.get("steps") %}
+<div class="shopper-step">
+{% if step.get("image") %}<img class="shopper-step-img" src="/shots/{{ audit_id }}/{{ step.get("image") }}" alt="Step {{ step.get("n", loop.index) }}" onclick="openLightbox(this.src)">{% else %}<div class="shopper-step-img shopper-step-empty"></div>{% endif %}
+<p class="shopper-step-caption"><span class="shopper-step-n">{{ step.get("n", loop.index) }}</span> {{ step.get("action", "") }}</p>
+</div>
+{% endfor %}
+</div>
+{% endif %}
+</div>
+{% endif %}
 <div class="section-label">Recommendation</div>
 <h3 class="section-title">Repair or rebuild</h3>
 <div class="rec-layout">
@@ -385,15 +473,18 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </div>
 <p class="rec-explain">{{ reports.en.repair_or_rebuild }}</p>
 <div class="section-label">Findings</div>
+{% set minor_en = namespace(count=0) %}
+{% for finding in reports.en.findings %}{% if finding.severity != "SUPER_HIGH" and finding.severity != "MEDIUM" %}{% set minor_en.count = minor_en.count + 1 %}{% endif %}{% endfor %}
 {% for finding in reports.en.findings %}
 {% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Critical" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Important" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Minor" %}{% set sev_class = "minor" %}{% endif %}
+{% if sev_class != "minor" %}
 {% set check_name = finding.check if finding.check is defined and finding.check else "" %}
 {% set fix_entry = fix_code.get(check_name) if fix_code is defined and fix_code and check_name else none %}
 {% set ev_entry = evidence.get(check_name) if evidence is defined and evidence and check_name and evidence.get(check_name) else none %}
 <div class="finding-item sev-{{ sev_class }}{% if ev_entry and ev_entry.get("image") %} has-evidence{% endif %}">
-<div class="finding-num">{{ "%02d"|format(loop.index) }}</div>
+<div class="finding-num">{{ finding.num if finding.num is defined and finding.num else loop.index }}</div>
 <div>
-<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span></div>
+<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</div>
 <h3 class="finding-title">{{ finding.title }}</h3>
 <p class="finding-plain">{{ finding.plain }}</p>
 <div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
@@ -404,7 +495,34 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
 {% endif %}
 </div>
+{% endif %}
 {% endfor %}
+{% if minor_en.count > 0 %}
+<details class="minor-toggle"><summary>{{ minor_en.count }} minor items</summary>
+{% for finding in reports.en.findings %}
+{% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Critical" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Important" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Minor" %}{% set sev_class = "minor" %}{% endif %}
+{% if sev_class == "minor" %}
+{% set check_name = finding.check if finding.check is defined and finding.check else "" %}
+{% set fix_entry = fix_code.get(check_name) if fix_code is defined and fix_code and check_name else none %}
+{% set ev_entry = evidence.get(check_name) if evidence is defined and evidence and check_name and evidence.get(check_name) else none %}
+<div class="finding-item sev-{{ sev_class }}{% if ev_entry and ev_entry.get("image") %} has-evidence{% endif %}">
+<div class="finding-num">{{ finding.num if finding.num is defined and finding.num else loop.index }}</div>
+<div>
+<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</div>
+<h3 class="finding-title">{{ finding.title }}</h3>
+<p class="finding-plain">{{ finding.plain }}</p>
+<div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
+<div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
+<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
+</div>
+{% if ev_entry and ev_entry.get("image") %}
+<div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
+{% endif %}
+</div>
+{% endif %}
+{% endfor %}
+</details>
+{% endif %}
 {% set checklist_items = (facts.get("checklist") if (facts is defined and facts and facts.get("checklist")) else (checklist if (checklist is defined and checklist) else [])) %}
 {% if checklist_items %}
 {% set checklist_ns = namespace(pass_count=0, checked_count=0) %}
@@ -412,11 +530,14 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <div class="section-label">Technical checklist</div>
 <h2 class="section-title">What a sound website needs</h2>
 <p class="checklist-summary">{{ checklist_ns.pass_count }} of {{ checklist_ns.checked_count }} requirements met</p>
+{% for group in checklist_groups %}
+<div class="checklist-group-head"><span class="checklist-group-name">{{ group.category }}</span><span class="checklist-group-count">{{ group.passed }} of {{ group.checked }} met</span></div>
 <div class="checklist-table">
-{% for checklist_entry in checklist_items %}
+{% for checklist_entry in group.entries %}
 <div class="checklist-row">{% if checklist_entry.get("status") == "pass" %}<span class="checklist-status checklist-pass">&#10003; PASS</span>{% elif checklist_entry.get("status") == "fail" %}<span class="checklist-status checklist-fail">&#10007; FAIL</span>{% else %}<span class="checklist-status checklist-not-checked">&#9675; NOT CHECKED</span>{% endif %}<span class="checklist-label">{{ checklist_entry.get("label", "") }}</span><span class="checklist-measured">{{ checklist_entry.get("measured", "") }}</span></div>
 {% endfor %}
 </div>
+{% endfor %}
 {% endif %}
 {% if more_pages and more_pages.get("pages") %}
 <div class="section-label">Beyond the first page</div>
@@ -457,15 +578,18 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </div>
 <p class="rec-explain">{{ reports.es.repair_or_rebuild }}</p>
 <div class="section-label">Findings</div>
+{% set minor_es = namespace(count=0) %}
+{% for finding in reports.es.findings %}{% if finding.severity != "SUPER_HIGH" and finding.severity != "MEDIUM" %}{% set minor_es.count = minor_es.count + 1 %}{% endif %}{% endfor %}
 {% for finding in reports.es.findings %}
 {% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Critical" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Important" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Minor" %}{% set sev_class = "minor" %}{% endif %}
+{% if sev_class != "minor" %}
 {% set check_name = finding.check if finding.check is defined and finding.check else "" %}
 {% set fix_entry = fix_code.get(check_name) if fix_code is defined and fix_code and check_name else none %}
 {% set ev_entry = evidence.get(check_name) if evidence is defined and evidence and check_name and evidence.get(check_name) else none %}
 <div class="finding-item sev-{{ sev_class }}{% if ev_entry and ev_entry.get("image") %} has-evidence{% endif %}">
-<div class="finding-num">{{ "%02d"|format(loop.index) }}</div>
+<div class="finding-num">{{ finding.num if finding.num is defined and finding.num else loop.index }}</div>
 <div>
-<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span></div>
+<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</div>
 <h3 class="finding-title">{{ finding.title }}</h3>
 <p class="finding-plain">{{ finding.plain }}</p>
 <div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
@@ -476,7 +600,34 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
 {% endif %}
 </div>
+{% endif %}
 {% endfor %}
+{% if minor_es.count > 0 %}
+<details class="minor-toggle"><summary>{{ minor_es.count }} minor items</summary>
+{% for finding in reports.es.findings %}
+{% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Critical" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Important" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Minor" %}{% set sev_class = "minor" %}{% endif %}
+{% if sev_class == "minor" %}
+{% set check_name = finding.check if finding.check is defined and finding.check else "" %}
+{% set fix_entry = fix_code.get(check_name) if fix_code is defined and fix_code and check_name else none %}
+{% set ev_entry = evidence.get(check_name) if evidence is defined and evidence and check_name and evidence.get(check_name) else none %}
+<div class="finding-item sev-{{ sev_class }}{% if ev_entry and ev_entry.get("image") %} has-evidence{% endif %}">
+<div class="finding-num">{{ finding.num if finding.num is defined and finding.num else loop.index }}</div>
+<div>
+<div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span>{% if finding.category %}<span class="finding-category">{{ finding.category }}</span>{% endif %}</div>
+<h3 class="finding-title">{{ finding.title }}</h3>
+<p class="finding-plain">{{ finding.plain }}</p>
+<div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
+<div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
+<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
+</div>
+{% if ev_entry and ev_entry.get("image") %}
+<div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
+{% endif %}
+</div>
+{% endif %}
+{% endfor %}
+</details>
+{% endif %}
 <div class="section-label">Priority</div>
 <div class="first-fix"><h3>Fix this first</h3><p>{{ reports.es.first_fix }}</p></div>
 <div class="section-label">What is fine</div>
@@ -491,6 +642,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <img class="shot-img" src="/shots/{{ audit_id }}/{{ item.name }}.png" alt="{{ item.name }}" onclick="openLightbox(this.src)">
 {% if "390" in item.name or item.width == 390 or item.width == "390" %}<div class="shot-caption">On a phone</div>{% elif "1366" in item.name or item.width == 1366 or item.width == "1366" %}<div class="shot-caption">On a computer</div>{% else %}<div class="shot-caption">{{ item.name | replace("_", " ") | replace("x", " x ") | capitalize }}</div>{% endif %}
 <div class="shot-meta"><span class="shot-score">{{ item.quality_score }}/10</span>{% if item.looks_broken %}<span class="broken-badge">LOOKS BROKEN</span>{% endif %}</div>
+{% if item.votes %}<p class="votes-line mono">{{ item.votes | length }} independent looks by Ember: {{ item.votes | join(", ") }} (median shown)</p>{% endif %}
 <p class="first-impression">{{ item.first_impression }}</p>
 <details class="issues-details"><summary>{{ item.issues | length }} issues Ember saw</summary>
 <ul class="issue-list">{% for issue in item.issues %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% set issue_class = "critical" %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% set issue_class = "important" %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev">{{ issue_label }}</span> {{ issue.what }}<span class="issue-where">{{ issue.where }}</span></span></li>{% endfor %}</ul>
@@ -508,6 +660,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <img class="shot-img" src="/shots/{{ audit_id }}/{{ item.name }}.png" alt="{{ friendly }}" onclick="openLightbox(this.src)">
 <div class="shot-caption">{{ friendly }}</div>
 <div class="shot-meta"><span class="shot-score">{{ item.quality_score }}/10</span>{% if item.looks_broken %}<span class="broken-badge">LOOKS BROKEN</span>{% endif %}</div>
+{% if item.votes %}<p class="votes-line mono">{{ item.votes | length }} independent looks by Ember: {{ item.votes | join(", ") }} (median shown)</p>{% endif %}
 <p class="first-impression">{{ item.first_impression }}</p>
 <details class="issues-details"><summary>{{ item.issues | length }} issues Ember saw</summary>
 <ul class="issue-list">{% for issue in item.issues %}{% if issue.severity == "SUPER_HIGH" %}{% set issue_label = "Critical" %}{% set issue_class = "critical" %}{% elif issue.severity == "MEDIUM" %}{% set issue_label = "Important" %}{% set issue_class = "important" %}{% else %}{% set issue_label = "Minor" %}{% set issue_class = "minor" %}{% endif %}<li class="issue-item"><span class="sev-dot dot-{{ issue_class }}"></span><span><span class="issue-sev">{{ issue_label }}</span> {{ issue.what }}<span class="issue-where">{{ issue.where }}</span></span></li>{% endfor %}</ul>
@@ -703,9 +856,9 @@ def _build_context(result):
         for entry in checklist_raw:
             if isinstance(entry, dict):
                 status_value = str(entry.get("status", "") or "").strip().lower()
-                checklist.append({"label": str(entry.get("label", "") or ""), "status": status_value, "measured": str(entry.get("measured", "") or ""), "severity": str(entry.get("severity", "") or "")})
+                checklist.append({"label": str(entry.get("label", "") or ""), "status": status_value, "measured": str(entry.get("measured", "") or ""), "severity": str(entry.get("severity", "") or ""), "category": str(entry.get("category", "") or "")})
             else:
-                checklist.append({"label": str(entry), "status": "not_checked", "measured": "", "severity": ""})
+                checklist.append({"label": str(entry), "status": "not_checked", "measured": "", "severity": "", "category": ""})
         facts["checklist"] = checklist
         bot_wall_raw = facts.get("bot_wall", result.get("bot_wall", {}))
         if not isinstance(bot_wall_raw, dict):
@@ -759,15 +912,61 @@ def _build_context(result):
                 checklist_pass += 1
             if entry.get("status") != "not_checked":
                 checklist_checked += 1
+        category_groups = []
+        group_index = {}
+        for entry in checklist:
+            cat_name = str(entry.get("category", "") or "").strip() or "General"
+            if cat_name not in group_index:
+                group_entry = {"category": cat_name, "passed": 0, "checked": 0, "entries": []}
+                group_index[cat_name] = group_entry
+                category_groups.append(group_entry)
+            group_entry = group_index[cat_name]
+            group_entry["entries"].append(entry)
+            if entry.get("status") == "pass":
+                group_entry["passed"] += 1
+            if entry.get("status") != "not_checked":
+                group_entry["checked"] += 1
+        for group_entry in category_groups:
+            checked_value = group_entry["checked"]
+            passed_value = group_entry["passed"]
+            group_entry["pct"] = int(round((100.0 * passed_value / checked_value) if checked_value else 0.0))
+            group_entry["share"] = (passed_value / checked_value) if checked_value else 0.0
+        scoreboard = {"passed": checklist_pass, "checked": checklist_checked, "categories": category_groups}
+        shopper_raw = result.get("shopper")
+        shopper = {"ran": False, "goal": "", "reached_goal": False, "evidence": "", "evidence_verified": False, "stuck_reason": "", "steps_taken": 0, "steps": []}
+        if isinstance(shopper_raw, dict):
+            steps_raw = shopper_raw.get("steps", [])
+            if steps_raw is None:
+                steps_raw = []
+            if not isinstance(steps_raw, list):
+                steps_raw = [steps_raw]
+            steps_list = []
+            for idx, step_entry in enumerate(steps_raw):
+                if isinstance(step_entry, dict):
+                    n_value = step_entry.get("n", idx + 1)
+                    try:
+                        n_value = int(n_value)
+                    except Exception:
+                        n_value = idx + 1
+                    steps_list.append({"n": n_value, "action": str(step_entry.get("action", "") or ""), "url": str(step_entry.get("url", "") or ""), "image": str(step_entry.get("image", "") or "")})
+                else:
+                    steps_list.append({"n": idx + 1, "action": str(step_entry), "url": "", "image": ""})
+            if "steps_taken" in shopper_raw and shopper_raw.get("steps_taken") is not None and str(shopper_raw.get("steps_taken")) != "":
+                steps_taken_value = _safe_int(shopper_raw.get("steps_taken"))
+            else:
+                steps_taken_value = len(steps_list)
+            shopper = {"ran": bool(shopper_raw.get("ran", False)), "goal": str(shopper_raw.get("goal", "") or ""), "reached_goal": bool(shopper_raw.get("reached_goal", False)), "evidence": str(shopper_raw.get("evidence", "") or ""), "evidence_verified": bool(shopper_raw.get("evidence_verified", False)), "stuck_reason": str(shopper_raw.get("stuck_reason", "") or ""), "steps_taken": steps_taken_value, "steps": steps_list}
         for key in ("repair_total_low_usd", "repair_total_high_usd", "rebuild_low_usd", "rebuild_high_usd"):
             facts[key] = _safe_float(facts.get(key, 0.0))
         for report in (en, es):
             if not isinstance(report.get("findings"), list):
                 report["findings"] = []
-            for finding in report["findings"]:
+            for finding_idx, finding in enumerate(report["findings"]):
                 if isinstance(finding, dict):
                     finding["cost_low_usd"] = _safe_float(finding.get("cost_low_usd", 0.0))
                     finding["cost_high_usd"] = _safe_float(finding.get("cost_high_usd", 0.0))
+                    finding["category"] = str(finding.get("category", "") or "")
+                    finding["num"] = finding_idx + 1
                     check_value = finding.get("check")
                     if check_value is None:
                         check_value = finding.get("check_name")
@@ -850,12 +1049,15 @@ def _build_context(result):
             "checklist_checked": checklist_checked,
             "bot_wall": bot_wall,
             "more_pages": more_pages,
+            "scoreboard": scoreboard,
+            "checklist_groups": category_groups,
+            "shopper": shopper,
         }
         return context
     except Exception:
         empty_facts = {"visual": [], "not_checked": [], "recommendation": "", "repair_total_low_usd": 0.0, "repair_total_high_usd": 0.0, "rebuild_low_usd": 0.0, "rebuild_high_usd": 0.0, "checklist": [], "bot_wall": {"detected": False, "reason": ""}}
         empty_report = {"verdict": "", "findings": [], "whats_fine": [], "first_fix": "", "repair_or_rebuild": ""}
-        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "evidence": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}, "more_pages": {"links_found": 0, "pages": []}}
+        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "evidence": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}, "more_pages": {"links_found": 0, "pages": []}, "scoreboard": {"passed": 0, "checked": 0, "categories": []}, "checklist_groups": [], "shopper": {"ran": False, "goal": "", "reached_goal": False, "evidence": "", "evidence_verified": False, "stuck_reason": "", "steps_taken": 0, "steps": []}}
 
 
 @app.route("/")

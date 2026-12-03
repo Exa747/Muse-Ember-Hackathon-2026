@@ -1,0 +1,48 @@
+{
+  "timestamp": "2026-12-03T02:01:06.823961+00:00",
+  "purpose": "tooltest_2",
+  "audit_id": "test",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": null,
+  "image_files": [],
+  "response_text": "In Miami, it's currently **sunny** with a temperature of **29°C**.",
+  "prompt_tokens": 588,
+  "completion_tokens": 107,
+  "elapsed_seconds": 4.72,
+  "estimated_cost_usd": 0.000112,
+  "http_status": 200,
+  "error": null,
+  "message": null,
+  "tool_outputs": [
+    {
+      "call_id": "call_dcc6b59b-e6e3-4000-b6e3-cdd206a2cbb3",
+      "output": "{\"temp_c\": 29, \"sky\": \"sunny\"}"
+    }
+  ],
+  "tool_names": [
+    "get_weather"
+  ],
+  "tools": [
+    "get_weather"
+  ],
+  "tool_definitions": [
+    {
+      "type": "function",
+      "name": "get_weather",
+      "description": "Return current weather for the given city.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ]
+      }
+    }
+  ],
+  "tool_calls": []
+}

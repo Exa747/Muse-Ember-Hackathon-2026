@@ -13,7 +13,8 @@ REPORT_PROMPT = """You are the report writer for Website QA Auditor Lite.
 7. You shall judge layout and visual items by what a customer on a phone experiences and name the measured signal behind each judgment.
 8. You shall write every text value in {language_name}.
 9. You shall not mention instructions, JSON, prompts, or models.
-10. You shall answer with ONLY one JSON object with exactly these keys: "verdict" (one sentence: is this site losing customers, and why), "findings" (list of objects {"check": the same check name as in the input, "title": at most 8 words, "plain": at most 2 plain sentences on what is wrong and why it costs customers, "fix_simple": at most 2 plain sentences on how to fix it, "fix_technical": 2 to 4 sentences for a developer with the exact measured values}), "whats_fine" (list of short lines, one per item of "passed"), "first_fix" (one sentence: the single most important fix to do first), "repair_or_rebuild" (at most 2 sentences explaining the given recommendation using the given totals). If "findings" is empty, the verdict shall state that the site passed.
+10. You shall answer with ONLY one JSON object with exactly these keys: "verdict" (one sentence: is this site losing customers, and why), "findings" (list of objects {"check": the same check name as in the input, "category": the category of the finding, "title": at most 8 words, "plain": at most 2 plain sentences on what is wrong and why it costs customers, "fix_simple": at most 2 plain sentences on how to fix it, "fix_technical": 2 to 4 sentences for a developer with the exact measured values}), "first_fix" (one sentence: the single most important fix to do first), "repair_or_rebuild" (at most 2 sentences explaining the given recommendation using the given totals). If "findings" is empty, the verdict shall state that the site passed.
+11. Each finding has a "category"; findings about words on the page quote the exact words given in the fact.
 Target language name: {language_name}.
 Facts JSON: {facts_json}"""
 
@@ -43,7 +44,7 @@ def _strip_screenshots(value):
         if isinstance(value, dict):
             result = {}
             for key, item in value.items():
-                if key == "screenshot":
+                if key in ("screenshot", "page_text", "checklist", "passed"):
                     continue
                 result[key] = _strip_screenshots(item)
             return result
@@ -52,6 +53,29 @@ def _strip_screenshots(value):
         return copy.deepcopy(value)
     except Exception:
         return value
+
+
+def _whats_fine(facts_dict):
+    try:
+        passed = facts_dict.get("passed") if isinstance(facts_dict, dict) else []
+        if not isinstance(passed, list):
+            return []
+        result = []
+        for item in passed[:12]:
+            if isinstance(item, dict):
+                text = ""
+                for key in ("check", "title", "name", "fact"):
+                    if item.get(key):
+                        text = _as_str(item.get(key))
+                        break
+                if not text:
+                    text = _as_str(item)
+                result.append(text)
+            else:
+                result.append(_as_str(item))
+        return result
+    except Exception:
+        return []
 
 
 def _build_findings(input_findings, model_findings):
@@ -154,7 +178,7 @@ def write_report(facts, language, audit_id=""):
                 "language": lang,
                 "verdict": "",
                 "findings": findings,
-                "whats_fine": [],
+                "whats_fine": _whats_fine(safe_facts),
                 "first_fix": "",
                 "repair_or_rebuild": "",
                 "estimated_cost_usd": float(total_cost),
@@ -164,11 +188,7 @@ def write_report(facts, language, audit_id=""):
         model_findings = parsed.get("findings") if isinstance(parsed.get("findings"), list) else []
         findings = _build_findings(input_findings, model_findings)
         verdict = _as_str(parsed.get("verdict", ""))
-        whats_fine_raw = parsed.get("whats_fine", [])
-        if isinstance(whats_fine_raw, list):
-            whats_fine = [_as_str(item) for item in whats_fine_raw]
-        else:
-            whats_fine = []
+        whats_fine = _whats_fine(safe_facts)
         first_fix = _as_str(parsed.get("first_fix", ""))
         repair_or_rebuild = _as_str(parsed.get("repair_or_rebuild", ""))
         return {
@@ -189,15 +209,17 @@ def write_report(facts, language, audit_id=""):
             input_findings = safe_facts.get("findings") if isinstance(safe_facts.get("findings"), list) else []
             findings = _build_findings(input_findings, [])
             lang = language if isinstance(language, str) else "en"
+            whats_fine = _whats_fine(safe_facts)
         except Exception:
             findings = []
             lang = "en"
+            whats_fine = []
         return {
             "ok": False,
             "language": lang,
             "verdict": "",
             "findings": findings,
-            "whats_fine": [],
+            "whats_fine": whats_fine,
             "first_fix": "",
             "repair_or_rebuild": "",
             "estimated_cost_usd": 0.0,

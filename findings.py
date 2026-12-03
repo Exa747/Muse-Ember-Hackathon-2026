@@ -33,6 +33,21 @@ _PASSED_LABELS = {
     "images_alt": "All images have alt text",
 }
 
+_CATEGORIES = {
+    "ssl_https": "Security",
+    "ssl_cert": "Security",
+    "mobile_viewport_meta": "Mobile",
+    "mobile_overflow": "Mobile",
+    "visual_glitch": "Look and feel",
+    "visual_quality": "Look and feel",
+    "pagespeed_mobile": "Speed",
+    "quote_path": "Getting in touch",
+    "dead_links": "Links",
+    "small_text": "Accessibility",
+    "small_tap_targets": "Accessibility",
+    "images_alt": "Accessibility",
+}
+
 _SEVERITY_ORDER = {"SUPER_HIGH": 0, "MEDIUM": 1, "LOW": 2}
 
 _CHECKLIST_DEFS = [
@@ -156,6 +171,7 @@ def _fallback_checklist():
                 "status": "not_checked",
                 "measured": reasons.get(check, "Not checked."),
                 "severity": severity,
+                "category": _CATEGORIES.get(check, "Accessibility"),
             }
         )
     return entries
@@ -419,6 +435,7 @@ def _build_checklist(data, findings, passed, not_checked):
                     "status": status,
                     "measured": str(measured_map.get(check, "Not checked.")),
                     "severity": severity,
+                    "category": _CATEGORIES.get(check, "Accessibility"),
                 }
             )
         return entries
@@ -445,6 +462,7 @@ def _build_findings_impl(facts):
                     "fact": clean_fact,
                     "cost_low_usd": int(low),
                     "cost_high_usd": int(high),
+                    "category": _CATEGORIES.get(check, "Accessibility"),
                 }
             )
         except Exception:

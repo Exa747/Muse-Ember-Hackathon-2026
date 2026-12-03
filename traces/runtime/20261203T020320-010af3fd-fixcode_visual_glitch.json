@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:03:20.411470+00:00",
+  "purpose": "fixcode_visual_glitch",
+  "audit_id": "20261202-210309-e9c257",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_glitch\nMeasured fact: 6 screen size(s) look broken: phone_360x800, phone_390x844, phone_414x896, desktop_1366x768, desktop_1536x864, desktop_1920x1080, with issues including Yellow banner overlaps and cuts off the business name at the top., Body and heading text is tiny and low-contrast, hard to read., Gray placeholder boxes replace photos, making the page look unfinished..\nSite address: http://127.0.0.1:5055/demo-broken/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"body{font-size:16px!important;color:#1a1a1a!important;line-height:1.5}\\nh1{font-size:2rem!important;color:#000!important}\\nh2{font-size:1.5rem!important;color:#000!important}\\nh3,p,li,a,span{color:#222!important}\\n.banner,.yellow-banner,.hero-banner,header{position:static!important;top:auto!important;height:auto!important;min-height:56px!important;overflow:visible!important;padding:14px 16px!important;z-index:auto!important}\\nheader *{position:static!important}\\nmain{padding-top:16px!important}\\nimg{background:linear-gradient(135deg,#dbeafe,#bfdbfe)!important;min-height:180px;object-fit:cover}\", \"where\": \"Apply this CSS to the main stylesheet.\"}",
+  "prompt_tokens": 245,
+  "completion_tokens": 1117,
+  "elapsed_seconds": 3.39,
+  "estimated_cost_usd": 0.000583,
+  "http_status": 200,
+  "error": null
+}

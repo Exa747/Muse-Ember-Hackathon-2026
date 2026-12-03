@@ -9,9 +9,15 @@ from urllib.parse import urlparse
 
 from checks_http import run_http_checks
 from checks_render import run_render_checks
+from checks_seo import run_seo_checks
+from checks_trust import run_trust_checks
+from checks_browser import run_browser_checks
+from content_review import review_content, review_privacy_policy
+from shopper import run_shopper
 from pagespeed import run_pagespeed
 from vision import judge_viewports
 from findings import build_findings
+from findings_extra import build_extra_findings, merge_findings
 from report import write_report
 from fixes import write_fix_patches
 from verify import verify_report
@@ -37,6 +43,12 @@ def run_audit(url, pagespeed_timeout=40):
     _more_pages = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
     _verify_default = {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}
     _verification = {"en": dict(_verify_default), "es": dict(_verify_default)}
+    _shopper_result = {"ran": False, "error": "not available"}
+    _content_result = {}
+    _privacy_result = {}
+    _fut_shopper = None
+    _shopper_executor = None
+    _shopper_still_running = False
     try:
         try:
             _url = str(url).strip() if url is not None else ""
@@ -65,10 +77,30 @@ def run_audit(url, pagespeed_timeout=40):
         _render_result = {"error": "not available"}
         _pagespeed_result = {"error": "not available"}
         _bot_wall_result = {"error": "not available"}
-        with ThreadPoolExecutor(max_workers=4) as _executor:
+        _seo_result = {"error": "not available"}
+        _trust_result = {"error": "not available"}
+        _browser_result = {"error": "not available"}
+        _shopper_executor = ThreadPoolExecutor(max_workers=1)
+        with ThreadPoolExecutor(max_workers=7) as _executor:
             _fut_http = _executor.submit(run_http_checks, url)
             _fut_render = _executor.submit(run_render_checks, url, run_dir)
             _fut_bot = _executor.submit(check_bot_wall, url)
+            _fut_seo = _executor.submit(run_seo_checks, url)
+            _fut_trust = _executor.submit(run_trust_checks, url)
+            _fut_browser = _executor.submit(run_browser_checks, url)
+            def _run_shopper_guarded():
+                try:
+                    _bot_res = _fut_bot.result()
+                except Exception as _exc:
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
+                try:
+                    _bot_det = isinstance(_bot_res, dict) and _bot_res.get("detected") is True
+                except Exception:
+                    _bot_det = False
+                if _bot_det:
+                    return {"ran": False, "error": "bot wall detected"}
+                return run_shopper(url, run_dir, audit_id)
+            _fut_shopper = _shopper_executor.submit(_run_shopper_guarded)
             _fut_ps = None
             if not _is_local:
                 _fut_ps = _executor.submit(run_pagespeed, url, pagespeed_timeout)
@@ -84,6 +116,18 @@ def run_audit(url, pagespeed_timeout=40):
                 _bot_wall_result = _fut_bot.result()
             except Exception as _exc:
                 _bot_wall_result = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
+            try:
+                _seo_result = _fut_seo.result()
+            except Exception as _exc:
+                _seo_result = {"error": str(_exc)}
+            try:
+                _trust_result = _fut_trust.result()
+            except Exception as _exc:
+                _trust_result = {"error": str(_exc)}
+            try:
+                _browser_result = _fut_browser.result()
+            except Exception as _exc:
+                _browser_result = {"error": str(_exc)}
             if _is_local:
                 _pagespeed_result = {"score": None, "top_issues": [], "error": "not reachable from the public internet"}
             else:
@@ -100,6 +144,12 @@ def run_audit(url, pagespeed_timeout=40):
             _pagespeed_result = {"error": "not available"}
         if not isinstance(_bot_wall_result, dict):
             _bot_wall_result = {"error": "not available"}
+        if not isinstance(_seo_result, dict):
+            _seo_result = {"error": "not available"}
+        if not isinstance(_trust_result, dict):
+            _trust_result = {"error": "not available"}
+        if not isinstance(_browser_result, dict):
+            _browser_result = {"error": "not available"}
         _ssl = _http_result.get("ssl")
         if _ssl is None:
             _ssl = {"error": "not available"}
@@ -123,6 +173,9 @@ def run_audit(url, pagespeed_timeout=40):
             "pagespeed_mobile": _pagespeed_result,
             "render": _render_result,
             "bot_wall": _bot_wall_result,
+            "seo": _seo_result,
+            "trust": _trust_result,
+            "browser": _browser_result,
         }
         facts = _facts
         _vision_start = time.perf_counter()
@@ -138,20 +191,82 @@ def run_audit(url, pagespeed_timeout=40):
             _bot_detected = isinstance(_bot_wall_result, dict) and _bot_wall_result.get("detected") is True
         except Exception:
             _bot_detected = False
+        _page_text_value = ""
+        _privacy_link_value = None
+        try:
+            if isinstance(_browser_result, dict):
+                _page_text_value = _browser_result.get("page_text")
+                if _page_text_value is None:
+                    _page_text_value = ""
+                _privacy_link_value = _browser_result.get("privacy_link")
+        except Exception:
+            _page_text_value = ""
+            _privacy_link_value = None
+        _content_result = {"error": "not available"}
+        _privacy_result = {"error": "not available"}
+        _visual = []
+        with ThreadPoolExecutor(max_workers=3) as _executor_v:
+            _fut_visual = None
+            if not _bot_detected:
+                _fut_visual = _executor_v.submit(judge_viewports, _viewports, audit_id)
+            _fut_content = _executor_v.submit(review_content, _page_text_value, url, audit_id)
+            _fut_privacy = _executor_v.submit(review_privacy_policy, _privacy_link_value, audit_id)
+            if _fut_visual is not None:
+                try:
+                    _visual = _fut_visual.result()
+                except Exception:
+                    _visual = []
+            try:
+                _content_result = _fut_content.result()
+            except Exception as _exc:
+                _content_result = {"error": str(_exc)}
+            try:
+                _privacy_result = _fut_privacy.result()
+            except Exception as _exc:
+                _privacy_result = {"error": str(_exc)}
         if _bot_detected:
             _visual = []
-        else:
-            try:
-                _visual = judge_viewports(_viewports, audit_id)
-            except Exception:
-                _visual = []
         if _visual is None:
             _visual = []
-        facts["visual"] = _visual
+        if not isinstance(_content_result, dict):
+            _content_result = {"error": "not available"}
+        if not isinstance(_privacy_result, dict):
+            _privacy_result = {"error": "not available"}
+        facts["content"] = _content_result
+        facts["privacy"] = _privacy_result
         try:
-            _extra = build_findings(facts)
-            if isinstance(_extra, dict):
-                facts.update(_extra)
+            _browser_obj = facts.get("browser") if isinstance(facts, dict) else None
+            if isinstance(_browser_obj, dict):
+                _pt = _browser_obj.pop("page_text", "")
+                try:
+                    _pt_len = len(_pt) if _pt is not None else 0
+                except Exception:
+                    _pt_len = 0
+                _browser_obj["page_text_chars"] = _pt_len
+                facts["page_text_chars"] = _pt_len
+            else:
+                facts["page_text_chars"] = 0
+        except Exception:
+            pass
+        facts["visual"] = _visual
+        if _fut_shopper is not None:
+            try:
+                _shopper_result = _fut_shopper.result(timeout=10)
+            except Exception as _exc:
+                if _fut_shopper.done():
+                    _shopper_result = {"ran": False, "error": str(_exc)}
+                else:
+                    _shopper_result = {"ran": False, "error": "still running"}
+                    _shopper_still_running = True
+        if not isinstance(_shopper_result, dict):
+            _shopper_result = {"error": "not available"}
+        facts["shopper"] = _shopper_result
+        try:
+            _first_findings = build_findings(facts)
+            _second_findings = build_extra_findings(facts)
+            _merged_findings = merge_findings(_first_findings, _second_findings)
+            if isinstance(_merged_findings, dict):
+                facts.update(_merged_findings)
         except Exception:
             pass
         _step_seconds["vision"] = float(time.perf_counter() - _vision_start)
@@ -195,11 +310,22 @@ def run_audit(url, pagespeed_timeout=40):
                     _dead_links.append(_entry)
         except Exception:
             _dead_links = []
+        _visual_issues = []
+        try:
+            if isinstance(_visual, list):
+                for _item in _visual:
+                    if isinstance(_item, dict) and _item.get("name") == "phone_390x844":
+                        _iss = _item.get("issues")
+                        if isinstance(_iss, list):
+                            _visual_issues = _iss
+                        break
+        except Exception:
+            _visual_issues = []
         with ThreadPoolExecutor(max_workers=5) as _executor2:
             _fut_en = _executor2.submit(write_report, facts, "en", audit_id)
             _fut_es = _executor2.submit(write_report, facts, "es", audit_id)
             _fut_fix = _executor2.submit(write_fix_patches, _findings_list, url, audit_id)
-            _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links)
+            _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links, visual_issues=_visual_issues)
             _fut_crawl = None
             if _bot_detected:
                 _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "bot wall detected"}
@@ -258,6 +384,25 @@ def run_audit(url, pagespeed_timeout=40):
             _ver_es = dict(_verify_default)
         _verification = {"en": _ver_en, "es": _ver_es}
         _step_seconds["verify"] = float(time.perf_counter() - _verify_start)
+        if _shopper_still_running and _fut_shopper is not None:
+            try:
+                _shopper_result = _fut_shopper.result(timeout=20)
+                _shopper_still_running = False
+            except Exception as _exc:
+                if _fut_shopper.done():
+                    _shopper_result = {"ran": False, "error": str(_exc)}
+                    _shopper_still_running = False
+                else:
+                    _shopper_result = {"ran": False, "error": "still running"}
+            if not isinstance(_shopper_result, dict):
+                _shopper_result = {"error": "not available"}
+            else:
+                facts["shopper"] = _shopper_result
+        try:
+            if _shopper_executor is not None:
+                _shopper_executor.shutdown(wait=False)
+        except Exception:
+            pass
         _ember_calls = 4
         _cost_total = 0.0
         _crawl_calls = 0
@@ -283,7 +428,16 @@ def run_audit(url, pagespeed_timeout=40):
                         _crawl_calls = int(_cc)
                     except Exception:
                         _crawl_calls = 0
-            _ember_calls = int(_ok_count + 2 + _fix_count + 2 + _crawl_calls)
+            _privacy_calls = 1 if isinstance(_privacy_result, dict) and _privacy_result.get("found") is True else 0
+            _shopper_calls = 0
+            if isinstance(_shopper_result, dict):
+                _sc = _shopper_result.get("calls")
+                if _sc is not None and not isinstance(_sc, bool):
+                    try:
+                        _shopper_calls = int(_sc)
+                    except Exception:
+                        _shopper_calls = 0
+            _ember_calls = int(_ok_count + 2 + _fix_count + 2 + _crawl_calls + 1 + _privacy_calls + _shopper_calls)
         except Exception:
             _ember_calls = 4
             _fix_count = int(len(_fix_code)) if isinstance(_fix_code, dict) else 0
@@ -331,6 +485,17 @@ def run_audit(url, pagespeed_timeout=40):
                         pass
         except Exception:
             pass
+        try:
+            for _extra_res in (_content_result, _privacy_result, _shopper_result):
+                if isinstance(_extra_res, dict):
+                    _v = _extra_res.get("estimated_cost_usd")
+                    if _v is not None and not isinstance(_v, bool):
+                        try:
+                            _cost_total += float(_v)
+                        except Exception:
+                            pass
+        except Exception:
+            pass
         _elapsed = round(float(time.perf_counter() - _start_perf), 1)
         if not isinstance(_elapsed, float):
             _elapsed = float(_elapsed)
@@ -354,6 +519,7 @@ def run_audit(url, pagespeed_timeout=40):
             "evidence": _evidence,
             "more_pages": _more_pages,
             "verification": _verification,
+            "shopper": _shopper_result,
         }
         try:
             run_dir.mkdir(parents=True, exist_ok=True)
@@ -446,6 +612,28 @@ def run_audit(url, pagespeed_timeout=40):
                             pass
             except Exception:
                 pass
+            try:
+                for _extra_res in (_content_result, _privacy_result, _shopper_result):
+                    if isinstance(_extra_res, dict):
+                        _v = _extra_res.get("estimated_cost_usd")
+                        if _v is not None and not isinstance(_v, bool):
+                            try:
+                                _cost_total += float(_v)
+                            except Exception:
+                                pass
+            except Exception:
+                pass
+            _privacy_calls = 0
+            _shopper_calls = 0
+            try:
+                if isinstance(_privacy_result, dict) and _privacy_result.get("found") is True:
+                    _privacy_calls = 1
+                if isinstance(_shopper_result, dict):
+                    _sc = _shopper_result.get("calls")
+                    if _sc is not None and not isinstance(_sc, bool):
+                        _shopper_calls = int(_sc)
+            except Exception:
+                pass
             _result = {
                 "audit_id": _audit_id,
                 "url": _url,
@@ -457,7 +645,7 @@ def run_audit(url, pagespeed_timeout=40):
                     "report": float(_step_seconds.get("report", 0.0)),
                     "verify": float(_step_seconds.get("verify", 0.0)),
                 },
-                "ember_calls": int(_ok_count + 2 + len(_fix_code) + 2 + _crawl_calls),
+                "ember_calls": int(_ok_count + 2 + len(_fix_code) + 2 + _crawl_calls + 1 + _privacy_calls + _shopper_calls),
                 "ember_cost_usd": round(float(_cost_total), 6),
                 "model": "muse-ember-1.0",
                 "facts": _facts,
@@ -466,6 +654,7 @@ def run_audit(url, pagespeed_timeout=40):
                 "evidence": _evidence,
                 "more_pages": _more_pages,
                 "verification": _verification,
+                "shopper": _shopper_result if isinstance(_shopper_result, dict) else {"ran": False, "error": "not available"},
             }
             try:
                 _run_dir.mkdir(parents=True, exist_ok=True)
@@ -492,6 +681,7 @@ def run_audit(url, pagespeed_timeout=40):
                 "evidence": _evidence if isinstance(_evidence, dict) else {},
                 "more_pages": {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"},
                 "verification": {"en": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}, "es": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}},
+                "shopper": {"ran": False, "error": "not available"},
             }
 
 

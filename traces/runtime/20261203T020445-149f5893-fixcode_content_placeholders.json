@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:04:45.765981+00:00",
+  "purpose": "fixcode_content_placeholders",
+  "audit_id": "20261202-210404-0ee567",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: content_placeholders\nMeasured fact: Placeholder text remains on the page, for example \"Find us on the web: example.com\", \"This first paragraph tells visitors who we are and what we do every day in Miami.\", \"Best viewed with Internet Explorer at 800x600.\".\nSite address: http://127.0.0.1:5055/demo-broken/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<main>\\n  <h1>Miami Daily Services</h1>\\n  <p>We serve Miami residents and visitors every day with friendly, reliable local services.</p>\\n  <p>Contact us through the links above to learn more, book a visit, or get directions.</p>\\n</main>\", \"where\": \"Replace the placeholder text in the main HTML page body with this real content.\"}",
+  "prompt_tokens": 203,
+  "completion_tokens": 944,
+  "elapsed_seconds": 3.26,
+  "estimated_cost_usd": 0.000492,
+  "http_status": 200,
+  "error": null
+}

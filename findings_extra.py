@@ -1,0 +1,861 @@
+_RULES = [
+    ("search_hidden", "Search engines can read the site", "Search", "SUPER_HIGH", 30, 100),
+    ("domain_expiry", "Domain does not expire soon", "Security", "MEDIUM", 15, 50),
+    ("trackers_before_consent", "Trackers load only after consent", "Privacy", "MEDIUM", 150, 500),
+    ("privacy_policy_missing", "Privacy policy link is present", "Privacy", "MEDIUM", 100, 300),
+    ("privacy_policy_unfinished", "Privacy policy looks finished", "Privacy", "MEDIUM", 100, 300),
+    ("customer_journey", "Visitor can reach the goal", "Getting in touch", "SUPER_HIGH", 200, 800),
+    ("mail_domain_dead", "Email domains have mail servers", "Getting in touch", "MEDIUM", 30, 120),
+    ("consumer_mailbox", "No consumer email mailbox is used", "Trust", "LOW", 50, 150),
+    ("email_authentication", "Email authentication is set up", "Trust", "LOW", 50, 200),
+    ("user_list_exposed", "User list is not exposed", "Security", "MEDIUM", 50, 150),
+    ("security_headers", "Security headers are present", "Security", "LOW", 100, 300),
+    ("software_version_shown", "Software version is not shown", "Security", "LOW", 30, 100),
+    ("mixed_content", "No mixed content is loaded", "Security", "MEDIUM", 50, 200),
+    ("layout_shift", "Page layout does not shift much", "Speed", "MEDIUM", 150, 500),
+    ("page_weight", "Page weight is reasonable", "Speed", "LOW", 100, 400),
+    ("browser_errors", "Browser shows no errors", "Reliability", "LOW", 50, 300),
+    ("meta_description", "Meta description is present", "Search", "LOW", 50, 150),
+    ("page_title", "Page title length is reasonable", "Search", "LOW", 30, 80),
+    ("heading_structure", "Page has exactly one main heading", "Search", "LOW", 30, 100),
+    ("structured_data", "Structured data is present and valid", "Search", "LOW", 50, 200),
+    ("sitemap", "Robots file and sitemap are present", "Search", "LOW", 50, 150),
+    ("social_links", "Social links go to real profiles", "Trust", "LOW", 20, 60),
+    ("unnamed_controls", "Controls have names and labels", "Accessibility", "LOW", 100, 400),
+    ("content_placeholders", "No placeholder or template text remains", "Content", "MEDIUM", 50, 200),
+    ("content_missing_basics", "Basic content is present", "Content", "MEDIUM", 50, 200),
+    ("content_typos", "No typos are found", "Content", "LOW", 30, 100),
+    ("content_untranslated", "All content is in the expected language", "Content", "LOW", 50, 200),
+    ("content_outdated", "Content is not outdated", "Content", "LOW", 30, 100),
+]
+
+
+def _is_number(value):
+    try:
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    except Exception:
+        return False
+
+
+def _fmt_num(value):
+    try:
+        if isinstance(value, int) and not isinstance(value, bool):
+            return str(value)
+        if isinstance(value, float):
+            if value.is_integer():
+                return str(int(value))
+            return str(value)
+        return str(value)
+    except Exception:
+        return "0"
+
+
+def _as_list(value):
+    try:
+        if isinstance(value, list):
+            return value
+        if isinstance(value, tuple):
+            return list(value)
+        return None
+    except Exception:
+        return None
+
+
+def _clean(value):
+    try:
+        if not isinstance(value, str):
+            return ""
+        return " ".join(value.split())
+    except Exception:
+        return ""
+
+
+def _as_items(value):
+    try:
+        if isinstance(value, list):
+            return value
+        if isinstance(value, tuple):
+            return list(value)
+        if isinstance(value, str):
+            if _clean(value):
+                return [value]
+            return []
+        return None
+    except Exception:
+        return None
+
+
+def _as_bool(value):
+    try:
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            text = _clean(value).lower()
+            if text in ("true", "yes", "present", "1"):
+                return True
+            if text in ("false", "no", "missing", "none", "0"):
+                return False
+            return None
+        return None
+    except Exception:
+        return None
+
+
+def _is_empty_value(value):
+    try:
+        if value is None or value is False:
+            return True
+        if isinstance(value, str):
+            return _clean(value) == ""
+        if isinstance(value, (list, tuple, dict)):
+            return len(value) == 0
+        if _is_number(value):
+            return value == 0
+        return False
+    except Exception:
+        return False
+
+
+def _section(facts, key):
+    try:
+        if not isinstance(facts, dict):
+            return None
+        value = facts.get(key)
+        if not isinstance(value, dict):
+            return None
+        if value.get("error") is not None:
+            return None
+        return value
+    except Exception:
+        return None
+
+
+def _nested(section, key):
+    try:
+        if not isinstance(section, dict):
+            return None
+        value = section.get(key)
+        if not isinstance(value, dict):
+            return None
+        if value.get("error") is not None:
+            return None
+        return value
+    except Exception:
+        return None
+
+
+def _item_label(item):
+    try:
+        if isinstance(item, str):
+            return _clean(item)
+        if isinstance(item, dict):
+            for key in ("name", "host", "url", "href", "domain", "link", "address", "text", "quote", "problem"):
+                value = item.get(key)
+                if isinstance(value, str) and _clean(value):
+                    return _clean(value)
+            return ""
+        if _is_number(item):
+            return _fmt_num(item)
+        return ""
+    except Exception:
+        return ""
+
+
+def _tracker_label(item):
+    try:
+        if isinstance(item, str):
+            return _clean(item)
+        if isinstance(item, dict):
+            name = _clean(item.get("name"))
+            host = _clean(item.get("host"))
+            if name and host:
+                return name + " (" + host + ")"
+            if name or host:
+                return name or host
+            return _item_label(item)
+        return _item_label(item)
+    except Exception:
+        return ""
+
+
+def _empty_result():
+    checklist = []
+    not_checked = []
+    for rule in _RULES:
+        checklist.append({"label": rule[1], "status": "not_checked", "measured": "Data missing or error", "severity": rule[3], "category": rule[2]})
+        not_checked.append({"check": rule[0], "reason": "Required data was missing or had an error."})
+    return {"findings": [], "checklist": checklist, "passed": [], "not_checked": not_checked}
+
+
+def _build_impl(facts):
+    if not isinstance(facts, dict):
+        facts = {}
+    findings = []
+    checklist = []
+    passed = []
+    not_checked = []
+    rule_map = {}
+    for rule in _RULES:
+        rule_map[rule[0]] = rule
+
+    def add(check, status, measured, fact=None, actual_severity=None):
+        rule = rule_map[check]
+        severity = actual_severity if actual_severity else rule[3]
+        checklist.append({"label": rule[1], "status": status, "measured": measured, "severity": severity, "category": rule[2]})
+        if status == "fail":
+            fact_text = fact if fact else measured
+            if not fact_text.endswith("."):
+                fact_text = fact_text + "."
+            findings.append({"check": check, "severity": severity, "fact": fact_text, "cost_low_usd": rule[4], "cost_high_usd": rule[5], "category": rule[2]})
+        elif status == "pass":
+            passed.append(rule[1])
+        else:
+            not_checked.append({"check": check, "reason": "Required data was missing or had an error."})
+
+    seo = _section(facts, "seo")
+    trust = _section(facts, "trust")
+    browser = _section(facts, "browser")
+    content = _section(facts, "content")
+    privacy = _section(facts, "privacy")
+    shopper = _section(facts, "shopper")
+
+    robots = _nested(seo, "robots_txt")
+    blocks_all = _as_bool(robots.get("blocks_all")) if robots is not None else None
+    if blocks_all is None:
+        add("search_hidden", "not_checked", "Data missing or error")
+    elif blocks_all:
+        add("search_hidden", "fail", "blocks_all: true", "The robots file blocks all search engines from the site.")
+    else:
+        add("search_hidden", "pass", "blocks_all: false")
+
+    domain_obj = _nested(trust, "domain")
+    days = domain_obj.get("days_left") if domain_obj is not None else None
+    if not _is_number(days):
+        add("domain_expiry", "not_checked", "Data missing or error")
+    else:
+        measured = "days_left: " + _fmt_num(days)
+        if days < 90:
+            severity = "SUPER_HIGH" if days < 30 else "MEDIUM"
+            name = _clean(domain_obj.get("name")) if domain_obj is not None else ""
+            prefix = "The domain " + name + " expires in " if name else "The domain expires in "
+            fact = prefix + _fmt_num(days) + " days."
+            add("domain_expiry", "fail", measured, fact, severity)
+        else:
+            add("domain_expiry", "pass", measured)
+
+    trackers = _as_items(browser.get("trackers_before_consent")) if browser is not None else None
+    consent_found = _as_bool(browser.get("consent_banner_found")) if browser is not None else None
+    if trackers is None:
+        add("trackers_before_consent", "not_checked", "Data missing or error")
+    else:
+        consent_text = "true" if consent_found is True else "false" if consent_found is False else "unknown"
+        measured = "trackers: " + str(len(trackers)) + ", consent_banner_found: " + consent_text
+        if len(trackers) > 0:
+            names = [_tracker_label(item) for item in trackers]
+            names = [item for item in names if item]
+            names_text = ", ".join(names) if names else "unknown trackers"
+            if consent_found is True:
+                clause = "a consent banner was found"
+            elif consent_found is False:
+                clause = "no consent banner was found"
+            else:
+                clause = "the consent banner status was not checked"
+            fact = "Trackers loaded before consent include " + names_text + ", and " + clause + "."
+            add("trackers_before_consent", "fail", measured, fact)
+        else:
+            add("trackers_before_consent", "pass", measured)
+
+    if browser is None or "privacy_link" not in browser:
+        add("privacy_policy_missing", "not_checked", "Data missing or error")
+    elif _is_empty_value(browser.get("privacy_link")):
+        add("privacy_policy_missing", "fail", "privacy_link: empty", "No privacy policy link was found on the page.")
+    else:
+        raw_privacy = facts.get("privacy") if isinstance(facts, dict) else None
+        raw_found = _as_bool(raw_privacy.get("found")) if isinstance(raw_privacy, dict) else None
+        raw_error = raw_privacy.get("error") if isinstance(raw_privacy, dict) else None
+        if raw_found is False and raw_error is not None:
+            if isinstance(raw_error, str):
+                error_text = _clean(raw_error)
+            elif _is_number(raw_error):
+                error_text = _fmt_num(raw_error)
+            else:
+                error_text = _clean(str(raw_error))
+            measured = "privacy policy link does not open: " + error_text
+            fact = "The privacy policy link does not open: " + error_text + "."
+            add("privacy_policy_missing", "fail", measured, fact)
+        else:
+            add("privacy_policy_missing", "pass", "privacy_link: present")
+
+    if privacy is None:
+        add("privacy_policy_unfinished", "not_checked", "Data missing or error")
+    else:
+        found = _as_bool(privacy.get("found"))
+        unfinished = _as_bool(privacy.get("looks_unfinished"))
+        problems = _as_list(privacy.get("problems"))
+        if found is None:
+            add("privacy_policy_unfinished", "not_checked", "Data missing or error")
+        elif found is False:
+            add("privacy_policy_unfinished", "pass", "found: false")
+        elif unfinished is None:
+            add("privacy_policy_unfinished", "not_checked", "Data missing or error")
+        elif unfinished:
+            items = []
+            if problems:
+                for entry in problems[:2]:
+                    quote = _clean(entry.get("quote")) if isinstance(entry, dict) else _clean(entry) if isinstance(entry, str) else ""
+                    problem = _clean(entry.get("problem")).rstrip(".") if isinstance(entry, dict) else ""
+                    if quote and problem:
+                        items.append('"' + quote + '" (' + problem + ")")
+                    elif quote:
+                        items.append('"' + quote + '"')
+                    elif problem:
+                        items.append(problem)
+            if items:
+                fact = "The privacy policy looks unfinished, for example " + ", ".join(items) + "."
+            else:
+                fact = "The privacy policy looks unfinished."
+            add("privacy_policy_unfinished", "fail", "looks_unfinished: true", fact)
+        else:
+            add("privacy_policy_unfinished", "pass", "looks_unfinished: false")
+
+    if shopper is None:
+        add("customer_journey", "not_checked", "Data missing or error")
+    else:
+        ran = _as_bool(shopper.get("ran"))
+        if ran is None:
+            add("customer_journey", "not_checked", "Data missing or error")
+        elif ran is False:
+            add("customer_journey", "pass", "ran: false")
+        else:
+            reached = _as_bool(shopper.get("reached_goal"))
+            if reached is None:
+                add("customer_journey", "not_checked", "Data missing or error")
+            elif reached:
+                add("customer_journey", "pass", "reached_goal: true")
+            else:
+                goal = _clean(shopper.get("goal")).rstrip(".")
+                steps_raw = shopper.get("steps_taken")
+                steps_text = _fmt_num(steps_raw) if _is_number(steps_raw) else "unknown"
+                stuck = _clean(shopper.get("stuck_reason")).rstrip(".")
+                goal_text = goal if goal else "the stated goal"
+                stuck_text = stuck if stuck else "no reason was recorded"
+                fact = 'The visitor did not reach the goal "' + goal_text + '" in ' + steps_text + " steps and stopped because " + stuck_text + "."
+                measured = "reached_goal: false, steps_taken: " + steps_text
+                add("customer_journey", "fail", measured, fact)
+
+    emails_obj = _nested(trust, "emails")
+    domains = _as_items(emails_obj.get("domains_without_mail")) if emails_obj is not None else None
+    if domains is None:
+        add("mail_domain_dead", "not_checked", "Data missing or error")
+    elif len(domains) > 0:
+        labels = [_item_label(item) for item in domains]
+        labels = [item for item in labels if item]
+        list_text = ", ".join(labels) if labels else "unknown domains"
+        add("mail_domain_dead", "fail", "domains_without_mail: " + str(len(domains)), "Mail is not set up for domains " + list_text + ".")
+    else:
+        add("mail_domain_dead", "pass", "domains_without_mail: 0")
+
+    if emails_obj is None or "consumer_mailbox" not in emails_obj:
+        add("consumer_mailbox", "not_checked", "Data missing or error")
+    else:
+        value = emails_obj.get("consumer_mailbox")
+        if _is_empty_value(value):
+            add("consumer_mailbox", "pass", "consumer_mailbox: empty")
+        else:
+            if isinstance(value, list):
+                labels = [_item_label(item) for item in value]
+                labels = [item for item in labels if item]
+                detail = ", ".join(labels)
+            elif isinstance(value, str):
+                detail = _clean(value)
+            elif isinstance(value, dict):
+                detail = _item_label(value)
+            elif isinstance(value, bool):
+                detail = ""
+            elif _is_number(value):
+                detail = _fmt_num(value)
+            else:
+                detail = ""
+            if detail:
+                fact = "A consumer mailbox is used for contact: " + detail + "."
+            else:
+                fact = "A consumer mailbox is used for contact."
+            add("consumer_mailbox", "fail", "consumer_mailbox: present", fact)
+
+    auth = _nested(trust, "email_auth")
+    if auth is None:
+        add("email_authentication", "not_checked", "Data missing or error")
+    else:
+        spf = _as_bool(auth.get("spf")) if "spf" in auth else None
+        dmarc_raw = auth.get("dmarc") if "dmarc" in auth else None
+        if isinstance(dmarc_raw, str):
+            dmarc_text = _clean(dmarc_raw).lower()
+        elif dmarc_raw is True:
+            dmarc_text = "true"
+        elif dmarc_raw is False:
+            dmarc_text = "false"
+        else:
+            dmarc_text = ""
+        dmarc_bad = dmarc_text in ("missing", "none") or dmarc_raw is False
+        spf_text = "true" if spf is True else "false" if spf is False else "unknown"
+        dmarc_display = dmarc_text if dmarc_text else "unknown"
+        measured = "spf: " + spf_text + ", dmarc: " + dmarc_display
+        if spf is False or dmarc_bad:
+            parts = []
+            if spf is False:
+                parts.append("SPF is false")
+            if dmarc_bad:
+                parts.append("DMARC is " + dmarc_display)
+            fact = "Email authentication is incomplete because " + " and ".join(parts) + "."
+            add("email_authentication", "fail", measured, fact)
+        elif spf is True and dmarc_raw is not None and dmarc_text not in ("", "missing", "none"):
+            add("email_authentication", "pass", measured)
+        else:
+            add("email_authentication", "not_checked", "Data missing or error")
+
+    if trust is None or "wordpress_users_exposed" not in trust:
+        add("user_list_exposed", "not_checked", "Data missing or error")
+    else:
+        exposed = _as_bool(trust.get("wordpress_users_exposed"))
+        if exposed is None:
+            add("user_list_exposed", "not_checked", "Data missing or error")
+        elif exposed:
+            add("user_list_exposed", "fail", "wordpress_users_exposed: true", "The WordPress user list is exposed.")
+        else:
+            add("user_list_exposed", "pass", "wordpress_users_exposed: false")
+
+    sec = _nested(trust, "security_headers")
+    missing_headers = _as_items(sec.get("missing")) if sec is not None else None
+    if missing_headers is None:
+        add("security_headers", "not_checked", "Data missing or error")
+    elif len(missing_headers) >= 3:
+        labels = [_item_label(item) for item in missing_headers]
+        labels = [item for item in labels if item]
+        list_text = ", ".join(labels) if labels else "unknown headers"
+        add("security_headers", "fail", "missing: " + str(len(missing_headers)), "Security headers are missing: " + list_text + ".")
+    else:
+        add("security_headers", "pass", "missing: " + str(len(missing_headers)))
+
+    cms = _nested(trust, "cms")
+    if cms is None or "version_disclosed" not in cms:
+        add("software_version_shown", "not_checked", "Data missing or error")
+    else:
+        value = cms.get("version_disclosed")
+        if _is_empty_value(value):
+            add("software_version_shown", "pass", "version_disclosed: empty")
+        else:
+            if isinstance(value, list):
+                labels = [_item_label(item) for item in value]
+                labels = [item for item in labels if item]
+                detail = ", ".join(labels)
+            elif isinstance(value, str):
+                detail = _clean(value)
+            elif isinstance(value, dict):
+                detail = _item_label(value)
+            elif isinstance(value, bool):
+                detail = ""
+            elif _is_number(value):
+                detail = _fmt_num(value)
+            else:
+                detail = ""
+            name = _clean(cms.get("name"))
+            if detail:
+                if name:
+                    fact = "The " + name + " version is shown on the site, for example " + detail + "."
+                else:
+                    fact = "The software version is shown on the site, for example " + detail + "."
+            elif name:
+                fact = "The " + name + " version is shown on the site."
+            else:
+                fact = "The software version is shown on the site."
+            add("software_version_shown", "fail", "version_disclosed: present", fact)
+
+    if browser is None or "mixed_content" not in browser:
+        add("mixed_content", "not_checked", "Data missing or error")
+    else:
+        raw = browser.get("mixed_content")
+        count = None
+        if isinstance(raw, bool):
+            count = 1 if raw else 0
+        elif _is_number(raw):
+            count = raw
+        elif _as_items(raw) is not None:
+            count = len(_as_items(raw))
+        if count is None:
+            add("mixed_content", "not_checked", "Data missing or error")
+        elif count > 0:
+            add("mixed_content", "fail", "mixed_content: " + _fmt_num(count), "Mixed content was loaded " + _fmt_num(count) + " times on the page.")
+        else:
+            add("mixed_content", "pass", "mixed_content: " + _fmt_num(count))
+
+    if browser is None or "layout_shift" not in browser:
+        add("layout_shift", "not_checked", "Data missing or error")
+    else:
+        raw = browser.get("layout_shift")
+        if not _is_number(raw):
+            add("layout_shift", "not_checked", "Data missing or error")
+        elif raw > 0.1:
+            add("layout_shift", "fail", "layout_shift: " + _fmt_num(raw), "The layout shift score was " + _fmt_num(raw) + " on the page.")
+        else:
+            add("layout_shift", "pass", "layout_shift: " + _fmt_num(raw))
+
+    if browser is None or "transfer_kb" not in browser:
+        add("page_weight", "not_checked", "Data missing or error")
+    else:
+        raw = browser.get("transfer_kb")
+        if not _is_number(raw):
+            add("page_weight", "not_checked", "Data missing or error")
+        elif raw > 3000:
+            add("page_weight", "fail", "transfer_kb: " + _fmt_num(raw), "The page transfer was " + _fmt_num(raw) + " KB.")
+        else:
+            add("page_weight", "pass", "transfer_kb: " + _fmt_num(raw))
+
+    if browser is None:
+        add("browser_errors", "not_checked", "Data missing or error")
+    else:
+        console_errors = _as_items(browser.get("console_errors")) if "console_errors" in browser else None
+        failed_requests = _as_items(browser.get("failed_requests")) if "failed_requests" in browser else None
+        if console_errors is None and failed_requests is None:
+            add("browser_errors", "not_checked", "Data missing or error")
+        elif (console_errors is not None and len(console_errors) > 0) or (failed_requests is not None and len(failed_requests) > 0):
+            c_count = len(console_errors) if console_errors else 0
+            f_count = len(failed_requests) if failed_requests else 0
+            measured = "console_errors: " + str(c_count) + ", failed_requests: " + str(f_count)
+            fact = "The browser recorded " + str(c_count) + " console errors and " + str(f_count) + " failed requests."
+            add("browser_errors", "fail", measured, fact)
+        else:
+            c_count = len(console_errors) if console_errors else 0
+            f_count = len(failed_requests) if failed_requests else 0
+            add("browser_errors", "pass", "console_errors: " + str(c_count) + ", failed_requests: " + str(f_count))
+
+    if seo is None or "meta_description" not in seo:
+        add("meta_description", "not_checked", "Data missing or error")
+    else:
+        raw = seo.get("meta_description")
+        present = None
+        if isinstance(raw, dict):
+            if raw.get("error") is None:
+                present = _as_bool(raw.get("present"))
+        elif isinstance(raw, bool):
+            present = raw
+        elif isinstance(raw, str):
+            present = True if _clean(raw) else False
+        if present is None:
+            add("meta_description", "not_checked", "Data missing or error")
+        elif present is False:
+            add("meta_description", "fail", "present: false", "The page has no meta description.")
+        else:
+            add("meta_description", "pass", "present: true")
+
+    if seo is None or "title" not in seo:
+        add("page_title", "not_checked", "Data missing or error")
+    else:
+        raw = seo.get("title")
+        length = None
+        if isinstance(raw, dict):
+            if raw.get("error") is None:
+                if _is_number(raw.get("length")):
+                    length = raw.get("length")
+                elif isinstance(raw.get("text"), str):
+                    length = len(raw.get("text"))
+        elif isinstance(raw, str):
+            length = len(raw)
+        if length is None:
+            add("page_title", "not_checked", "Data missing or error")
+        elif length < 10 or length > 70:
+            add("page_title", "fail", "length: " + _fmt_num(length), "The page title length is " + _fmt_num(length) + " characters.")
+        else:
+            add("page_title", "pass", "length: " + _fmt_num(length))
+
+    if seo is None or not _is_number(seo.get("h1_count")):
+        add("heading_structure", "not_checked", "Data missing or error")
+    else:
+        count = seo.get("h1_count")
+        if count != 1:
+            add("heading_structure", "fail", "h1_count: " + _fmt_num(count), "The page has " + _fmt_num(count) + " main headings.")
+        else:
+            add("heading_structure", "pass", "h1_count: " + _fmt_num(count))
+
+    sd = _nested(seo, "structured_data")
+    if sd is None or not _is_number(sd.get("blocks")):
+        add("structured_data", "not_checked", "Data missing or error")
+    else:
+        blocks = sd.get("blocks")
+        invalid = sd.get("invalid_blocks") if _is_number(sd.get("invalid_blocks")) else 0
+        measured = "blocks: " + _fmt_num(blocks) + ", invalid_blocks: " + _fmt_num(invalid)
+        if blocks == 0 or invalid > 0:
+            add("structured_data", "fail", measured, "Structured data has " + _fmt_num(blocks) + " blocks and " + _fmt_num(invalid) + " invalid blocks.")
+        else:
+            add("structured_data", "pass", measured)
+
+    robots_present = _as_bool(robots.get("present")) if robots is not None else None
+    sitemap_obj = _nested(seo, "sitemap")
+    sitemap_present = _as_bool(sitemap_obj.get("present")) if sitemap_obj is not None else None
+    robots_text = "true" if robots_present is True else "false" if robots_present is False else "unknown"
+    sitemap_text = "true" if sitemap_present is True else "false" if sitemap_present is False else "unknown"
+    measured = "robots_txt present: " + robots_text + ", sitemap present: " + sitemap_text
+    if robots_present is False or sitemap_present is False:
+        add("sitemap", "fail", measured, "The site is missing the robots file or the sitemap.")
+    elif robots_present is True and sitemap_present is True:
+        add("sitemap", "pass", measured)
+    else:
+        add("sitemap", "not_checked", "Data missing or error")
+
+    social = _nested(seo, "social_links")
+    to_home = _as_items(social.get("to_home_page")) if social is not None else None
+    if to_home is None:
+        add("social_links", "not_checked", "Data missing or error")
+    elif len(to_home) > 0:
+        labels = [_item_label(item) for item in to_home[:3]]
+        labels = [item for item in labels if item]
+        list_text = ", ".join(labels) if labels else "unknown links"
+        add("social_links", "fail", "to_home_page: " + str(len(to_home)), "Social links point to the home page: " + list_text + ".")
+    else:
+        add("social_links", "pass", "to_home_page: 0")
+
+    if browser is None:
+        add("unnamed_controls", "not_checked", "Data missing or error")
+    else:
+        keys = ("unnamed_links", "unnamed_buttons", "inputs_without_label", "duplicate_ids")
+        counts = {}
+        present_any = False
+        for key in keys:
+            if key in browser and _is_number(browser.get(key)):
+                counts[key] = browser.get(key)
+                present_any = True
+            else:
+                counts[key] = 0
+        if not present_any:
+            add("unnamed_controls", "not_checked", "Data missing or error")
+        else:
+            total = counts["unnamed_links"] + counts["unnamed_buttons"] + counts["inputs_without_label"] + counts["duplicate_ids"]
+            measured = "total: " + _fmt_num(total)
+            if total > 0:
+                fact = "Unnamed controls total " + _fmt_num(total) + ", with " + _fmt_num(counts["unnamed_links"]) + " unnamed links, " + _fmt_num(counts["unnamed_buttons"]) + " unnamed buttons, " + _fmt_num(counts["inputs_without_label"]) + " inputs without a label and " + _fmt_num(counts["duplicate_ids"]) + " duplicate ids."
+                add("unnamed_controls", "fail", measured, fact)
+            else:
+                add("unnamed_controls", "pass", measured)
+
+    issues = _as_list(content.get("issues")) if content is not None else None
+    if issues is None:
+        for check in ("content_placeholders", "content_missing_basics", "content_typos", "content_untranslated", "content_outdated"):
+            add(check, "not_checked", "Data missing or error")
+    else:
+        def selected(kinds):
+            result = []
+            for entry in issues:
+                if isinstance(entry, dict) and _clean(entry.get("kind")) in kinds:
+                    result.append(entry)
+            return result
+
+        def quotes(items, limit):
+            values = []
+            for entry in items[:limit]:
+                value = _clean(entry.get("quote")) or _clean(entry.get("problem"))
+                if value:
+                    values.append(value)
+            return values
+
+        chosen = selected(("placeholder", "template_leftover"))
+        if chosen:
+            values = quotes(chosen, 3)
+            if values:
+                fact = 'Placeholder text remains on the page, for example "' + '", "'.join(values) + '".'
+            else:
+                fact = "Placeholder text remains on the page."
+            add("content_placeholders", "fail", "issues: " + str(len(chosen)), fact)
+        else:
+            add("content_placeholders", "pass", "issues: 0")
+
+        chosen = selected(("missing_basic",))
+        if chosen:
+            values = []
+            for entry in chosen[:3]:
+                value = (_clean(entry.get("problem")) or _clean(entry.get("quote"))).rstrip(".")
+                if value:
+                    values.append(value)
+            if values:
+                fact = "Basic content is missing: " + "; ".join(values) + "."
+            else:
+                fact = "Basic content is missing."
+            add("content_missing_basics", "fail", "issues: " + str(len(chosen)), fact)
+        else:
+            add("content_missing_basics", "pass", "issues: 0")
+
+        chosen = selected(("typo",))
+        if chosen:
+            values = quotes(chosen, 3)
+            if values:
+                fact = 'Typos were found on the page, for example "' + '", "'.join(values) + '".'
+            else:
+                fact = "Typos were found on the page."
+            add("content_typos", "fail", "issues: " + str(len(chosen)), fact)
+        else:
+            add("content_typos", "pass", "issues: 0")
+
+        chosen = selected(("untranslated",))
+        if chosen:
+            values = quotes(chosen, 2)
+            if values:
+                fact = 'Untranslated text was found on the page, for example "' + '", "'.join(values) + '".'
+            else:
+                fact = "Untranslated text was found on the page."
+            add("content_untranslated", "fail", "issues: " + str(len(chosen)), fact)
+        else:
+            add("content_untranslated", "pass", "issues: 0")
+
+        chosen = selected(("outdated",))
+        if chosen:
+            values = quotes(chosen, 2)
+            if values:
+                fact = 'Outdated text was found on the page, for example "' + '", "'.join(values) + '".'
+            else:
+                fact = "Outdated text was found on the page."
+            add("content_outdated", "fail", "issues: " + str(len(chosen)), fact)
+        else:
+            add("content_outdated", "pass", "issues: 0")
+
+    return {"findings": findings, "checklist": checklist, "passed": passed, "not_checked": not_checked}
+
+
+def build_extra_findings(facts):
+    try:
+        return _build_impl(facts)
+    except Exception:
+        try:
+            return _empty_result()
+        except Exception:
+            return {"findings": [], "checklist": [], "passed": [], "not_checked": []}
+
+
+def _rank(severity):
+    try:
+        if severity == "SUPER_HIGH":
+            return 0
+        if severity == "MEDIUM":
+            return 1
+        if severity == "LOW":
+            return 2
+        return 3
+    except Exception:
+        return 3
+
+
+def _with_category(entry):
+    try:
+        if not isinstance(entry, dict):
+            return entry
+        copied = dict(entry)
+        category = copied.get("category")
+        if category is None or (isinstance(category, str) and _clean(category) == ""):
+            copied["category"] = "General"
+        return copied
+    except Exception:
+        return entry
+
+
+def _money(value):
+    try:
+        if _is_number(value):
+            return "$" + format(int(round(float(value))), ",")
+        return "$0"
+    except Exception:
+        return "$0"
+
+
+def _normalize_total(value):
+    try:
+        if isinstance(value, float) and value.is_integer():
+            return int(value)
+        return value
+    except Exception:
+        return value
+
+
+def _merge_impl(base, extra, rebuild_low_usd, rebuild_high_usd):
+    if not isinstance(base, dict):
+        base = {}
+    if not isinstance(extra, dict):
+        extra = {}
+    combined = []
+    for entry in (_as_list(base.get("findings")) or []) + (_as_list(extra.get("findings")) or []):
+        if isinstance(entry, dict):
+            combined.append(_with_category(entry))
+    sorted_findings = sorted(combined, key=lambda item: _rank(item.get("severity")))
+    checklist = []
+    for entry in (_as_list(base.get("checklist")) or []) + (_as_list(extra.get("checklist")) or []):
+        if isinstance(entry, dict):
+            checklist.append(_with_category(entry))
+    passed = []
+    for source in (base, extra):
+        passed.extend(_as_list(source.get("passed")) or [])
+    not_checked = []
+    seen = set()
+    for source in (base, extra):
+        for entry in _as_list(source.get("not_checked")) or []:
+            if isinstance(entry, dict) and "check" in entry:
+                key = entry.get("check")
+                try:
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                except Exception:
+                    pass
+                not_checked.append(dict(entry))
+            elif isinstance(entry, dict):
+                not_checked.append(dict(entry))
+            else:
+                not_checked.append(entry)
+    total_low = 0
+    total_high = 0
+    for entry in sorted_findings:
+        low = entry.get("cost_low_usd")
+        high = entry.get("cost_high_usd")
+        if _is_number(low):
+            total_low = total_low + low
+        if _is_number(high):
+            total_high = total_high + high
+    total_low = _normalize_total(total_low)
+    total_high = _normalize_total(total_high)
+    if _is_number(rebuild_low_usd):
+        rebuild_low = rebuild_low_usd
+    elif _is_number(base.get("rebuild_low_usd")):
+        rebuild_low = base.get("rebuild_low_usd")
+    else:
+        rebuild_low = 1500
+    if _is_number(rebuild_high_usd):
+        rebuild_high = rebuild_high_usd
+    elif _is_number(base.get("rebuild_high_usd")):
+        rebuild_high = base.get("rebuild_high_usd")
+    else:
+        rebuild_high = 5000
+    recommendation = "rebuild" if total_low >= rebuild_low else "repair"
+    if recommendation == "rebuild":
+        reason = "A rebuild is recommended because fixing everything would cost about " + _money(total_low) + " to " + _money(total_high) + ", which is as much as a rebuild at " + _money(rebuild_low) + " to " + _money(rebuild_high) + "."
+    else:
+        reason = "Repair is recommended because fixing everything costs about " + _money(total_low) + " to " + _money(total_high) + ", which is less than a rebuild at " + _money(rebuild_low) + " to " + _money(rebuild_high) + "."
+    result = dict(base)
+    result["findings"] = sorted_findings
+    result["passed"] = passed
+    result["not_checked"] = not_checked
+    result["checklist"] = checklist
+    result["repair_total_low_usd"] = total_low
+    result["repair_total_high_usd"] = total_high
+    result["rebuild_low_usd"] = rebuild_low
+    result["rebuild_high_usd"] = rebuild_high
+    result["recommendation"] = recommendation
+    result["recommendation_reason"] = reason
+    return result
+
+
+def merge_findings(base, extra, rebuild_low_usd=1500, rebuild_high_usd=5000):
+    try:
+        return _merge_impl(base, extra, rebuild_low_usd, rebuild_high_usd)
+    except Exception:
+        try:
+            low = rebuild_low_usd if _is_number(rebuild_low_usd) else 1500
+            high = rebuild_high_usd if _is_number(rebuild_high_usd) else 5000
+            reason = "Repair is recommended because fixing everything costs about $0 to $0, which is less than a rebuild at " + _money(low) + " to " + _money(high) + "."
+            return {"findings": [], "passed": [], "not_checked": [], "checklist": [], "repair_total_low_usd": 0, "repair_total_high_usd": 0, "rebuild_low_usd": low, "rebuild_high_usd": high, "recommendation": "repair", "recommendation_reason": reason}
+        except Exception:
+            return {"findings": [], "passed": [], "not_checked": [], "checklist": [], "repair_total_low_usd": 0, "repair_total_high_usd": 0, "rebuild_low_usd": 1500, "rebuild_high_usd": 5000, "recommendation": "repair", "recommendation_reason": "Repair is recommended because fixing everything costs about $0 to $0, which is less than a rebuild at $1,500 to $5,000."}

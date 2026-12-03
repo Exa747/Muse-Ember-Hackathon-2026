@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T02:07:31.197751+00:00",
+  "purpose": "fixcode_content_missing_basics",
+  "audit_id": "20261202-210704-22907d",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: content_missing_basics\nMeasured fact: Basic content is missing: Add a phone number and other contact details, as customers have no way to call despite the call-today message; Add opening hours, as customers cannot tell when the business is open.\nSite address: http://127.0.0.1:5055/demo-broken/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"html\", \"code\": \"<footer>\\n  <h2>Contact Us</h2>\\n  <p>Call today: <a href=\\\"tel:+15551234567\\\">(555) 123-4567</a></p>\\n  <p>Email: <a href=\\\"mailto:info@example.com\\\">info@example.com</a></p>\\n  <p>Address: 123 Main Street</p>\\n  <h2>Opening Hours</h2>\\n  <ul>\\n    <li>Monday-Friday: 9:00 AM - 5:00 PM</li>\\n    <li>Saturday: 10:00 AM - 2:00 PM</li>\\n    <li>Sunday: Closed</li>\\n  </ul>\\n</footer>\", \"where\": \"Add this contact and opening-hours block to the body or footer of the main page.\"}",
+  "prompt_tokens": 196,
+  "completion_tokens": 711,
+  "elapsed_seconds": 2.12,
+  "estimated_cost_usd": 0.000375,
+  "http_status": 200,
+  "error": null
+}
