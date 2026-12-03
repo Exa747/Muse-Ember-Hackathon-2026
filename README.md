@@ -1,8 +1,6 @@
 # Website QA Auditor Lite
 
-Paste a website URL into a local web page and get a plain-language QA report for a non-technical small-business owner, in English and Spanish.
-
-Solo entry for the Muse Ember Hackathon, prize track: Scale the Real World.
+A solo entry for the Muse Ember Hackathon, prize track: Scale the Real World. Paste a website URL into a local web page and get a plain-language QA report for a non-technical small-business owner, in English and Spanish, with how to fix each problem, an expandable technical detail, a rough cost range per fix, and a repair-or-rebuild recommendation.
 
 ## The rule
 
@@ -10,94 +8,94 @@ Code measures, Muse Ember judges and summarizes. Ember never invents findings; e
 
 ## How it works
 
+1. Code runs the measurements listed below, with no AI.
+2. Ember looks at each of the 6 screenshots in 6 parallel calls and returns a structured judgment.
+3. All at the same time, 2 calls write the owner report in English and Spanish from the measured facts, and one call per finding writes a ready-to-paste code fix as a senior web developer would.
+4. Finally, 2 calls fact-check both reports against the measured facts and list any unsupported claim.
+5. On the demo page that is 18 Ember calls per audit: 6 looking, 2 writing, 8 fixing, 2 checking.
+
 The interface is styled as a printed inspection report.
 
-1. Code measures the site with no AI.
-2. Ember looks at each of the 6 screenshots like a human web designer and a customer, in 6 parallel calls, and returns a structured judgment.
-3. All at the same time, 2 calls write the owner report in English and Spanish from the measured facts, and one call per finding writes a ready-to-paste code fix as a senior web developer would. The report includes how to fix each problem, an expandable technical detail, a rough cost range per fix, and a repair-or-rebuild recommendation.
-4. Finally, 2 calls fact-check both reports against the measured facts and list any unsupported claim.
+Files in this repository:
 
-On the demo page that is 18 Ember calls per audit: 6 looking, 2 writing, 8 fixing, 2 checking.
+- app.py - local web interface
+- pipeline.py - runs one audit
+- checks_http.py, checks_render.py, pagespeed.py - measurement
+- findings.py - severity and cost rules
+- vision.py - Ember looks at screenshots
+- report.py - Ember writes the report
+- fixes.py - Ember writes a code fix per finding
+- verify.py - Ember fact-checks the report
+- botwall.py - detects a bot wall or human check
+- url_guard.py - refuses local and private addresses
+- ember_client.py - the only place that calls Ember; writes the trace
+- demo_sites/broken/index.html - a deliberately flawed test page
 
 ## What code measures
 
-Code measures, with no AI:
+No AI is used for these measurements:
 
 - HTTPS, certificate and redirects
 - Up to 40 links checked for dead links
 - Contact or quote path: phone link, email link, form, contact words in English and Spanish
 - Google PageSpeed mobile score
-- Rendering in headless Chromium at 6 screen sizes: phones 360x800, 390x844, 414x896; desktops 1366x768, 1536x864, 1920x1080, with horizontal overflow, elements wider than the screen, tiny text, tiny tap targets, viewport meta tag, images without alt text
+- Rendering in headless Chromium at 6 screen sizes: phones 360x800, 390x844, 414x896; desktops 1366x768, 1536x864, 1920x1080, checked for horizontal overflow, elements wider than the screen, tiny text, tiny tap targets, viewport meta tag, images without alt text
+
+The report also lists all 12 requirements of a sound website with pass, fail or not checked and the measured value, not only the failures.
 
 ## What Ember judges
 
 Ember looks at each of the 6 screenshots like a human web designer and a customer, in 6 parallel calls, and returns a structured judgment: looks broken or not, quality score 1 to 10, first impression, visible issues.
 
-Then, all at the same time, 2 calls write the owner report in English and Spanish from the measured facts and one call per finding writes a ready-to-paste code fix as a senior web developer would.
+A page can have valid CSS and still look broken or cheap; only looking at the rendered screen finds that. Eighteen model calls per site, most of them in parallel, only makes sense at Ember's price and speed.
 
-Finally, 2 calls fact-check both reports against the measured facts and list any unsupported claim.
+The runtime model is muse-ember-1.0 only, through the Meta Model API Responses endpoint https://api.meta.ai/v1/responses . No other AI model runs in the app.
 
-Why Ember: a page can have valid CSS and still look broken or cheap; only looking at the rendered screen finds that. Eighteen model calls per site, most of them in parallel, only makes sense at Ember's price and speed.
+Bot wall: when a site answers with a bot wall or human check, code detects it, the report says so, and Ember does not judge the screenshots.
 
 ## Measured numbers
 
 Measured run on Dec 2, 2026 against the built-in flawed demo page:
 
-- 25.0 seconds end to end
+- 21.8 seconds end to end
 - 18 Ember calls
-- 0.0154 USD of Ember tokens
+- 0.014173 USD of Ember tokens
 - 8 findings
 - A code fix written for all 8
 - The fact-check found 0 unsupported claims in both languages
 
-Prices used: 0.10 USD per million input tokens, 0.50 USD per million output tokens.
+An earlier run of the same page took 25.0 seconds. Prices used: 0.10 USD per million input tokens, 0.50 USD per million output tokens.
 
 ## Run it
 
-Requires Python 3.11 or newer.
+Requirements: Python 3.11 or newer.
 
     pip install -r requirements.txt
-
     python -m playwright install chromium
-
-Copy .env.example to .env and paste your Meta Model API key as MODEL_API_KEY.
-
+    copy .env.example to .env and paste your Meta Model API key as MODEL_API_KEY
     python app.py
 
-Open http://127.0.0.1:5055 .
+Then open http://127.0.0.1:5055 .
 
 The key is read only from the environment or .env; .env is in .gitignore.
 
-## Trace and proof of Ember usage
+Safety: the app refuses addresses that are not http or https and addresses on private or local networks, and answers only requests made to 127.0.0.1:5055. Fix code written by Ember should be reviewed before use.
 
-Runtime model: muse-ember-1.0 only, through the Meta Model API Responses endpoint https://api.meta.ai/v1/responses . No other AI model runs in the app.
+## Trace and proof of Ember usage
 
 - traces/build/ has one JSON file per build call (full prompt, full reply, tokens, seconds, cost).
 - traces/runtime/ has one JSON file per runtime call.
 - traces/ledger.jsonl has one line per call; the sum of estimated_cost_usd is the total spent.
 
+Build spend: the whole build and all test audits cost about 0.30 USD of the 10 USD credit, across 186 Ember calls, per traces/ledger.jsonl at the time of writing.
+
 ## How this was built
 
 Every file in this repository was generated by muse-ember-1.0 from small written specifications, sent in parallel by an orchestration script that is not part of the app. The orchestration and the specifications were prepared by the participant with an AI coding assistant; that assistant wrote no file in this repository. Every build prompt and reply is in traces/build/.
 
-Files:
-
-- app.py (local web interface)
-- pipeline.py (runs one audit)
-- checks_http.py, checks_render.py, pagespeed.py (measurement)
-- findings.py (severity and cost rules)
-- vision.py (Ember looks at screenshots)
-- report.py (Ember writes the report)
-- fixes.py (Ember writes a code fix per finding)
-- verify.py (Ember fact-checks the report)
-- url_guard.py (refuses local and private addresses)
-- ember_client.py (the only place that calls Ember; writes the trace)
-- demo_sites/broken/index.html (a deliberately flawed test page)
-
 ## Limits
 
 - Local tool, binds to 127.0.0.1 only.
-- The app refuses addresses that are not http or https and addresses on private or local networks, and answers only requests made to 127.0.0.1:5055.
 - Cost ranges are rough estimates set in findings.py and are not quotes.
 - PageSpeed can time out or be rate limited, in which case the report says it was not checked.
 - Screenshots show the first screen only.
