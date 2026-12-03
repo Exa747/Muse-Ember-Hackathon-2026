@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/_extest\\shopper_step_3.png"
+    "runs/_extest/shopper_step_3.png"
   ],
   "response_text": "",
   "prompt_tokens": 7769,

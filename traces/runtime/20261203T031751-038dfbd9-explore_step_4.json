@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/_extest\\shopper_step_4.png"
+    "runs/_extest/shopper_step_4.png"
   ],
   "response_text": "Contact email and phone are confirmed — now opening his curriculum for the detailed work history.",
   "prompt_tokens": 10109,

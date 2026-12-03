@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/_extest\\shopper_step_2.png"
+    "runs/_extest/shopper_step_2.png"
   ],
   "response_text": "The footer has no number either, so I'll check the Services section next.",
   "prompt_tokens": 5485,

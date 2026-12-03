@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/_extest\\shopper_step_3.png"
+    "runs/_extest/shopper_step_3.png"
   ],
   "response_text": "Services is just an anchor to the same page, so I'll now open the old services page for any contact info.",
   "prompt_tokens": 7942,

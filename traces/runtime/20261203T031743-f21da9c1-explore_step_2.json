@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/_extest\\shopper_step_2.png"
+    "runs/_extest/shopper_step_2.png"
   ],
   "response_text": "Work section clarifies his two business lines — continuing down to the personal work and contact info.",
   "prompt_tokens": 5397,

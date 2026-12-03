@@ -6,7 +6,7 @@
   "reasoning_effort": "low",
   "prompt": null,
   "image_files": [
-    "runs/_extest\\shopper_step_4.png"
+    "runs/_extest/shopper_step_4.png"
   ],
   "response_text": "That link is a dead end — I'll go back and check the promo page.",
   "prompt_tokens": 10168,
