@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T01:50:27.981725+00:00",
+  "purpose": "fixcode_visual_glitch",
+  "audit_id": "20261202-205015-1518b1",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_glitch\nMeasured fact: 6 screen size(s) look broken: phone_360x800, phone_390x844, phone_414x896, desktop_1366x768, desktop_1536x864, desktop_1920x1080, with issues including Yellow banner overlaps and cuts off the business name at the top., Text on the right edge is cut off and spilling off the screen., Body text is extremely small and low-contrast, making it unreadable on a phone..\nSite address: http://127.0.0.1:5055/demo-broken/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"html,body{overflow-x:hidden;max-width:100%;}\\n*{box-sizing:border-box;}\\nbody{font-size:16px;line-height:1.5;color:#1f2937;}\\np,li,span,div,a{word-wrap:break-word;overflow-wrap:break-word;}\\na{color:#0b3d91;}\\nimg,video,iframe{max-width:100%;height:auto;}\\nheader,[class*=\\\"banner\\\"],[class*=\\\"hero\\\"],[class*=\\\"top-bar\\\"]{position:relative;z-index:1;white-space:normal;word-break:break-word;padding-top:1rem;padding-bottom:1rem;}\\nh1,h2,h3{white-space:normal;word-break:break-word;}\\n@media (max-width:768px){body{font-size:16px;color:#111827;}p,li{font-size:1rem;color:#111827;}}\", \"where\": \"Add this to the main stylesheet.\"}",
+  "prompt_tokens": 251,
+  "completion_tokens": 839,
+  "elapsed_seconds": 2.75,
+  "estimated_cost_usd": 0.000445,
+  "http_status": 200,
+  "error": null
+}

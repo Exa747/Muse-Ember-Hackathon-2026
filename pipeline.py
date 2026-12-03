@@ -16,6 +16,7 @@ from report import write_report
 from fixes import write_fix_patches
 from verify import verify_report
 from botwall import check_bot_wall
+from evidence import capture_evidence
 
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
@@ -31,6 +32,7 @@ def run_audit(url, pagespeed_timeout=40):
     _step_seconds = {"measure": 0.0, "vision": 0.0, "report": 0.0, "verify": 0.0}
     _visual = []
     _fix_code = {}
+    _evidence = {}
     _verify_default = {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}
     _verification = {"en": dict(_verify_default), "es": dict(_verify_default)}
     try:
@@ -155,6 +157,7 @@ def run_audit(url, pagespeed_timeout=40):
         _rep_en = {"error": "not available"}
         _rep_es = {"error": "not available"}
         _fix_result = {}
+        _evidence_result = {}
         _findings_list = []
         try:
             _fl = facts.get("findings")
@@ -162,10 +165,38 @@ def run_audit(url, pagespeed_timeout=40):
                 _findings_list = _fl
         except Exception:
             _findings_list = []
-        with ThreadPoolExecutor(max_workers=3) as _executor2:
+        _dead_links = []
+        try:
+            _links_obj = facts.get("links") if isinstance(facts, dict) else None
+            _dead_entries = []
+            if isinstance(_links_obj, dict):
+                for _lk in ("dead", "dead_links", "broken", "broken_links", "dead_urls", "broken_urls"):
+                    _lv = _links_obj.get(_lk)
+                    if isinstance(_lv, list) and _lv:
+                        _dead_entries = _lv
+                        break
+                if not _dead_entries:
+                    _lv = _links_obj.get("links")
+                    if isinstance(_lv, list):
+                        for _e in _lv:
+                            if isinstance(_e, dict) and (_e.get("dead") is True or _e.get("broken") is True or (isinstance(_e.get("status"), int) and not isinstance(_e.get("status"), bool) and _e.get("status") >= 400) or (isinstance(_e.get("status_code"), int) and not isinstance(_e.get("status_code"), bool) and _e.get("status_code") >= 400)):
+                                _dead_entries.append(_e)
+            elif isinstance(_links_obj, list):
+                _dead_entries = _links_obj
+            for _entry in _dead_entries:
+                if isinstance(_entry, dict):
+                    _u = _entry.get("url")
+                    if _u:
+                        _dead_links.append(_u)
+                elif isinstance(_entry, str) and _entry:
+                    _dead_links.append(_entry)
+        except Exception:
+            _dead_links = []
+        with ThreadPoolExecutor(max_workers=4) as _executor2:
             _fut_en = _executor2.submit(write_report, facts, "en", audit_id)
             _fut_es = _executor2.submit(write_report, facts, "es", audit_id)
             _fut_fix = _executor2.submit(write_fix_patches, _findings_list, url, audit_id)
+            _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links)
             try:
                 _rep_en = _fut_en.result()
             except Exception as _exc:
@@ -178,9 +209,16 @@ def run_audit(url, pagespeed_timeout=40):
                 _fix_result = _fut_fix.result()
             except Exception:
                 _fix_result = {}
+            try:
+                _evidence_result = _fut_evidence.result()
+            except Exception:
+                _evidence_result = {}
         if not isinstance(_fix_result, dict):
             _fix_result = {}
+        if not isinstance(_evidence_result, dict):
+            _evidence_result = {}
         _fix_code = _fix_result
+        _evidence = _evidence_result
         _reports = {"en": _rep_en, "es": _rep_es}
         reports = _reports
         _step_seconds["report"] = float(time.perf_counter() - _report_start)
@@ -278,6 +316,7 @@ def run_audit(url, pagespeed_timeout=40):
             "facts": facts,
             "reports": reports,
             "fix_code": _fix_code,
+            "evidence": _evidence,
             "verification": _verification,
         }
         try:
@@ -305,6 +344,8 @@ def run_audit(url, pagespeed_timeout=40):
                 _reports = {"en": {"error": str(_exc)}, "es": {"error": str(_exc)}}
             if not isinstance(_fix_code, dict):
                 _fix_code = {}
+            if not isinstance(_evidence, dict):
+                _evidence = {}
             if not isinstance(_verification, dict) or "en" not in _verification or "es" not in _verification:
                 _verification = {"en": dict(_verify_default), "es": dict(_verify_default)}
             _ok_count = 0
@@ -367,6 +408,7 @@ def run_audit(url, pagespeed_timeout=40):
                 "facts": _facts,
                 "reports": _reports,
                 "fix_code": _fix_code,
+                "evidence": _evidence,
                 "verification": _verification,
             }
             try:
@@ -391,6 +433,7 @@ def run_audit(url, pagespeed_timeout=40):
                 "facts": {},
                 "reports": {"en": {"error": "not available"}, "es": {"error": "not available"}},
                 "fix_code": {},
+                "evidence": _evidence if isinstance(_evidence, dict) else {},
                 "verification": {"en": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}, "es": {"ok": False, "faithful": False, "checked_claims": 0, "violations": [], "estimated_cost_usd": 0.0, "seconds": 0.0, "elapsed_seconds": 0.0}},
             }
 

@@ -34,12 +34,14 @@ def _check_host_and_origin():
 
 CSS = """
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { font-family: Georgia, "Times New Roman", Times, serif; background: #f7f2e7; color: #171713; margin: 0; padding: 0; line-height: 1.6; font-size: 17px; }
+html { scroll-behavior: smooth; overflow-x: hidden; }
+body { font-family: Georgia, "Times New Roman", Times, serif; background: #f7f2e7; color: #171713; margin: 0; padding: 0; line-height: 1.6; font-size: 17px; overflow-x: hidden; }
 .container { max-width: 1180px; margin: 0 auto; padding: 0 32px 72px; }
 a { color: #171713; }
 a:hover { color: #b91c1c; }
 .mono, input, code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace; }
+img { max-width: 100%; }
+pre { max-width: 100%; }
 .site-header { border-top: 1px solid #171713; margin-top: 18px; padding-top: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
 .nameplate { font-family: Georgia, "Times New Roman", Times, serif; font-size: 34px; font-weight: 700; letter-spacing: -0.5px; line-height: 1; }
 .inspector { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; }
@@ -90,7 +92,7 @@ a:hover { color: #b91c1c; }
 .stat-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-top: 10px; color: #57534a; }
 .step-labels { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; padding: 10px 0; border-bottom: 1px solid #d8d0bf; }
 .verdict-band { border-top: 3px solid #171713; border-bottom: 3px solid #171713; padding: 34px 0 30px; margin-top: 6px; }
-.verdict-text { font-family: Georgia, "Times New Roman", Times, serif; font-size: 42px; font-weight: 700; line-height: 1.2; letter-spacing: -0.5px; margin: 0; }
+.verdict-text { font-family: Georgia, "Times New Roman", Times, serif; font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.5px; margin: 0; }
 .verify-banner { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; margin-top: 14px; }
 .verify-line { color: #171713; }
 .verify-green { color: #166534; }
@@ -105,6 +107,11 @@ a:hover { color: #b91c1c; }
 .estimate-value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 22px; }
 .rec-explain { font-size: 18px; max-width: 820px; margin: 22px 0 0; }
 .finding-item { display: grid; grid-template-columns: 88px 1fr; gap: 24px; border-top: 1px solid #171713; padding: 26px 0; }
+.finding-item.has-evidence { grid-template-columns: 88px 1fr 260px; }
+.evidence-box { width: 260px; max-width: 260px; border: 1px solid #171713; padding: 10px; box-sizing: border-box; }
+.evidence-label { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+.evidence-img { width: 100%; display: block; border: 1px solid #171713; cursor: zoom-in; background: #efe8d8; }
+.evidence-caption { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; margin: 8px 0 0; overflow-wrap: break-word; }
 .finding-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 34px; line-height: 1; }
 .sev-line { display: flex; align-items: center; gap: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
 .sev-square { width: 10px; height: 10px; display: inline-block; flex: none; }
@@ -118,8 +125,11 @@ a:hover { color: #b91c1c; }
 .finding-foot { text-align: right; }
 .cost-chip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
 details { margin: 16px 0 0; }
+.details-anim { overflow: hidden; transition: height 200ms ease, opacity 200ms ease; }
 summary { cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; list-style: none; display: inline-block; }
 summary:hover { color: #b91c1c; }
+summary::before { content: "+"; margin-right: 8px; font-weight: 700; text-decoration: none; display: inline-block; }
+details[open] > summary::before { content: "-"; margin-right: 8px; font-weight: 700; text-decoration: none; }
 summary::-webkit-details-marker { display: none; }
 .mono-fact { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; background: #efe8d8; border: 1px solid #d8d0bf; padding: 12px; overflow-wrap: break-word; }
 .fix-code-wrap { margin: 18px 0 8px; }
@@ -127,7 +137,8 @@ summary::-webkit-details-marker { display: none; }
 .review-note { color: #57534a; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1px; margin-left: 10px; }
 .fix-lang-tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; margin-left: 10px; color: #57534a; }
 .fix-where { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; margin: 8px 0 10px; }
-.fix-code-block { background: #efe8d8; color: #171713; padding: 16px; border: 1px solid #171713; border-radius: 0; overflow: auto; white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; margin: 0; }
+.fix-code-block { background: #efe8d8; color: #171713; padding: 16px; border: 1px solid #171713; border-radius: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; margin: 0; max-width: 100%; }
+.fix-code-block-wrap { max-width: 100%; }
 .copy-btn { margin-top: 10px; background: transparent; border: 0; border-radius: 0; padding: 0; color: #171713; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .copy-btn:hover { color: #b91c1c; }
 .first-fix { border-top: 3px solid #b91c1c; padding-top: 18px; }
@@ -158,8 +169,10 @@ summary::-webkit-details-marker { display: none; }
 .issue-where { display: block; color: #57534a; font-size: 13px; }
 .not-checked-list { display: block; }
 .muted-chip { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; padding: 10px 0; border-top: 1px solid #d8d0bf; }
-.raw-panel pre { background: #efe8d8; color: #171713; padding: 18px; border: 1px solid #171713; border-radius: 0; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; }
+.raw-panel pre { background: #efe8d8; color: #171713; padding: 18px; border: 1px solid #171713; border-radius: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; max-width: 100%; }
 .raw-panel a { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.run-details { border-top: 1px solid #171713; margin-top: 48px; padding-top: 14px; }
+.run-details > summary { font-size: 13px; }
 .bot-wall { border-top: 4px solid #b91c1c; margin-top: 24px; padding-top: 14px; }
 .bot-wall-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: #b91c1c; font-weight: 700; margin: 0 0 8px; }
 .bot-wall-text { font-size: 17px; margin: 0 0 6px; }
@@ -194,9 +207,54 @@ footer p { margin: 0; }
 .stat-tile:first-child { border-top: 0; }
 .rec-layout { flex-direction: column; gap: 28px; }
 .finding-item { grid-template-columns: 1fr; gap: 10px; }
+.finding-item.has-evidence { grid-template-columns: 1fr; }
 .rec-badge { transform: rotate(-2deg); }
 .checklist-row { grid-template-columns: 1fr; gap: 4px; }
 .checklist-measured { text-align: left; }
+}
+@media (max-width: 699px) {
+.container { padding: 0 18px 56px; max-width: 100%; }
+body { font-size: 16px; }
+.hero-title { font-size: 28px; }
+.verdict-text { font-size: 22px; }
+.section-title { font-size: 22px; }
+.finding-title { font-size: 20px; }
+.report-title { font-size: 20px; word-break: break-word; overflow-wrap: anywhere; }
+.nameplate { font-size: 26px; }
+.rec-explain { font-size: 16px; }
+.finding-plain { font-size: 16px; }
+.first-fix p { font-size: 16px; }
+.bot-wall-text { font-size: 16px; }
+.hero-sub { font-size: 16px; }
+.stats-grid { grid-template-columns: 1fr; }
+.stat-tile { border-left: 0; border-top: 1px solid #171713; padding-left: 0; }
+.stat-tile:first-child { border-top: 0; }
+.estimate-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+.step-labels { flex-direction: column; gap: 4px; }
+.shot-grid-phones { grid-template-columns: 1fr; }
+.shot-grid-desktops { grid-template-columns: 1fr; }
+.fine-grid { grid-template-columns: 1fr; }
+.finding-item { grid-template-columns: auto 1fr; gap: 10px 12px; }
+.finding-item.has-evidence { grid-template-columns: auto 1fr; }
+.finding-item.has-evidence .evidence-box { grid-column: 1 / -1; width: 100%; max-width: 100%; }
+.finding-num { font-size: 20px; }
+.finding-foot { text-align: left; margin-top: 8px; }
+.evidence-box { width: 100%; max-width: 100%; }
+.checklist-row { grid-template-columns: auto 1fr; grid-template-areas: "status label" "measured measured"; gap: 4px 12px; }
+.checklist-status { grid-area: status; }
+.checklist-label { grid-area: label; }
+.checklist-measured { grid-area: measured; text-align: left; }
+summary { min-height: 44px; display: flex; align-items: center; padding: 10px 0; box-sizing: border-box; }
+.copy-btn { min-height: 44px; padding: 12px 0; }
+.lang-switch button { min-height: 44px; padding: 12px 0; }
+.btn-primary { min-height: 44px; }
+.btn-secondary { min-height: 44px; display: inline-flex; align-items: center; }
+.new-audit { min-height: 44px; display: inline-flex; align-items: center; }
+button { min-height: 44px; }
+.report-meta a { min-height: 44px; display: inline-flex; align-items: center; }
+.raw-panel a { min-height: 44px; display: inline-flex; align-items: center; }
+.fix-code-block { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; overflow: hidden; }
+.raw-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; overflow: hidden; }
 }
 """
 
@@ -297,26 +355,11 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% endif %}
 <div class="lang-switch">
 <button type="button" id="btn-en" class="active" onclick="showLang('en')">English</button>
-<button type="button" id="btn-es" onclick="showLang('es')">Espanol</button>
+<button type="button" id="btn-es" onclick="showLang('es')">ESPA&Ntilde;OL</button>
 </div>
-<div class="stats-grid">
-<div class="stat-tile"><div class="stat-num">{{ "%.2f"|format(elapsed_seconds) }}</div><div class="stat-label">Total seconds</div></div>
-<div class="stat-tile"><div class="stat-num">${{ "%.4f"|format(ember_cost_usd) }}</div><div class="stat-label">Ember cost in USD</div></div>
-<div class="stat-tile"><div class="stat-num">{{ ember_calls }}</div><div class="stat-label">Ember calls</div></div>
-<div class="stat-tile"><div class="stat-num stat-num-model">{{ model }}</div><div class="stat-label">Model</div></div>
-</div>
-<div class="step-labels"><span>Measure: {{ "%.2f"|format(step_measure) }} seconds</span><span>Vision: {{ "%.2f"|format(step_vision) }} seconds</span><span>Report: {{ "%.2f"|format(step_report) }} seconds</span>{% if has_step_verify %}<span>Verify: {{ "%.2f"|format(step_verify) }} seconds</span>{% endif %}</div>
 <div id="report-en">
 <div class="section-label">Verdict</div>
-<div class="verdict-band"><p class="verdict-text">&ldquo;{{ reports.en.verdict }}&rdquo;</p></div>
-{% set ver_en = verification.get("en") if verification is defined and verification else none %}
-{% if ver_en and ver_en.get("ok") %}
-{% if ver_en.get("faithful") %}
-<div class="verify-banner"><span class="verify-line verify-green">&#10003; Fact-checked by Ember: {{ ver_en.get("checked_claims", 0) }} claims checked, 0 unsupported</span></div>
-{% else %}
-<div class="verify-banner"><span class="verify-line verify-amber">&#10003; Fact-check by Ember: {{ (ver_en.get("violations") or []) | length }} claims flagged</span><details class="verify-details"><summary>Violations</summary><ul>{% for violation in (ver_en.get("violations") or []) %}<li>{{ violation }}</li>{% endfor %}</ul></details></div>
-{% endif %}
-{% endif %}
+<div class="verdict-band"><p class="verdict-text">{{ reports.en.verdict }}</p></div>
 <div class="section-label">Recommendation</div>
 <h3 class="section-title">Repair or rebuild</h3>
 <div class="rec-layout">
@@ -333,7 +376,8 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Critical" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Important" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Minor" %}{% set sev_class = "minor" %}{% endif %}
 {% set check_name = finding.check if finding.check is defined and finding.check else "" %}
 {% set fix_entry = fix_code.get(check_name) if fix_code is defined and fix_code and check_name else none %}
-<div class="finding-item sev-{{ sev_class }}">
+{% set ev_entry = evidence.get(check_name) if evidence is defined and evidence and check_name and evidence.get(check_name) else none %}
+<div class="finding-item sev-{{ sev_class }}{% if ev_entry and ev_entry.get("image") %} has-evidence{% endif %}">
 <div class="finding-num">{{ "%02d"|format(loop.index) }}</div>
 <div>
 <div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span></div>
@@ -343,6 +387,9 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
 <details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
 </div>
+{% if ev_entry and ev_entry.get("image") %}
+<div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
+{% endif %}
 </div>
 {% endfor %}
 {% set checklist_items = (facts.get("checklist") if (facts is defined and facts and facts.get("checklist")) else (checklist if (checklist is defined and checklist) else [])) %}
@@ -365,15 +412,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 </div>
 <div id="report-es" style="display:none;">
 <div class="section-label">Verdict</div>
-<div class="verdict-band"><p class="verdict-text">&ldquo;{{ reports.es.verdict }}&rdquo;</p></div>
-{% set ver_es = verification.get("es") if verification is defined and verification else none %}
-{% if ver_es and ver_es.get("ok") %}
-{% if ver_es.get("faithful") %}
-<div class="verify-banner"><span class="verify-line verify-green">&#10003; Fact-checked by Ember: {{ ver_es.get("checked_claims", 0) }} claims checked, 0 unsupported</span></div>
-{% else %}
-<div class="verify-banner"><span class="verify-line verify-amber">&#10003; Fact-check by Ember: {{ (ver_es.get("violations") or []) | length }} claims flagged</span><details class="verify-details"><summary>Violations</summary><ul>{% for violation in (ver_es.get("violations") or []) %}<li>{{ violation }}</li>{% endfor %}</ul></details></div>
-{% endif %}
-{% endif %}
+<div class="verdict-band"><p class="verdict-text">{{ reports.es.verdict }}</p></div>
 <div class="section-label">Recommendation</div>
 <h3 class="section-title">Repair or rebuild</h3>
 <div class="rec-layout">
@@ -390,7 +429,8 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% if finding.severity == "SUPER_HIGH" %}{% set sev_label = "Critical" %}{% set sev_class = "critical" %}{% elif finding.severity == "MEDIUM" %}{% set sev_label = "Important" %}{% set sev_class = "important" %}{% else %}{% set sev_label = "Minor" %}{% set sev_class = "minor" %}{% endif %}
 {% set check_name = finding.check if finding.check is defined and finding.check else "" %}
 {% set fix_entry = fix_code.get(check_name) if fix_code is defined and fix_code and check_name else none %}
-<div class="finding-item sev-{{ sev_class }}">
+{% set ev_entry = evidence.get(check_name) if evidence is defined and evidence and check_name and evidence.get(check_name) else none %}
+<div class="finding-item sev-{{ sev_class }}{% if ev_entry and ev_entry.get("image") %} has-evidence{% endif %}">
 <div class="finding-num">{{ "%02d"|format(loop.index) }}</div>
 <div>
 <div class="sev-line"><span class="sev-square"></span><span>{{ sev_label }}</span></div>
@@ -400,6 +440,9 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
 <details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
 </div>
+{% if ev_entry and ev_entry.get("image") %}
+<div class="evidence-box"><span class="evidence-label">Evidence</span><img class="evidence-img" src="/shots/{{ audit_id }}/{{ ev_entry.get("image") }}" alt="Evidence" onclick="openLightbox(this.src)">{% if ev_entry.get("caption") %}<p class="evidence-caption">{{ ev_entry.get("caption") }}</p>{% endif %}</div>
+{% endif %}
 </div>
 {% endfor %}
 <div class="section-label">Priority</div>
@@ -446,6 +489,30 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% endif %}
 {% endfor %}
 </div>
+<details class="run-details"><summary>How this inspection was run</summary>
+<div class="stats-grid">
+<div class="stat-tile"><div class="stat-num">{{ "%.2f"|format(elapsed_seconds) }}</div><div class="stat-label">Total seconds</div></div>
+<div class="stat-tile"><div class="stat-num">${{ "%.4f"|format(ember_cost_usd) }}</div><div class="stat-label">Ember cost in USD</div></div>
+<div class="stat-tile"><div class="stat-num">{{ ember_calls }}</div><div class="stat-label">Ember calls</div></div>
+<div class="stat-tile"><div class="stat-num stat-num-model">{{ model }}</div><div class="stat-label">Model</div></div>
+</div>
+<div class="step-labels"><span>Measure: {{ "%.2f"|format(step_measure) }} seconds</span><span>Vision: {{ "%.2f"|format(step_vision) }} seconds</span><span>Report: {{ "%.2f"|format(step_report) }} seconds</span>{% if has_step_verify %}<span>Verify: {{ "%.2f"|format(step_verify) }} seconds</span>{% endif %}</div>
+{% set ver_en_run = verification.get("en") if verification is defined and verification else none %}
+{% if ver_en_run and ver_en_run.get("ok") %}
+{% if ver_en_run.get("faithful") %}
+<div class="verify-banner"><span class="verify-line verify-green">&#10003; Fact-checked by Ember: {{ ver_en_run.get("checked_claims", 0) }} claims checked, 0 unsupported</span></div>
+{% else %}
+<div class="verify-banner"><span class="verify-line verify-amber">&#10003; Fact-check by Ember: {{ (ver_en_run.get("violations") or []) | length }} claims flagged</span><details class="verify-details"><summary>Violations</summary><ul>{% for violation in (ver_en_run.get("violations") or []) %}<li>{{ violation }}</li>{% endfor %}</ul></details></div>
+{% endif %}
+{% endif %}
+{% set ver_es_run = verification.get("es") if verification is defined and verification else none %}
+{% if ver_es_run and ver_es_run.get("ok") %}
+{% if ver_es_run.get("faithful") %}
+<div class="verify-banner"><span class="verify-line verify-green">&#10003; Fact-checked by Ember: {{ ver_es_run.get("checked_claims", 0) }} claims checked, 0 unsupported</span></div>
+{% else %}
+<div class="verify-banner"><span class="verify-line verify-amber">&#10003; Fact-check by Ember: {{ (ver_es_run.get("violations") or []) | length }} claims flagged</span><details class="verify-details"><summary>Violations</summary><ul>{% for violation in (ver_es_run.get("violations") or []) %}<li>{{ violation }}</li>{% endfor %}</ul></details></div>
+{% endif %}
+{% endif %}
 {% if facts.not_checked %}
 <div class="section-label">Coverage</div>
 <h2 class="section-title">Not checked</h2>
@@ -453,6 +520,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% endif %}
 <div class="section-label">Raw data</div>
 <details class="raw-panel"><summary>Measured facts (raw JSON from code)</summary><pre>{{ facts_json }}</pre><p><a href="/facts/{{ audit_id }}">Measured facts JSON</a></p></details>
+</details>
 <footer><p>Cost ranges are rough estimates set in findings.py. Every number on this page was measured or assigned by code.</p></footer>
 </div>
 <div id="lightbox" onclick="closeLightbox()">
@@ -470,6 +538,48 @@ function showLang(lang) {
   document.getElementById("btn-en").className = lang === "en" ? "active" : "";
   document.getElementById("btn-es").className = lang === "es" ? "active" : "";
 }
+function toggleDetails(d, body) {
+  if (d.dataset.animating) { return; }
+  d.dataset.animating = "1";
+  if (d.open) {
+    var h = body.offsetHeight;
+    body.style.transition = "height 200ms ease, opacity 200ms ease";
+    body.style.height = h + "px";
+    body.style.opacity = "1";
+    body.getBoundingClientRect();
+    body.style.height = "0px";
+    body.style.opacity = "0";
+    setTimeout(function() { d.removeAttribute("open"); body.style.height = ""; body.style.opacity = ""; body.style.transition = ""; delete d.dataset.animating; }, 200);
+  } else {
+    d.setAttribute("open", "");
+    body.style.transition = "none";
+    body.style.height = "0px";
+    body.style.opacity = "0";
+    body.getBoundingClientRect();
+    var target = body.scrollHeight;
+    body.style.transition = "height 200ms ease, opacity 200ms ease";
+    body.style.height = target + "px";
+    body.style.opacity = "1";
+    setTimeout(function() { body.style.height = ""; body.style.opacity = ""; body.style.transition = ""; delete d.dataset.animating; }, 200);
+  }
+}
+function setupDetails() {
+  var all = document.querySelectorAll("details");
+  for (var i = 0; i < all.length; i++) {
+    (function(d) {
+      var summary = null;
+      for (var j = 0; j < d.children.length; j++) { if (d.children[j].tagName === "SUMMARY") { summary = d.children[j]; break; } }
+      if (!summary) { return; }
+      var body = document.createElement("div");
+      body.className = "details-anim";
+      var node = summary.nextSibling;
+      while (node) { var nxt = node.nextSibling; body.appendChild(node); node = nxt; }
+      d.appendChild(body);
+      summary.addEventListener("click", function(e) { e.preventDefault(); toggleDetails(d, body); });
+    })(all[i]);
+  }
+}
+setupDetails();
 function fallbackCopy(text) {
   var ta = document.createElement("textarea");
   ta.value = text;
@@ -635,6 +745,16 @@ def _build_context(result):
                         "checked_claims": _safe_int(value.get("checked_claims", 0)),
                         "violations": violations,
                     }
+        evidence_raw = result.get("evidence")
+        evidence = {}
+        if isinstance(evidence_raw, dict):
+            for key, value in evidence_raw.items():
+                if isinstance(value, dict):
+                    evidence[str(key)] = {
+                        "image": str(value.get("image", "") or ""),
+                        "marked": value.get("marked", ""),
+                        "caption": str(value.get("caption", "") or ""),
+                    }
         try:
             facts_json = json.dumps(facts, indent=2, ensure_ascii=True)
         except Exception:
@@ -654,6 +774,7 @@ def _build_context(result):
             "has_step_verify": has_step_verify,
             "fix_code": fix_code,
             "verification": verification,
+            "evidence": evidence,
             "facts": facts,
             "facts_json": facts_json,
             "reports": reports,
@@ -666,7 +787,7 @@ def _build_context(result):
     except Exception:
         empty_facts = {"visual": [], "not_checked": [], "recommendation": "", "repair_total_low_usd": 0.0, "repair_total_high_usd": 0.0, "rebuild_low_usd": 0.0, "rebuild_high_usd": 0.0, "checklist": [], "bot_wall": {"detected": False, "reason": ""}}
         empty_report = {"verdict": "", "findings": [], "whats_fine": [], "first_fix": "", "repair_or_rebuild": ""}
-        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}}
+        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "evidence": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}}
 
 
 @app.route("/")

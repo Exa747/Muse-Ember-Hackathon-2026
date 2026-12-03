@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T01:50:19.818872+00:00",
+  "purpose": "fixcode_visual_glitch",
+  "audit_id": "20261202-205003-61a419",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_glitch\nMeasured fact: 3 screen size(s) look broken: phone_360x800, phone_390x844, phone_414x896, with issues including Chat button overlaps and covers the right side of the section heading text., Bottom heading is cut off at the screen edge with only its top visible., Chat button overlaps and hides part of the collection heading at the bottom..\nSite address: https://arielsjewelry.com/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"@media (max-width: 768px) {\\n  body, main { padding-bottom: 88px; }\\n  main section { padding-bottom: 36px; }\\n  h1, h2, h3, h4 {\\n    padding-right: 76px;\\n    padding-bottom: 0.25em;\\n    margin-bottom: 0.4em;\\n    line-height: 1.25;\\n    overflow-wrap: break-word;\\n  }\\n  main section:last-of-type { padding-bottom: 88px; }\\n}\", \"where\": \"Add this to the main stylesheet.\"}",
+  "prompt_tokens": 219,
+  "completion_tokens": 904,
+  "elapsed_seconds": 2.75,
+  "estimated_cost_usd": 0.000474,
+  "http_status": 200,
+  "error": null
+}

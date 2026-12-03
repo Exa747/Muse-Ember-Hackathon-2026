@@ -72,7 +72,7 @@ def build_findings(facts):
                 "rebuild_low_usd": REBUILD_LOW_USD,
                 "rebuild_high_usd": REBUILD_HIGH_USD,
                 "recommendation": "repair",
-                "recommendation_reason": "Repair cost starts at $0 to $0 with 0 critical findings, so repair is recommended.",
+                "recommendation_reason": "Nothing needs repair, so repair is recommended.",
             }
         except Exception:
             return {
@@ -85,7 +85,7 @@ def build_findings(facts):
                 "rebuild_low_usd": 1500,
                 "rebuild_high_usd": 5000,
                 "recommendation": "repair",
-                "recommendation_reason": "Repair cost starts at $0 to $0 with 0 critical findings, so repair is recommended.",
+                "recommendation_reason": "Nothing needs repair, so repair is recommended.",
             }
 
 
@@ -825,7 +825,7 @@ def _build_findings_impl(facts):
         pass
 
     try:
-        if repair_total_low_usd >= 900 or super_high_count >= 3:
+        if repair_total_low_usd >= REBUILD_LOW_USD:
             recommendation = "rebuild"
         else:
             recommendation = "repair"
@@ -833,28 +833,34 @@ def _build_findings_impl(facts):
         recommendation = "repair"
 
     try:
-        if recommendation == "rebuild":
+        if not findings:
+            recommendation_reason = "Nothing needs repair, so repair is recommended."
+        elif recommendation == "rebuild":
             recommendation_reason = (
-                "Repair cost starts at "
+                "Rebuild is recommended because fixing everything costs about "
                 + _format_money(repair_total_low_usd)
                 + " to "
                 + _format_money(repair_total_high_usd)
-                + " with "
-                + str(super_high_count)
-                + " critical findings, so a rebuild is recommended."
+                + ", which is more than a rebuild at "
+                + _format_money(REBUILD_LOW_USD)
+                + " to "
+                + _format_money(REBUILD_HIGH_USD)
+                + "."
             )
         else:
             recommendation_reason = (
-                "Repair cost starts at "
+                "Repair is recommended because fixing everything costs about "
                 + _format_money(repair_total_low_usd)
                 + " to "
                 + _format_money(repair_total_high_usd)
-                + " with "
-                + str(super_high_count)
-                + " critical findings, so repair is recommended."
+                + ", which is less than a rebuild at "
+                + _format_money(REBUILD_LOW_USD)
+                + " to "
+                + _format_money(REBUILD_HIGH_USD)
+                + "."
             )
     except Exception:
-        recommendation_reason = "Repair cost starts at $0 to $0 with 0 critical findings, so repair is recommended."
+        recommendation_reason = "Nothing needs repair, so repair is recommended."
 
     try:
         bot_reason = _bot_wall_reason(data)
