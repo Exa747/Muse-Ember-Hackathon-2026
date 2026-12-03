@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T01:47:31.520761+00:00",
+  "purpose": "fixcode_dead_links",
+  "audit_id": "20261202-204720-0e47c9",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: dead_links\nMeasured fact: 3 dead link(s) found out of 5 link(s) checked, including http://127.0.0.1:5055/demo-broken/old-services.html, http://127.0.0.1:5055/demo-broken/promo-2019.html, http://127.0.0.1:5055/demo-broken/gallery/index.html.\nSite address: http://127.0.0.1:5055/demo-broken/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"nginx\", \"code\": \"location = /demo-broken/old-services.html { return 301 /demo-broken/; }\\nlocation = /demo-broken/promo-2019.html { return 301 /demo-broken/; }\\nlocation = /demo-broken/gallery/index.html { return 301 /demo-broken/; }\", \"where\": \"Add this inside the nginx server block serving the site on port 5055.\"}",
+  "prompt_tokens": 230,
+  "completion_tokens": 1136,
+  "elapsed_seconds": 4.31,
+  "estimated_cost_usd": 0.000591,
+  "http_status": 200,
+  "error": null
+}

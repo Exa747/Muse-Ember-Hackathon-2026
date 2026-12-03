@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T01:47:30.634802+00:00",
+  "purpose": "fixcode_visual_glitch",
+  "audit_id": "20261202-204720-0e47c9",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_glitch\nMeasured fact: 6 screen size(s) look broken: phone_360x800, phone_390x844, phone_414x896, desktop_1366x768, desktop_1536x864, desktop_1920x1080, with issues including Yellow special deal banner overlaps and cuts off the Rivera Plumbing title at top., Body text is tiny, pale grey and hard to read on white background., Shop, truck and water heaters images are grey placeholder boxes with no real photos..\nSite address: http://127.0.0.1:5055/demo-broken/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"[class*=banner],[class*=deal],[class*=promo]{position:static!important;height:auto!important;margin:0!important}\\nheader,main{padding-top:0!important}\\nh1{position:static!important;margin-top:0!important}\\nbody,p,li,a,span{color:#222!important;font-size:16px!important;line-height:1.6!important}\\nimg{filter:none!important;opacity:1!important;object-fit:cover!important;background:none!important}\", \"where\": \"Add this to the main stylesheet.\"}",
+  "prompt_tokens": 251,
+  "completion_tokens": 1141,
+  "elapsed_seconds": 3.43,
+  "estimated_cost_usd": 0.000596,
+  "http_status": 200,
+  "error": null
+}

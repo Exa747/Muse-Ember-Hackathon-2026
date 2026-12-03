@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T01:45:42.638202+00:00",
+  "purpose": "fixcode_visual_glitch",
+  "audit_id": "20261202-204533-5d6605",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "You are a senior web developer. One measured problem on a website is given below.\nCheck: visual_glitch\nMeasured fact: 6 screen size(s) look broken: phone_360x800, phone_390x844, phone_414x896, desktop_1366x768, desktop_1536x864, desktop_1920x1080, with issues including Yellow banner overlaps the business name, hiding part of it., Business name and side text are cut off at left and right edges., All text is tiny, pale grey, and hard to read on this screen..\nSite address: http://127.0.0.1:5055/demo-broken/\nWrite the smallest ready-to-paste change that fixes that problem. Do not invent file names other than generic ones such as the main stylesheet or the page head. Answer with only one JSON object with exactly three keys: \"language\" (one of css, html, nginx, apache, text), \"code\" (the change, at most 25 lines), \"where\" (one plain sentence saying which file or setting to change). Do not add any other text, explanation, or markdown fences.",
+  "image_files": [],
+  "response_text": "{\"language\": \"css\", \"code\": \"html,body{max-width:100%;overflow-x:hidden}\\nbody{color:#1a1a1a;font-size:16px;line-height:1.5;margin:0}\\n.banner,header{position:relative;z-index:1}\\nmain{position:relative;z-index:0;padding:1rem}\\nh1,h2,h3{color:#111;font-size:clamp(1.5rem,5vw,2.5rem);line-height:1.2;overflow-wrap:break-word}\\np,span,li,a{color:#222;font-size:1rem;overflow-wrap:break-word}\\nimg,video{max-width:100%;height:auto}\\n*{box-sizing:border-box}\", \"where\": \"Add this to the main stylesheet.\"}",
+  "prompt_tokens": 247,
+  "completion_tokens": 719,
+  "elapsed_seconds": 2.41,
+  "estimated_cost_usd": 0.000384,
+  "http_status": 200,
+  "error": null
+}

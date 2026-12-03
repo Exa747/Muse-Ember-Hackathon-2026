@@ -124,6 +124,7 @@ summary::-webkit-details-marker { display: none; }
 .mono-fact { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; background: #efe8d8; border: 1px solid #d8d0bf; padding: 12px; overflow-wrap: break-word; }
 .fix-code-wrap { margin: 18px 0 8px; }
 .fix-code-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+.review-note { color: #57534a; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1px; margin-left: 10px; }
 .fix-lang-tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; margin-left: 10px; color: #57534a; }
 .fix-where { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; margin: 8px 0 10px; }
 .fix-code-block { background: #efe8d8; color: #171713; padding: 16px; border: 1px solid #171713; border-radius: 0; overflow: auto; white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; margin: 0; }
@@ -159,6 +160,19 @@ summary::-webkit-details-marker { display: none; }
 .muted-chip { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; padding: 10px 0; border-top: 1px solid #d8d0bf; }
 .raw-panel pre { background: #efe8d8; color: #171713; padding: 18px; border: 1px solid #171713; border-radius: 0; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; }
 .raw-panel a { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.bot-wall { border-top: 4px solid #b91c1c; margin-top: 24px; padding-top: 14px; }
+.bot-wall-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: #b91c1c; font-weight: 700; margin: 0 0 8px; }
+.bot-wall-text { font-size: 17px; margin: 0 0 6px; }
+.bot-wall-reason { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; margin: 0; overflow-wrap: break-word; }
+.checklist-summary { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; margin: 0 0 12px; }
+.checklist-table { border-top: 1px solid #171713; }
+.checklist-row { display: grid; grid-template-columns: 180px 1fr auto; gap: 24px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid #d8d0bf; }
+.checklist-status { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+.checklist-pass { color: #166534; }
+.checklist-fail { color: #b91c1c; }
+.checklist-not-checked { color: #57534a; }
+.checklist-label { font-family: Georgia, "Times New Roman", Times, serif; font-size: 17px; }
+.checklist-measured { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; text-align: right; }
 footer { margin-top: 52px; padding: 16px 0; border-top: 1px solid #171713; border-bottom: 1px solid #171713; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 footer p { margin: 0; }
 #lightbox { position: fixed; inset: 0; z-index: 100; display: none; overflow: auto; background: #f7f2e7; padding: 28px 20px 48px; }
@@ -181,6 +195,8 @@ footer p { margin: 0; }
 .rec-layout { flex-direction: column; gap: 28px; }
 .finding-item { grid-template-columns: 1fr; gap: 10px; }
 .rec-badge { transform: rotate(-2deg); }
+.checklist-row { grid-template-columns: 1fr; gap: 4px; }
+.checklist-measured { text-align: left; }
 }
 """
 
@@ -271,6 +287,14 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <h1 class="report-title">{{ url }}</h1>
 <div class="report-meta"><span>Date: <span id="report-date"></span></span><a class="new-audit" href="/">New audit</a></div>
 </div>
+{% set bot_wall_info = (facts.get("bot_wall") if (facts is defined and facts and facts.get("bot_wall")) else (bot_wall if (bot_wall is defined and bot_wall) else {"detected": False, "reason": ""})) %}
+{% if bot_wall_info and bot_wall_info.get("detected") %}
+<div class="bot-wall">
+<p class="bot-wall-label">Bot wall detected</p>
+<p class="bot-wall-text">This site answered with a bot wall or human check, so Ember did not judge the screenshots.</p>
+{% if bot_wall_info.get("reason") %}<p class="bot-wall-reason">{{ bot_wall_info.get("reason") }}</p>{% endif %}
+</div>
+{% endif %}
 <div class="lang-switch">
 <button type="button" id="btn-en" class="active" onclick="showLang('en')">English</button>
 <button type="button" id="btn-es" onclick="showLang('es')">Espanol</button>
@@ -317,10 +341,23 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <p class="finding-plain">{{ finding.plain }}</p>
 <div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
 <div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
-<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
+<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
 </div>
 </div>
 {% endfor %}
+{% set checklist_items = (facts.get("checklist") if (facts is defined and facts and facts.get("checklist")) else (checklist if (checklist is defined and checklist) else [])) %}
+{% if checklist_items %}
+{% set checklist_ns = namespace(pass_count=0, checked_count=0) %}
+{% for checklist_entry in checklist_items %}{% if checklist_entry.get("status") == "pass" %}{% set checklist_ns.pass_count = checklist_ns.pass_count + 1 %}{% endif %}{% if checklist_entry.get("status") != "not_checked" %}{% set checklist_ns.checked_count = checklist_ns.checked_count + 1 %}{% endif %}{% endfor %}
+<div class="section-label">Technical checklist</div>
+<h2 class="section-title">What a sound website needs</h2>
+<p class="checklist-summary">{{ checklist_ns.pass_count }} of {{ checklist_ns.checked_count }} requirements met</p>
+<div class="checklist-table">
+{% for checklist_entry in checklist_items %}
+<div class="checklist-row">{% if checklist_entry.get("status") == "pass" %}<span class="checklist-status checklist-pass">&#10003; PASS</span>{% elif checklist_entry.get("status") == "fail" %}<span class="checklist-status checklist-fail">&#10007; FAIL</span>{% else %}<span class="checklist-status checklist-not-checked">&#9675; NOT CHECKED</span>{% endif %}<span class="checklist-label">{{ checklist_entry.get("label", "") }}</span><span class="checklist-measured">{{ checklist_entry.get("measured", "") }}</span></div>
+{% endfor %}
+</div>
+{% endif %}
 <div class="section-label">Priority</div>
 <div class="first-fix"><h3>Fix this first</h3><p>{{ reports.en.first_fix }}</p></div>
 <div class="section-label">What is fine</div>
@@ -361,7 +398,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <p class="finding-plain">{{ finding.plain }}</p>
 <div class="fix-panel"><strong>How to fix:</strong> {{ finding.fix_simple }}</div>
 <div class="finding-foot"><span class="cost-chip">Rough cost ${{ "%.2f"|format(finding.cost_low_usd) }} - ${{ "%.2f"|format(finding.cost_high_usd) }}</span></div>
-<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
+<details><summary>Technical detail</summary><p>{{ finding.fix_technical }}</p><p class="mono-fact">{{ finding.fact }}</p>{% if fix_entry and fix_entry.get("ok") %}<div class="fix-code-wrap"><span class="fix-code-label">Ready-to-paste fix written by Ember</span><span class="review-note">Review before use.</span><span class="fix-lang-tag">{{ fix_entry.get("language", "") }}</span><p class="fix-where">{{ fix_entry.get("where", "") }}</p><div class="fix-code-block-wrap"><pre class="fix-code-block">{{ fix_entry.get("code", "") }}</pre><button type="button" class="copy-btn" onclick="copyFixCode(this)">Copy</button></div></div>{% endif %}</details>
 </div>
 </div>
 {% endfor %}
@@ -520,6 +557,31 @@ def _build_context(result):
         facts.setdefault("not_checked", [])
         if not isinstance(facts.get("not_checked"), list):
             facts["not_checked"] = []
+        checklist_raw = facts.get("checklist", result.get("checklist", []))
+        if checklist_raw is None:
+            checklist_raw = []
+        if not isinstance(checklist_raw, list):
+            checklist_raw = []
+        checklist = []
+        for entry in checklist_raw:
+            if isinstance(entry, dict):
+                status_value = str(entry.get("status", "") or "").strip().lower()
+                checklist.append({"label": str(entry.get("label", "") or ""), "status": status_value, "measured": str(entry.get("measured", "") or ""), "severity": str(entry.get("severity", "") or "")})
+            else:
+                checklist.append({"label": str(entry), "status": "not_checked", "measured": "", "severity": ""})
+        facts["checklist"] = checklist
+        bot_wall_raw = facts.get("bot_wall", result.get("bot_wall", {}))
+        if not isinstance(bot_wall_raw, dict):
+            bot_wall_raw = {}
+        bot_wall = {"detected": bool(bot_wall_raw.get("detected", False)), "reason": str(bot_wall_raw.get("reason", "") or "")}
+        facts["bot_wall"] = bot_wall
+        checklist_pass = 0
+        checklist_checked = 0
+        for entry in checklist:
+            if entry.get("status") == "pass":
+                checklist_pass += 1
+            if entry.get("status") != "not_checked":
+                checklist_checked += 1
         for key in ("repair_total_low_usd", "repair_total_high_usd", "rebuild_low_usd", "rebuild_high_usd"):
             facts[key] = _safe_float(facts.get(key, 0.0))
         for report in (en, es):
@@ -595,12 +657,16 @@ def _build_context(result):
             "facts": facts,
             "facts_json": facts_json,
             "reports": reports,
+            "checklist": checklist,
+            "checklist_pass": checklist_pass,
+            "checklist_checked": checklist_checked,
+            "bot_wall": bot_wall,
         }
         return context
     except Exception:
-        empty_facts = {"visual": [], "not_checked": [], "recommendation": "", "repair_total_low_usd": 0.0, "repair_total_high_usd": 0.0, "rebuild_low_usd": 0.0, "rebuild_high_usd": 0.0}
+        empty_facts = {"visual": [], "not_checked": [], "recommendation": "", "repair_total_low_usd": 0.0, "repair_total_high_usd": 0.0, "rebuild_low_usd": 0.0, "rebuild_high_usd": 0.0, "checklist": [], "bot_wall": {"detected": False, "reason": ""}}
         empty_report = {"verdict": "", "findings": [], "whats_fine": [], "first_fix": "", "repair_or_rebuild": ""}
-        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}}
+        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}}
 
 
 @app.route("/")

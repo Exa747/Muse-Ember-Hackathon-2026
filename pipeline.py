@@ -15,6 +15,7 @@ from findings import build_findings
 from report import write_report
 from fixes import write_fix_patches
 from verify import verify_report
+from botwall import check_bot_wall
 
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
@@ -59,9 +60,11 @@ def run_audit(url, pagespeed_timeout=40):
         _http_result = {"error": "not available"}
         _render_result = {"error": "not available"}
         _pagespeed_result = {"error": "not available"}
-        with ThreadPoolExecutor(max_workers=3) as _executor:
+        _bot_wall_result = {"error": "not available"}
+        with ThreadPoolExecutor(max_workers=4) as _executor:
             _fut_http = _executor.submit(run_http_checks, url)
             _fut_render = _executor.submit(run_render_checks, url, run_dir)
+            _fut_bot = _executor.submit(check_bot_wall, url)
             _fut_ps = None
             if not _is_local:
                 _fut_ps = _executor.submit(run_pagespeed, url, pagespeed_timeout)
@@ -73,6 +76,10 @@ def run_audit(url, pagespeed_timeout=40):
                 _render_result = _fut_render.result()
             except Exception as _exc:
                 _render_result = {"error": str(_exc)}
+            try:
+                _bot_wall_result = _fut_bot.result()
+            except Exception as _exc:
+                _bot_wall_result = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
             if _is_local:
                 _pagespeed_result = {"score": None, "top_issues": [], "error": "not reachable from the public internet"}
             else:
@@ -87,6 +94,8 @@ def run_audit(url, pagespeed_timeout=40):
             _render_result = {"error": "not available"}
         if not isinstance(_pagespeed_result, dict):
             _pagespeed_result = {"error": "not available"}
+        if not isinstance(_bot_wall_result, dict):
+            _bot_wall_result = {"error": "not available"}
         _ssl = _http_result.get("ssl")
         if _ssl is None:
             _ssl = {"error": "not available"}
@@ -109,6 +118,7 @@ def run_audit(url, pagespeed_timeout=40):
             "quote_path": _quote_path,
             "pagespeed_mobile": _pagespeed_result,
             "render": _render_result,
+            "bot_wall": _bot_wall_result,
         }
         facts = _facts
         _vision_start = time.perf_counter()
@@ -119,10 +129,18 @@ def run_audit(url, pagespeed_timeout=40):
                 _viewports = _vp
         except Exception:
             _viewports = []
+        _bot_detected = False
         try:
-            _visual = judge_viewports(_viewports, audit_id)
+            _bot_detected = isinstance(_bot_wall_result, dict) and _bot_wall_result.get("detected") is True
         except Exception:
+            _bot_detected = False
+        if _bot_detected:
             _visual = []
+        else:
+            try:
+                _visual = judge_viewports(_viewports, audit_id)
+            except Exception:
+                _visual = []
         if _visual is None:
             _visual = []
         facts["visual"] = _visual

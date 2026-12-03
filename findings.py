@@ -35,6 +35,21 @@ _PASSED_LABELS = {
 
 _SEVERITY_ORDER = {"SUPER_HIGH": 0, "MEDIUM": 1, "LOW": 2}
 
+_CHECKLIST_DEFS = [
+    ("ssl_https", "Uses a secure connection (HTTPS)", "SUPER_HIGH"),
+    ("ssl_cert", "Security certificate is valid", "SUPER_HIGH"),
+    ("mobile_viewport_meta", "Tells phones how to scale the page", "SUPER_HIGH"),
+    ("mobile_overflow", "No sideways scrolling on phones", "SUPER_HIGH"),
+    ("visual_glitch", "Looks right at all six screen sizes", "SUPER_HIGH"),
+    ("visual_quality", "Design quality is professional", "MEDIUM"),
+    ("pagespeed_mobile", "Fast on phones (speed score 90 or more)", "MEDIUM"),
+    ("quote_path", "Has a clear way to get in touch", "MEDIUM"),
+    ("dead_links", "No dead links", "LOW"),
+    ("small_text", "Text is large enough on phones", "LOW"),
+    ("small_tap_targets", "Buttons and links are large enough to tap", "LOW"),
+    ("images_alt", "Images have descriptions", "LOW"),
+]
+
 
 def build_findings(facts):
     try:
@@ -51,6 +66,7 @@ def build_findings(facts):
                     {"check": "render", "reason": "Render data is missing."},
                     {"check": "visual", "reason": "No visual data is available."},
                 ],
+                "checklist": _fallback_checklist(),
                 "repair_total_low_usd": 0,
                 "repair_total_high_usd": 0,
                 "rebuild_low_usd": REBUILD_LOW_USD,
@@ -63,6 +79,7 @@ def build_findings(facts):
                 "findings": [],
                 "passed": [],
                 "not_checked": [],
+                "checklist": _fallback_checklist(),
                 "repair_total_low_usd": 0,
                 "repair_total_high_usd": 0,
                 "rebuild_low_usd": 1500,
@@ -95,6 +112,318 @@ def _format_money(value):
         return "$" + format(_as_int(value, 0), ",d")
     except Exception:
         return "$0"
+
+
+def _bot_wall_reason(data):
+    try:
+        if not isinstance(data, dict):
+            return None
+        bot_wall = data.get("bot_wall")
+        if not isinstance(bot_wall, dict):
+            return None
+        if bot_wall.get("detected") is not True:
+            return None
+        reason = bot_wall.get("reason")
+        if reason is None or str(reason) == "":
+            reason_text = "unknown reason"
+        else:
+            reason_text = str(reason)
+        return "a bot wall or human check blocked the page: " + reason_text
+    except Exception:
+        return None
+
+
+def _fallback_checklist():
+    reasons = {
+        "ssl_https": "SSL data is missing.",
+        "ssl_cert": "SSL data is missing.",
+        "mobile_viewport_meta": "Render data is missing.",
+        "mobile_overflow": "Render data is missing.",
+        "visual_glitch": "No visual data is available.",
+        "visual_quality": "No visual data is available.",
+        "pagespeed_mobile": "PageSpeed data is missing.",
+        "quote_path": "Not checked.",
+        "dead_links": "Links data is missing.",
+        "small_text": "Render data is missing.",
+        "small_tap_targets": "Render data is missing.",
+        "images_alt": "Render data is missing.",
+    }
+    entries = []
+    for check, label, severity in _CHECKLIST_DEFS:
+        entries.append(
+            {
+                "label": label,
+                "status": "not_checked",
+                "measured": reasons.get(check, "Not checked."),
+                "severity": severity,
+            }
+        )
+    return entries
+
+
+def _build_checklist(data, findings, passed, not_checked):
+    try:
+        data_safe = data if isinstance(data, dict) else {}
+        finding_checks = set()
+        try:
+            for finding in findings:
+                if isinstance(finding, dict):
+                    finding_checks.add(finding.get("check"))
+        except Exception:
+            pass
+        passed_checks = set()
+        try:
+            for check, label in _PASSED_LABELS.items():
+                if label in passed:
+                    passed_checks.add(check)
+        except Exception:
+            pass
+        nc_reasons = {}
+        try:
+            for item in not_checked:
+                if isinstance(item, dict) and item.get("check") not in nc_reasons:
+                    nc_reasons[item.get("check")] = str(item.get("reason"))
+        except Exception:
+            pass
+
+        def nc_reason(name, fallback):
+            try:
+                value = nc_reasons.get(name)
+                if value:
+                    return value
+            except Exception:
+                pass
+            return fallback
+
+        bot_reason = _bot_wall_reason(data_safe)
+        measured_map = {}
+        for check, label, severity in _CHECKLIST_DEFS:
+            measured_map[check] = "Not checked."
+
+        # SSL measured.
+        try:
+            ssl = data_safe.get("ssl")
+            if isinstance(ssl, dict) and ssl.get("error") is None and isinstance(ssl.get("https"), bool):
+                https = ssl.get("https")
+                redirects = _as_int(ssl.get("redirects"), 0)
+                if https:
+                    measured_map["ssl_https"] = "HTTPS used with " + str(redirects) + " redirect(s) observed"
+                else:
+                    measured_map["ssl_https"] = "HTTPS not used with " + str(redirects) + " redirect(s) observed"
+                if https is False:
+                    measured_map["ssl_cert"] = "Not checked because HTTPS is not used."
+                elif isinstance(ssl.get("cert_valid"), bool):
+                    if ssl.get("cert_valid"):
+                        measured_map["ssl_cert"] = "certificate valid with " + str(redirects) + " redirect(s) observed"
+                    else:
+                        measured_map["ssl_cert"] = "certificate invalid with " + str(redirects) + " redirect(s) observed"
+                else:
+                    measured_map["ssl_cert"] = nc_reason("ssl", "SSL data is missing.")
+            else:
+                reason = nc_reason("ssl", "SSL data is missing.")
+                measured_map["ssl_https"] = reason
+                measured_map["ssl_cert"] = reason
+        except Exception:
+            reason = nc_reason("ssl", "SSL data is missing.")
+            measured_map["ssl_https"] = reason
+            measured_map["ssl_cert"] = reason
+
+        # Links measured.
+        try:
+            links = data_safe.get("links")
+            if isinstance(links, dict) and links.get("error") is None and isinstance(links.get("dead"), list):
+                measured_map["dead_links"] = str(len(links.get("dead"))) + " of " + str(_as_int(links.get("checked"), 0)) + " links dead"
+            else:
+                measured_map["dead_links"] = nc_reason("links", "Links data is missing.")
+        except Exception:
+            measured_map["dead_links"] = nc_reason("links", "Links data is missing.")
+
+        # PageSpeed measured.
+        try:
+            pagespeed = data_safe.get("pagespeed_mobile")
+            if isinstance(pagespeed, dict) and pagespeed.get("error") is None and _is_number(pagespeed.get("score")):
+                score = pagespeed.get("score")
+                score_text = str(int(score)) if float(score).is_integer() else str(score)
+                measured_map["pagespeed_mobile"] = "score " + score_text + " of 100"
+            else:
+                measured_map["pagespeed_mobile"] = nc_reason("pagespeed_mobile", "PageSpeed data is missing.")
+        except Exception:
+            measured_map["pagespeed_mobile"] = nc_reason("pagespeed_mobile", "PageSpeed data is missing.")
+
+        # Render measured.
+        try:
+            render = data_safe.get("render")
+            if isinstance(render, dict) and render.get("error") is None:
+                viewport_meta = render.get("viewport_meta")
+                if isinstance(viewport_meta, bool):
+                    if viewport_meta is False:
+                        base_font = render.get("base_font_px")
+                        if _is_number(base_font):
+                            base_text = str(int(base_font)) if float(base_font).is_integer() else str(base_font)
+                        else:
+                            base_text = "0"
+                        measured_map["mobile_viewport_meta"] = "viewport meta tag missing with base font size " + base_text + " px"
+                    else:
+                        base_font = render.get("base_font_px")
+                        if _is_number(base_font):
+                            base_text = str(int(base_font)) if float(base_font).is_integer() else str(base_font)
+                            measured_map["mobile_viewport_meta"] = "viewport meta tag present with base font size " + base_text + " px"
+                        else:
+                            measured_map["mobile_viewport_meta"] = "viewport meta tag present"
+                else:
+                    measured_map["mobile_viewport_meta"] = nc_reason("render", "Render data is missing.")
+                phone_viewports = []
+                viewports = render.get("viewports")
+                if isinstance(viewports, list):
+                    for viewport in viewports:
+                        try:
+                            if not isinstance(viewport, dict):
+                                continue
+                            if viewport.get("error") is not None:
+                                continue
+                            if viewport.get("kind") == "phone":
+                                phone_viewports.append(viewport)
+                        except Exception:
+                            continue
+                if phone_viewports:
+                    overflow_count = 0
+                    max_wide = 0
+                    max_small_text = 0
+                    max_small_tap = 0
+                    small_text_count = 0
+                    small_tap_count = 0
+                    for viewport in phone_viewports:
+                        try:
+                            if viewport.get("horizontal_overflow") is True:
+                                overflow_count += 1
+                            wide = _as_int(viewport.get("wide_elements"), 0)
+                            if wide > max_wide:
+                                max_wide = wide
+                            small_text = _as_int(viewport.get("small_text_elements"), 0)
+                            if small_text > 5:
+                                small_text_count += 1
+                            if small_text > max_small_text:
+                                max_small_text = small_text
+                            small_tap = _as_int(viewport.get("small_tap_targets"), 0)
+                            if small_tap > 5:
+                                small_tap_count += 1
+                            if small_tap > max_small_tap:
+                                max_small_tap = small_tap
+                        except Exception:
+                            continue
+                    measured_map["mobile_overflow"] = str(overflow_count) + " of " + str(len(phone_viewports)) + " phone sizes overflow"
+                    measured_map["small_text"] = str(small_text_count) + " of " + str(len(phone_viewports)) + " phone sizes have small text above the limit, up to " + str(max_small_text) + " small text element(s)"
+                    measured_map["small_tap_targets"] = str(small_tap_count) + " of " + str(len(phone_viewports)) + " phone sizes have small tap targets above the limit, up to " + str(max_small_tap) + " small tap target(s)"
+                else:
+                    reason = nc_reason("render", "No phone viewport data is available.")
+                    measured_map["mobile_overflow"] = reason
+                    measured_map["small_text"] = reason
+                    measured_map["small_tap_targets"] = reason
+                images_without_alt = render.get("images_without_alt")
+                if _is_number(images_without_alt):
+                    measured_map["images_alt"] = str(_as_int(images_without_alt, 0)) + " of " + str(_as_int(render.get("images_total"), 0)) + " images missing alt text"
+                else:
+                    measured_map["images_alt"] = nc_reason("render", "Render data is missing.")
+            else:
+                reason = nc_reason("render", "Render data is missing.")
+                measured_map["mobile_viewport_meta"] = reason
+                measured_map["mobile_overflow"] = reason
+                measured_map["small_text"] = reason
+                measured_map["small_tap_targets"] = reason
+                measured_map["images_alt"] = reason
+        except Exception:
+            reason = nc_reason("render", "Render data is missing.")
+            measured_map["mobile_viewport_meta"] = reason
+            measured_map["mobile_overflow"] = reason
+            measured_map["small_text"] = reason
+            measured_map["small_tap_targets"] = reason
+            measured_map["images_alt"] = reason
+
+        # Visual measured.
+        try:
+            if bot_reason is not None:
+                measured_map["visual_glitch"] = bot_reason
+                measured_map["visual_quality"] = bot_reason
+            else:
+                visual = data_safe.get("visual")
+                visual_ok = []
+                if isinstance(visual, list):
+                    for item in visual:
+                        try:
+                            if isinstance(item, dict) and item.get("ok") is True:
+                                visual_ok.append(item)
+                        except Exception:
+                            continue
+                if not visual_ok:
+                    reason = nc_reason("visual", "No visual data is available.")
+                    measured_map["visual_glitch"] = reason
+                    measured_map["visual_quality"] = reason
+                else:
+                    broken = []
+                    for item in visual_ok:
+                        try:
+                            if item.get("looks_broken") is True:
+                                broken.append(item)
+                        except Exception:
+                            continue
+                    measured_map["visual_glitch"] = str(len(broken)) + " of " + str(len(visual_ok)) + " screen sizes look broken"
+                    if broken:
+                        measured_map["visual_quality"] = "Not checked because screen sizes look broken."
+                    else:
+                        scores = []
+                        for item in visual_ok:
+                            try:
+                                score = item.get("quality_score")
+                                if _is_number(score):
+                                    scores.append(float(score))
+                            except Exception:
+                                continue
+                        if scores:
+                            average = sum(scores) / float(len(scores))
+                            measured_map["visual_quality"] = "average quality " + format(round(average, 1), ".1f") + " of 10 across " + str(len(visual_ok)) + " screen sizes"
+                        else:
+                            measured_map["visual_quality"] = "No visual quality scores available."
+        except Exception:
+            reason = nc_reason("visual", "No visual data is available.")
+            measured_map["visual_glitch"] = reason
+            measured_map["visual_quality"] = reason
+
+        # Quote path measured.
+        try:
+            quote_path = data_safe.get("quote_path")
+            if isinstance(quote_path, dict) and quote_path.get("error") is None and isinstance(quote_path.get("found"), bool):
+                if quote_path.get("found") is False:
+                    signals = quote_path.get("signals")
+                    signals_count = len(signals) if isinstance(signals, list) else 0
+                    measured_map["quote_path"] = "0 quote paths found from " + str(signals_count) + " signal(s)"
+                else:
+                    measured_map["quote_path"] = "quote path found"
+            else:
+                measured_map["quote_path"] = "Quote path data is missing."
+        except Exception:
+            measured_map["quote_path"] = "Quote path data is missing."
+
+        entries = []
+        for check, label, severity in _CHECKLIST_DEFS:
+            if check in finding_checks:
+                status = "fail"
+            elif check in passed_checks:
+                status = "pass"
+            else:
+                status = "not_checked"
+            if bot_reason is not None and check in ("visual_glitch", "visual_quality"):
+                status = "not_checked"
+            entries.append(
+                {
+                    "label": label,
+                    "status": status,
+                    "measured": str(measured_map.get(check, "Not checked.")),
+                    "severity": severity,
+                }
+            )
+        return entries
+    except Exception:
+        return _fallback_checklist()
 
 
 def _build_findings_impl(facts):
@@ -527,10 +856,33 @@ def _build_findings_impl(facts):
     except Exception:
         recommendation_reason = "Repair cost starts at $0 to $0 with 0 critical findings, so repair is recommended."
 
+    try:
+        bot_reason = _bot_wall_reason(data)
+        if bot_reason is not None:
+            replaced = False
+            for item in not_checked:
+                try:
+                    if item.get("check") == "visual":
+                        item["reason"] = bot_reason
+                        replaced = True
+                        break
+                except Exception:
+                    continue
+            if not replaced:
+                not_checked.append({"check": "visual", "reason": bot_reason})
+    except Exception:
+        pass
+
+    try:
+        checklist = _build_checklist(data, findings, passed, not_checked)
+    except Exception:
+        checklist = _fallback_checklist()
+
     return {
         "findings": findings,
         "passed": passed,
         "not_checked": not_checked,
+        "checklist": checklist,
         "repair_total_low_usd": int(repair_total_low_usd),
         "repair_total_high_usd": int(repair_total_high_usd),
         "rebuild_low_usd": REBUILD_LOW_USD,
