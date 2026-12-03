@@ -501,7 +501,17 @@ def _build_findings_impl(facts):
     passed = []
     not_checked = []
 
-    def add_finding(check, severity, fact):
+    def _proof_value(item):
+        try:
+            if isinstance(item, dict):
+                for key in ("name", "title", "what", "signal", "value", "url", "issue", "text"):
+                    if item.get(key) is not None:
+                        return str(item.get(key))
+            return str(item)
+        except Exception:
+            return ""
+
+    def add_finding(check, severity, fact, proof=None):
         try:
             low, high = COST_TABLE[check]
             clean_fact = str(fact)
@@ -509,6 +519,20 @@ def _build_findings_impl(facts):
             clean_fact = clean_fact.replace("MEDIUM", "important")
             clean_fact = clean_fact.replace("LOW", "minor")
             clean_fact = _clean_screen_names(clean_fact)
+            proof_list = []
+            try:
+                if isinstance(proof, list):
+                    for item in proof:
+                        if len(proof_list) >= 6:
+                            break
+                        try:
+                            text = str(item).replace("\n", " ").replace("\r", " ").strip()
+                            if text:
+                                proof_list.append(text[:200])
+                        except Exception:
+                            continue
+            except Exception:
+                proof_list = []
             findings.append(
                 {
                     "check": check,
@@ -517,6 +541,7 @@ def _build_findings_impl(facts):
                     "cost_low_usd": int(low),
                     "cost_high_usd": int(high),
                     "category": _CATEGORIES.get(check, "Accessibility"),
+                    "proof": proof_list,
                 }
             )
         except Exception:
@@ -562,6 +587,7 @@ def _build_findings_impl(facts):
                         "ssl_https",
                         "SUPER_HIGH",
                         "The site does not use HTTPS with " + str(redirects) + " redirect(s) observed.",
+                        proof=["https: false", "redirects: " + str(redirects)],
                     )
                 else:
                     add_passed("ssl_https")
@@ -572,6 +598,7 @@ def _build_findings_impl(facts):
                                 "ssl_cert",
                                 "SUPER_HIGH",
                                 "The SSL certificate is not valid with " + str(redirects) + " redirect(s) observed.",
+                                proof=["cert_valid: false", "redirects: " + str(redirects)],
                             )
                         else:
                             add_passed("ssl_cert")
@@ -604,6 +631,35 @@ def _build_findings_impl(facts):
                         except Exception:
                             pass
                     urls_text = ", ".join(urls) if urls else "no URLs listed"
+                    proof = ["links checked: " + str(checked)]
+                    try:
+                        for item in dead:
+                            if len(proof) >= 6:
+                                break
+                            try:
+                                if isinstance(item, dict):
+                                    url = item.get("url")
+                                    if url is None:
+                                        url = item.get("href")
+                                    if url is None:
+                                        url = item.get("link")
+                                    if url is None:
+                                        continue
+                                    status = None
+                                    for key in ("status", "status_code", "code", "http_status", "statusCode"):
+                                        if item.get(key) is not None:
+                                            status = item.get(key)
+                                            break
+                                    text = "dead link: " + str(url)
+                                    if status is not None:
+                                        text = text + " (" + str(status) + ")"
+                                    proof.append(text)
+                                elif item is not None:
+                                    proof.append("dead link: " + str(item))
+                            except Exception:
+                                continue
+                    except Exception:
+                        pass
                     add_finding(
                         "dead_links",
                         "LOW",
@@ -613,6 +669,7 @@ def _build_findings_impl(facts):
                         + " link(s) checked, including "
                         + urls_text
                         + ".",
+                        proof=proof,
                     )
                 else:
                     add_passed("dead_links")
@@ -639,6 +696,19 @@ def _build_findings_impl(facts):
                             issue_texts.append(str(item))
                 issues_text = ", ".join(issue_texts) if issue_texts else "no top issues listed"
                 score_text = str(int(score)) if float(score).is_integer() else str(score)
+                proof = ["score: " + score_text]
+                try:
+                    if isinstance(issues, list):
+                        for item in issues:
+                            if len(proof) >= 6:
+                                break
+                            if item is None:
+                                continue
+                            value = _proof_value(item)
+                            if value:
+                                proof.append("top issue: " + value)
+                except Exception:
+                    pass
                 add_finding(
                     "pagespeed_mobile",
                     "MEDIUM",
@@ -647,6 +717,7 @@ def _build_findings_impl(facts):
                     + " out of 100 with top issues: "
                     + issues_text
                     + ".",
+                    proof=proof,
                 )
             else:
                 add_passed("pagespeed_mobile")
@@ -676,6 +747,7 @@ def _build_findings_impl(facts):
                         "The mobile viewport meta tag is missing with 0 found and a base font size of "
                         + base_text
                         + " px.",
+                        proof=["viewport_meta: false", "base font size: " + base_text + " px"],
                     )
                 else:
                     add_passed("mobile_viewport_meta")
@@ -721,6 +793,22 @@ def _build_findings_impl(facts):
                         continue
 
                 if overflow_viewports:
+                    proof = [
+                        "phones with sideways scrolling: " + str(len(overflow_viewports)) + " of " + str(len(phone_viewports)),
+                        "wide elements: up to " + str(max_wide),
+                    ]
+                    try:
+                        for viewport in overflow_viewports:
+                            if len(proof) >= 6:
+                                break
+                            try:
+                                name = viewport.get("name")
+                                if name is not None:
+                                    proof.append("overflow screen: " + str(name))
+                            except Exception:
+                                continue
+                    except Exception:
+                        pass
                     add_finding(
                         "mobile_overflow",
                         "SUPER_HIGH",
@@ -730,6 +818,7 @@ def _build_findings_impl(facts):
                         + " phone screen size(s) have horizontal overflow with up to "
                         + str(max_wide)
                         + " wide element(s).",
+                        proof=proof,
                     )
                 else:
                     add_passed("mobile_overflow")
@@ -742,6 +831,11 @@ def _build_findings_impl(facts):
                         + " phone screen size(s) have up to "
                         + str(max_small_text)
                         + " small text element(s), above the limit of 5.",
+                        proof=[
+                            "phones with small text: " + str(small_text_count) + " of " + str(len(phone_viewports)),
+                            "small text elements: up to " + str(max_small_text),
+                            "small text limit: 5",
+                        ],
                     )
                 else:
                     add_passed("small_text")
@@ -754,6 +848,11 @@ def _build_findings_impl(facts):
                         + " phone screen size(s) have up to "
                         + str(max_small_tap)
                         + " small tap target(s), above the limit of 5.",
+                        proof=[
+                            "phones with small tap targets: " + str(small_tap_count) + " of " + str(len(phone_viewports)),
+                            "small tap targets: up to " + str(max_small_tap),
+                            "small tap target limit: 5",
+                        ],
                     )
                 else:
                     add_passed("small_tap_targets")
@@ -769,6 +868,7 @@ def _build_findings_impl(facts):
                         + " of "
                         + str(images_total)
                         + " image(s) are missing alt text.",
+                        proof=["images missing alt text: " + str(_as_int(images_without_alt, 0)) + " of " + str(images_total)],
                     )
                 else:
                     add_passed("images_alt")
@@ -822,6 +922,29 @@ def _build_findings_impl(facts):
                         continue
                 names_text = ", ".join(names) if names else "unknown screen size"
                 whats_text = ", ".join(whats[:3]) if whats else "no issue details listed"
+                proof = ["broken screens: " + str(len(broken)) + " of " + str(len(visual_ok))]
+                try:
+                    for item in broken:
+                        if len(proof) >= 6:
+                            break
+                        try:
+                            name = item.get("name")
+                            if name is not None:
+                                proof.append("broken screen: " + str(name))
+                                if len(proof) >= 6:
+                                    break
+                            issues = item.get("issues")
+                            if isinstance(issues, list):
+                                for issue in issues:
+                                    if len(proof) >= 6:
+                                        break
+                                    value = _proof_value(issue)
+                                    if value:
+                                        proof.append("issue: " + value)
+                        except Exception:
+                            continue
+                except Exception:
+                    pass
                 add_finding(
                     "visual_glitch",
                     "SUPER_HIGH",
@@ -831,6 +954,7 @@ def _build_findings_impl(facts):
                     + ", with issues including "
                     + whats_text
                     + ".",
+                    proof=proof,
                 )
             else:
                 add_passed("visual_glitch")
@@ -847,6 +971,18 @@ def _build_findings_impl(facts):
                 if scores:
                     average = sum(scores) / float(len(scores))
                     if average < 6:
+                        proof = [
+                            "average quality: " + format(round(average, 1), ".1f") + " of 10",
+                            "screen sizes checked: " + str(len(visual_ok)),
+                        ]
+                        try:
+                            for value in scores:
+                                if len(proof) >= 6:
+                                    break
+                                text = str(int(value)) if float(value).is_integer() else str(value)
+                                proof.append("quality score: " + text)
+                        except Exception:
+                            pass
                         add_finding(
                             "visual_quality",
                             "MEDIUM",
@@ -855,6 +991,7 @@ def _build_findings_impl(facts):
                             + " out of 10 across "
                             + str(len(visual_ok))
                             + " screen size(s).",
+                            proof=proof,
                         )
                     else:
                         add_passed("visual_quality")
@@ -874,12 +1011,26 @@ def _build_findings_impl(facts):
                 if found is False:
                     signals = quote_path.get("signals")
                     signals_count = len(signals) if isinstance(signals, list) else 0
+                    proof = ["quote paths found: 0", "signals checked: " + str(signals_count)]
+                    try:
+                        if isinstance(signals, list):
+                            for item in signals:
+                                if len(proof) >= 6:
+                                    break
+                                if item is None:
+                                    continue
+                                value = _proof_value(item)
+                                if value:
+                                    proof.append("signal: " + value)
+                    except Exception:
+                        pass
                     add_finding(
                         "quote_path",
                         "MEDIUM",
                         "The quote path check found 0 quote paths from "
                         + str(signals_count)
                         + " signal(s).",
+                        proof=proof,
                     )
                 else:
                     add_passed("quote_path")

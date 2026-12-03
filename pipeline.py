@@ -373,12 +373,171 @@ def run_audit(url, pagespeed_timeout=20):
                         break
         except Exception:
             _visual_issues = []
+        _visual_screenshot = None
+        _quote_targets = []
+        def _qt_quote(_obj):
+            if isinstance(_obj, str):
+                return _obj
+            if isinstance(_obj, dict):
+                for _k in ("quote", "quoted_text", "snippet", "excerpt", "text", "sample", "example", "evidence", "context", "content", "description", "detail", "message"):
+                    _v = _obj.get(_k)
+                    if isinstance(_v, str) and _v:
+                        return _v
+            return None
+        def _qt_kind(_obj):
+            if isinstance(_obj, dict):
+                for _k in ("kind", "type", "category", "issue_kind", "issue_type"):
+                    _v = _obj.get(_k)
+                    if isinstance(_v, str) and _v.strip():
+                        return _v.strip().lower()
+            return ""
+        def _qt_issue_list(_obj):
+            if isinstance(_obj, list):
+                return _obj
+            if isinstance(_obj, dict):
+                for _k in ("issues", "problems", "content_issues", "findings", "items", "content_problems", "results", "errors"):
+                    _v = _obj.get(_k)
+                    if isinstance(_v, list) and _v:
+                        return _v
+                _c = _obj.get("content")
+                if isinstance(_c, (dict, list)):
+                    return _qt_issue_list(_c)
+            return []
+        def _qt_clean_url(_val):
+            if isinstance(_val, str) and _val:
+                return _val.split("#", 1)[0]
+            return None
+        try:
+            _screenshot_sources = []
+            if isinstance(_visual, list):
+                _screenshot_sources.append(_visual)
+            if isinstance(_viewports, list):
+                _screenshot_sources.append(_viewports)
+            try:
+                _rv = _render_result.get("viewports") if isinstance(_render_result, dict) else None
+                if isinstance(_rv, list):
+                    _screenshot_sources.append(_rv)
+            except Exception:
+                pass
+            for _src in _screenshot_sources:
+                if _visual_screenshot:
+                    break
+                for _vp_item in _src:
+                    if isinstance(_vp_item, dict):
+                        _nm = _vp_item.get("name") or _vp_item.get("viewport") or _vp_item.get("viewport_name")
+                        if _nm == "phone_390x844":
+                            for _k in ("screenshot_path", "screenshot", "path", "image_path", "screenshot_file", "file_path", "image", "file", "png_path", "screenshot_png"):
+                                _v = _vp_item.get(_k)
+                                if isinstance(_v, str) and _v:
+                                    _visual_screenshot = _v
+                                    break
+                                if isinstance(_v, dict):
+                                    for _nk in ("path", "screenshot_path", "file_path", "file", "image_path", "image"):
+                                        _nv = _v.get(_nk)
+                                        if isinstance(_nv, str) and _nv:
+                                            _visual_screenshot = _nv
+                                            break
+                                    if _visual_screenshot:
+                                        break
+                            if _visual_screenshot:
+                                break
+        except Exception:
+            _visual_screenshot = None
+        try:
+            _content_issues = _qt_issue_list(facts.get("content") if isinstance(facts, dict) else None)
+            if not _content_issues:
+                _content_issues = _qt_issue_list(_content_result)
+            _content_map = [
+                ("content_typos", {"typo"}),
+                ("content_placeholders", {"placeholder", "template_leftover"}),
+                ("content_untranslated", {"untranslated"}),
+                ("content_outdated", {"outdated"}),
+            ]
+            for _check_name, _kinds in _content_map:
+                for _iss in _content_issues:
+                    if _qt_kind(_iss) in _kinds:
+                        _q = _qt_quote(_iss)
+                        if isinstance(_q, str) and len(_q) >= 4:
+                            _quote_targets.append({"check": _check_name, "url": url, "quote": _q})
+                            break
+        except Exception:
+            pass
+        try:
+            _privacy_url = None
+            _privacy_sources = []
+            if isinstance(_privacy_result, dict):
+                _privacy_sources.append(_privacy_result)
+            _pf = facts.get("privacy") if isinstance(facts, dict) else None
+            if isinstance(_pf, dict):
+                _privacy_sources.append(_pf)
+            _bf = facts.get("browser") if isinstance(facts, dict) else None
+            if isinstance(_bf, dict):
+                _privacy_sources.append(_bf)
+            if isinstance(_browser_result, dict):
+                _privacy_sources.append(_browser_result)
+            for _src in _privacy_sources:
+                for _k in ("privacy_link", "privacy_url", "policy_link", "policy_url", "link", "url", "address", "href"):
+                    _privacy_url = _qt_clean_url(_src.get(_k))
+                    if _privacy_url:
+                        break
+                if _privacy_url:
+                    break
+            if not _privacy_url:
+                _privacy_url = _qt_clean_url(_privacy_link_value)
+            if _privacy_url:
+                _privacy_problems = _qt_issue_list(_privacy_result)
+                if not _privacy_problems:
+                    _privacy_problems = _qt_issue_list(_pf)
+                for _prob in _privacy_problems:
+                    _q = _qt_quote(_prob)
+                    if isinstance(_q, str) and len(_q) >= 4:
+                        _quote_targets.append({"check": "privacy_policy_unfinished", "url": _privacy_url, "quote": _q})
+                        break
+        except Exception:
+            pass
+        try:
+            _more_obj = facts.get("more_pages") if isinstance(facts, dict) else None
+            _pages_list = []
+            if isinstance(_more_obj, dict):
+                for _k in ("pages", "inner_pages", "crawled_pages", "results", "items"):
+                    _v = _more_obj.get(_k)
+                    if isinstance(_v, list) and _v:
+                        _pages_list = _v
+                        break
+            elif isinstance(_more_obj, list):
+                _pages_list = _more_obj
+            _inner_done = False
+            for _page in _pages_list:
+                if _inner_done:
+                    break
+                if not isinstance(_page, dict):
+                    continue
+                _page_url = None
+                for _k in ("url", "final_url", "address", "link", "href", "page_url"):
+                    _cand = _page.get(_k)
+                    if isinstance(_cand, str) and _cand:
+                        _page_url = _cand
+                        break
+                if not _page_url:
+                    continue
+                _inner_issues = _qt_issue_list(_page)
+                if not _inner_issues:
+                    _inner_issues = _qt_issue_list(_page.get("content"))
+                for _iss in _inner_issues:
+                    if _qt_kind(_iss) in ("placeholder", "template_leftover", "typo"):
+                        _q = _qt_quote(_iss)
+                        if isinstance(_q, str) and len(_q) >= 4:
+                            _quote_targets.append({"check": "inner_pages_content", "url": _page_url, "quote": _q})
+                            _inner_done = True
+                            break
+        except Exception:
+            pass
         _executor2 = ThreadPoolExecutor(max_workers=5)
         try:
             _fut_en = _executor2.submit(write_report, facts, "en", audit_id)
             _fut_es = _executor2.submit(write_report, facts, "es", audit_id)
             _fut_fix = _executor2.submit(write_fix_patches, _findings_list, url, audit_id)
-            _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links, visual_issues=_visual_issues)
+            _fut_evidence = _executor2.submit(capture_evidence, url, run_dir, _findings_list, _dead_links, visual_issues=_visual_issues, visual_screenshot=_visual_screenshot, quote_targets=_quote_targets)
             try:
                 _rep_en = _fut_en.result(timeout=75)
             except (_FuturesTimeoutError, TimeoutError):
