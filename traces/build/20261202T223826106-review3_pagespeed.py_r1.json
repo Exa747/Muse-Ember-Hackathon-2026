@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T22:38:26.106207-05:00",
+  "purpose": "build",
+  "name": "review3_pagespeed.py_r1",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "high",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "You are a strict senior code reviewer. Below is one Python file of a website inspection tool. Find REAL defects only. A real defect is one of: a code path that raises an exception to the caller instead of returning its documented result; a dictionary key read that can be missing; a wrong value returned; a network or browser call with no time limit; a place where a secret such as an API key could be written to a file, a log or the page; text taken from an audited website that is used as an instruction to the AI model instead of being marked as data; a browser or file resource that is not closed on failure.\nDo not report style, naming, missing comments, performance ideas or things you are not sure about.\nAnswer with ONLY one JSON object: {\"file\": the file name, \"verdict\": \"PASS\" or \"FAIL\", \"defects\": [{\"where\": the function name, \"problem\": one sentence, \"fix\": one sentence}]} with at most 5 defects, most serious first.\n\nFILE pagespeed.py\nimport os\n\nimport requests\n\n\ndef run_pagespeed(url, timeout=40):\n    try:\n        params = {\n            \"url\": url,\n            \"strategy\": \"mobile\",\n            \"category\": \"performance\",\n        }\n        api_key = os.environ.get(\"PAGESPEED_API_KEY\")\n        if api_key:\n            params[\"key\"] = api_key\n        try:\n            response = requests.get(\n                \"https://www.googleapis.com/pagespeedonline/v5/runPagespeed\",\n                params=params,\n                timeout=timeout,\n            )\n        except requests.exceptions.Timeout:\n            try:\n                if isinstance(timeout, float) and timeout.is_integer():\n                    timeout_text = str(int(timeout))\n                else:\n                    timeout_text = str(timeout)\n            except Exception:\n                timeout_text = \"40\"\n            return {\n                \"score\": None,\n                \"top_issues\": [],\n                \"error\": \"timeout after \" + timeout_text + \"s\",\n            }\n        except requests.exceptions.RequestException as exc:\n            return {\n                \"score\": None,\n                \"top_issues\": [],\n                \"error\": exc.__class__.__name__,\n            }\n        if response.status_code != 200:\n            return {\n                \"score\": None,\n                \"top_issues\": [],\n                \"error\": \"HTTP \" + str(response.status_code),\n            }\n        try:\n            data = response.json()\n        except Exception:\n            return {\n                \"score\": None,\n                \"top_issues\": [],\n                \"error\": \"invalid JSON\",\n            }\n        try:\n            if not isinstance(data, dict):\n                raise ValueError(\"missing data\")\n            lighthouse = data.get(\"lighthouseResult\")\n            if not isinstance(lighthouse, dict):\n                raise ValueError(\"missing data\")\n            categories = lighthouse.get(\"categories\")\n            if not isinstance(categories, dict):\n                raise ValueError(\"missing data\")\n            performance = categories.get(\"performance\")\n            if not isinstance(performance, dict):\n                raise ValueError(\"missing data\")\n            score_value = performance.get(\"score\")\n            if isinstance(score_value, bool) or not isinstance(score_value, (int, float)):\n                raise ValueError(\"missing data\")\n            score = int(round(score_value * 100))\n            if score < 0:\n                score = 0\n            if score > 100:\n                score = 100\n        except Exception:\n            return {\n                \"score\": None,\n                \"top_issues\": [],\n                \"error\": \"missing data\",\n            }\n        candidates = []\n        try:\n            audits = lighthouse.get(\"audits\")\n            if isinstance(audits, dict):\n                audit_items = list(audits.values())\n            elif isinstance(audits, list):\n                audit_items = audits\n            else:\n                audit_items = []\n            for audit in audit_items:\n                try:\n                    if not isinstance(audit, dict):\n                        continue\n                    audit_score = audit.get(\"score\")\n                    if isinstance(audit_score, bool) or not isinstance(audit_score, (int, float)):\n                        continue\n                    if audit_score < 0.5:\n                        title = audit.get(\"title\")\n                        if isinstance(title, str) and title:\n                            candidates.append((float(audit_score), title))\n                except Exception:\n                    continue\n        except Exception:\n            candidates = []\n        try:\n            candidates.sort(key=lambda item: (item[0], item[1]))\n        except Exception:\n            pass\n        top_issues = [title for _score, title in candidates[:3]]\n        return {\n            \"score\": score,\n            \"top_issues\": top_issues,\n            \"error\": None,\n        }\n    except Exception as exc:\n        return {\n            \"score\": None,\n            \"top_issues\": [],\n            \"error\": exc.__class__.__name__,\n        }\n"
+    }
+  ],
+  "response_text": "{\"file\": \"pagespeed.py\", \"verdict\": \"PASS\", \"defects\": []}",
+  "usage": {
+    "input_tokens": 1002,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 2235,
+    "output_tokens_details": {
+      "reasoning_tokens": 2205
+    },
+    "total_tokens": 3237
+  },
+  "prompt_tokens": 1002,
+  "completion_tokens": 2235,
+  "elapsed_seconds": 6.41,
+  "estimated_cost_usd": 0.001218
+}

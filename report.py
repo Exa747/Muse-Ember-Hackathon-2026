@@ -314,7 +314,7 @@ def write_report(facts, language, audit_id=""):
             for index, prompt in enumerate(part_prompts):
                 purpose = "report_" + lang + "_part" + str(index + 1)
                 part_futures.append(executor.submit(_run_model_call, prompt, purpose, audit_id, "low"))
-            summary_future = executor.submit(_run_model_call, summary_prompt, "report_" + lang + "_summary", audit_id)
+            summary_future = executor.submit(_run_model_call, summary_prompt, "report_" + lang + "_summary", audit_id, "low")
             for index, future in enumerate(part_futures):
                 try:
                     parsed_part, cost_part, calls_part, error_part = future.result(timeout=25)

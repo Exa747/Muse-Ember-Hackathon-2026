@@ -310,6 +310,15 @@ footer p { margin: 0; max-width: 75ch; }
 .whatworks-item { padding: 11px 0; border-top: 1px solid #d8d0bf; font-size: 17px; max-width: 72ch; }
 .show-all-btn { margin-top: 14px; background: transparent; border: 0; padding: 6px 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; text-decoration: underline; cursor: pointer; }
 .show-all-btn:hover { color: #b91c1c; }
+.inspected-line { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; margin: 0 0 28px; max-width: 72ch; }
+.inspected-what { font-family: Georgia, "Times New Roman", Times, serif; font-style: italic; font-size: 14px; }
+.explored-line { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; margin: 0 0 18px; }
+.learned-block { margin: 0 0 18px; }
+.ledger-list { margin: 0 0 0 20px; padding: 0; }
+.ledger-list li { margin: 6px 0; max-width: 72ch; }
+.withdrawn-block { border-left: 2px solid #166534; padding-left: 16px; margin: 0 0 18px; }
+.withdrawn-line { margin: 8px 0; font-size: 16px; }
+.withdrawn-remark { font-family: Georgia, "Times New Roman", Times, serif; text-decoration: line-through; }
 @media (max-width: 1000px) {
 .grade-block { flex-direction: column; gap: 28px; }
 .grade-phone { display: none; }
@@ -517,6 +526,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 {% if grade.grade %}<span class="grade-stamp tone-{{ grade.tone }}">{{ grade.grade }}</span>{% endif %}
 <div class="lang-en"><h2 class="grade-headline">{{ reports.en.verdict }}</h2></div>
 <div class="lang-es" style="display:none;"><h2 class="grade-headline">{{ reports.es.verdict }}</h2></div>
+{% if site_profile and (site_profile.get("type_plain") or site_profile.get("what_it_is")) %}<p class="inspected-line">Inspected as: {% if site_profile.get("type_plain") %}{{ site_profile.get("type_plain") }}{% endif %}{% if site_profile.get("what_it_is") %} <span class="inspected-what">{{ site_profile.get("what_it_is") }}</span>{% endif %}</p>{% endif %}
 <div class="grade-figures">
 <div class="grade-figure"><div class="grade-figure-num{% if grade.critical > 0 %} grade-critical-num{% endif %}">{{ grade.critical }}</div><div class="grade-figure-label">{{ "critical problem" if grade.critical == 1 else "critical problems" }}</div></div>
 <div class="grade-figure"><div class="grade-figure-num">{{ grade.important }}</div><div class="grade-figure-label">{{ "important problem" if grade.important == 1 else "important problems" }}</div></div>
@@ -879,9 +889,28 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <h2 class="section-title">How Ember tested this site</h2>
 {% if more_pages and more_pages.get("pages") %}
 <details class="tested-details"><summary class="tested-summary"><span class="tested-summary-title">Inner pages</span><span class="tested-summary-text">{{ more_pages.get("links_found", 0) }} links found, {{ more_pages.get("pages") | length }} pages chosen to inspect. Ember chose them and read them like a customer.</span></summary>
-<div class="section-label">Beyond the first page</div>
-<h2 class="section-title">Ember went beyond the first page</h2>
-<p class="mono more-pages-meta">{{ more_pages.get("links_found", 0) }} links found, {{ more_pages.get("pages") | length }} pages chosen to inspect</p>
+<div class="section-label">One continuous session</div>
+<h2 class="section-title">Ember explored the site, remembering what it saw</h2>
+<p class="mono explored-line">{{ exploration.get("pages_opened") if exploration and exploration.get("pages_opened") else more_pages.get("pages")|length }} pages opened, with the goal: {{ site_profile.get("visitor_goal", "") if site_profile else "" }}</p>
+{% if exploration and exploration.get("ledger") %}
+<div class="learned-block">
+<div class="row-title">What Ember learned as it went</div>
+<div class="showall-wrap">
+<ol class="ledger-list">
+{% for sentence in exploration.get("ledger")[:6] %}<li>{{ sentence }}</li>{% endfor %}
+</ol>
+{% if exploration.get("ledger")|length > 6 %}<div class="showall-extra" style="display:none;"><ol class="ledger-list" start="7">{% for sentence in exploration.get("ledger")[6:] %}<li>{{ sentence }}</li>{% endfor %}</ol></div><button type="button" class="show-all-btn" onclick="toggleShowAll(this)">Show all</button>{% endif %}
+</div>
+</div>
+{% endif %}
+{% if exploration and exploration.get("withdrawn") %}
+<div class="withdrawn-block">
+<div class="row-title">Remarks Ember withdrew</div>
+{% for withdrawn_item in exploration.get("withdrawn") %}
+<p class="withdrawn-line"><span class="withdrawn-remark">{{ withdrawn_item.get("remark", "") }}</span> answered by <span class="mono">{{ withdrawn_item.get("answered_by", "") }}</span></p>
+{% endfor %}
+</div>
+{% endif %}
 {% for page in more_pages.get("pages") %}
 {% set not_judged = (page.get("judged", True) == False) %}
 <div class="more-page-row">
@@ -980,7 +1009,7 @@ REPORT_TEMPLATE = """<!DOCTYPE html>
 <details class="tested-details"><summary class="tested-summary"><span class="tested-summary-title">Mystery shopper</span><span class="tested-summary-text">{{ shopper.get("stuck_reason") if shopper.get("stuck_reason") else "Ember got stuck." }}</span></summary>
 <div class="shopper-section">
 <div class="section-label">Mystery shopper</div>
-<h2 class="section-title">Ember tried to get in touch, like a customer on a phone</h2>
+<h2 class="section-title">{% if site_profile and site_profile.get("visitor_goal") %}Ember tried to {{ site_profile.get("visitor_goal") }}, like a visitor on a phone{% else %}Ember tried to get in touch, like a customer on a phone{% endif %}</h2>
 <div class="shopper-layout">
 <span class="shopper-badge stuck">STUCK</span>
 <div class="shopper-main">
@@ -1835,6 +1864,81 @@ def _build_context(result):
                     takes_list.append({"check": str(take_entry.get("check", "") or ""), "why": str(take_entry.get("why", "") or "")})
             takes["en"] = takes_list
             takes["es"] = takes_list
+        site_profile_raw = result.get("site_profile")
+        site_profile = {"type": "", "type_plain": "", "what_it_is": "", "visitor_goal": ""}
+        if isinstance(site_profile_raw, dict):
+            raw_type = str(site_profile_raw.get("type", "") or "").strip()
+            type_key = raw_type.strip().lower().replace("-", "_").replace(" ", "_")
+            type_map = {
+                "business": "a business site",
+                "business_site": "a business site",
+                "a_business_site": "a business site",
+                "store": "an online store",
+                "online_store": "an online store",
+                "an_online_store": "an online store",
+                "ecommerce": "an online store",
+                "e_commerce": "an online store",
+                "shop": "an online store",
+                "personal": "a personal site",
+                "personal_site": "a personal site",
+                "a_personal_site": "a personal site",
+                "blog": "a blog",
+                "a_blog": "a blog",
+                "organization": "an organization",
+                "organisation": "an organization",
+                "org": "an organization",
+                "an_organization": "an organization",
+                "an_organisation": "an organization",
+                "web_application": "a web application",
+                "web_app": "a web application",
+                "a_web_application": "a web application",
+                "application": "a web application",
+                "website": "a website",
+                "web_site": "a website",
+                "site": "a website",
+                "a_website": "a website",
+            }
+            type_plain = type_map.get(type_key, raw_type)
+            site_profile = {
+                "type": raw_type,
+                "type_plain": type_plain,
+                "what_it_is": str(site_profile_raw.get("what_it_is", "") or ""),
+                "visitor_goal": str(site_profile_raw.get("visitor_goal", "") or ""),
+            }
+        exploration_raw = result.get("exploration")
+        exploration = {"ledger": [], "withdrawn": [], "home": "", "pages_opened": 0}
+        if isinstance(exploration_raw, dict):
+            ledger_raw = exploration_raw.get("ledger", [])
+            if ledger_raw is None:
+                ledger_raw = []
+            if isinstance(ledger_raw, str):
+                ledger_raw = [ledger_raw]
+            if not isinstance(ledger_raw, list):
+                ledger_raw = []
+            ledger_list = [str(item) for item in ledger_raw if str(item).strip() != ""]
+            withdrawn_raw = exploration_raw.get("withdrawn", [])
+            if withdrawn_raw is None:
+                withdrawn_raw = []
+            if isinstance(withdrawn_raw, dict):
+                withdrawn_raw = [withdrawn_raw]
+            if not isinstance(withdrawn_raw, list):
+                withdrawn_raw = []
+            withdrawn_list = []
+            for withdrawn_entry in withdrawn_raw:
+                if isinstance(withdrawn_entry, dict):
+                    withdrawn_list.append({
+                        "remark": str(withdrawn_entry.get("remark", "") or ""),
+                        "from_page": str(withdrawn_entry.get("from_page", "") or ""),
+                        "answered_by": str(withdrawn_entry.get("answered_by", "") or ""),
+                    })
+                elif str(withdrawn_entry).strip() != "":
+                    withdrawn_list.append({"remark": str(withdrawn_entry), "from_page": "", "answered_by": ""})
+            exploration = {
+                "ledger": ledger_list,
+                "withdrawn": withdrawn_list,
+                "home": str(exploration_raw.get("home", "") or ""),
+                "pages_opened": _safe_int(exploration_raw.get("pages_opened", 0)) if exploration_raw.get("pages_opened") is not None else 0,
+            }
         what_works = []
         for checklist_entry in checklist:
             if checklist_entry.get("status") == "pass" and checklist_entry.get("label"):
@@ -1875,12 +1979,15 @@ def _build_context(result):
             "grade": grade,
             "takes": takes,
             "what_works": what_works,
+            "site_profile": site_profile,
+            "exploration": exploration,
+            "visitor_goal": site_profile.get("visitor_goal", ""),
         }
         return context
     except Exception:
         empty_facts = {"visual": [], "not_checked": [], "recommendation": "", "repair_total_low_usd": 0.0, "repair_total_high_usd": 0.0, "rebuild_low_usd": 0.0, "rebuild_high_usd": 0.0, "checklist": [], "bot_wall": {"detected": False, "reason": ""}}
         empty_report = {"verdict": "", "findings": [], "whats_fine": [], "first_fix": "", "repair_or_rebuild": ""}
-        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "evidence": {}, "cards": {}, "proof_by_check": {}, "proof": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}, "more_pages": {"links_found": 0, "pages": []}, "catalog": {"found": False, "platform": "", "products_read": 0, "truncated": False, "stats": {"not_purchasable": 0, "short": 0, "empty": 0}, "not_purchasable": 0, "short": 0, "empty": 0, "thin_or_empty": 0, "flag_counts": {"payment_request": 0, "test_or_placeholder": 0, "personal_or_order_data": 0, "serial_number": 0}, "not_goods_for_sale": 0, "flags": [], "batches": 0, "calls": 0}, "scoreboard": {"passed": 0, "checked": 0, "categories": []}, "checklist_groups": [], "shopper": {"ran": False, "goal": "", "reached_goal": False, "evidence": "", "evidence_verified": False, "stuck_reason": "", "steps_taken": 0, "steps": []}, "browser_facts": {}, "browser": {}, "grade": {"grade": "", "tone": "good", "critical": 0, "important": 0, "minor": 0, "met": 0, "checked": 0, "not_checked": 0, "one_line": ""}, "takes": {"en": [], "es": []}, "what_works": []}
+        return {"result": {}, "audit_id": "", "url": "", "elapsed_seconds": 0.0, "ember_cost_usd": 0.0, "ember_calls": 0, "model": "", "step_measure": 0.0, "step_vision": 0.0, "step_report": 0.0, "step_verify": 0.0, "has_step_verify": False, "fix_code": {}, "verification": {}, "evidence": {}, "cards": {}, "proof_by_check": {}, "proof": {}, "facts": empty_facts, "facts_json": "{}", "reports": {"en": empty_report, "es": empty_report}, "checklist": [], "checklist_pass": 0, "checklist_checked": 0, "bot_wall": {"detected": False, "reason": ""}, "more_pages": {"links_found": 0, "pages": []}, "catalog": {"found": False, "platform": "", "products_read": 0, "truncated": False, "stats": {"not_purchasable": 0, "short": 0, "empty": 0}, "not_purchasable": 0, "short": 0, "empty": 0, "thin_or_empty": 0, "flag_counts": {"payment_request": 0, "test_or_placeholder": 0, "personal_or_order_data": 0, "serial_number": 0}, "not_goods_for_sale": 0, "flags": [], "batches": 0, "calls": 0}, "scoreboard": {"passed": 0, "checked": 0, "categories": []}, "checklist_groups": [], "shopper": {"ran": False, "goal": "", "reached_goal": False, "evidence": "", "evidence_verified": False, "stuck_reason": "", "steps_taken": 0, "steps": []}, "browser_facts": {}, "browser": {}, "grade": {"grade": "", "tone": "good", "critical": 0, "important": 0, "minor": 0, "met": 0, "checked": 0, "not_checked": 0, "one_line": ""}, "takes": {"en": [], "es": []}, "what_works": [], "site_profile": {"type": "", "type_plain": "", "what_it_is": "", "visitor_goal": ""}, "exploration": {"ledger": [], "withdrawn": [], "home": "", "pages_opened": 0}, "visitor_goal": ""}
 
 
 @app.route("/")

@@ -405,12 +405,12 @@ def _parse_robots(text):
                         groups.append(current)
                     has_rule = True
                     if key == "crawl-delay" and value:
-                        crawl_delay = True
+                        if "*" in current.get("agents", []):
+                            crawl_delay = True
                 elif key == "sitemap":
                     continue
                 else:
-                    if current is not None:
-                        has_rule = True
+                    continue
             except Exception:
                 continue
         count = 0

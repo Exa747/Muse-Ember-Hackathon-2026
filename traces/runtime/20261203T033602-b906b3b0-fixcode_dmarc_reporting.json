@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T03:36:02.954914+00:00",
+  "purpose": "fixcode_dmarc_reporting",
+  "audit_id": "20261202-223526-bbf8e3",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "[withheld: third-party site content; 830 characters]",
+  "image_files": [],
+  "response_text": "[withheld: third-party site content; 248 characters]",
+  "prompt_tokens": 189,
+  "completion_tokens": 634,
+  "elapsed_seconds": 2.06,
+  "estimated_cost_usd": 0.000336,
+  "http_status": 200,
+  "error": null
+}

@@ -340,13 +340,30 @@ _METRICS_JS = r"""
   } catch (e) {}
   var domNodes = 0;
   try { domNodes = document.querySelectorAll("*").length; } catch (e) {}
+  var pageTextOut = pageText;
+  var pageTextCut = false;
+  if (pageText.length > 12000) {
+    pageTextCut = true;
+    var cutText = pageText.slice(0, 12000);
+    var lastSentenceIdx = -1;
+    for (var cs = cutText.length - 1; cs >= 0; cs--) {
+      var cch = cutText.charAt(cs);
+      if (cch === "." || cch === "!" || cch === "?") { lastSentenceIdx = cs; break; }
+    }
+    if (lastSentenceIdx >= 0) {
+      pageTextOut = cutText.slice(0, lastSentenceIdx + 1);
+    } else {
+      pageTextOut = cutText;
+    }
+  }
   return {
     consent_banner_found: consentBannerFound,
     unnamed_links: unnamedLinks,
     unnamed_buttons: unnamedButtons,
     inputs_without_label: inputsWithoutLabel,
     duplicate_ids: duplicateIds,
-    page_text: pageText.slice(0, 12000),
+    page_text: pageTextOut,
+    page_text_cut: pageTextCut,
     privacy_link: privacyLink,
     zoom_disabled: zoomDisabled,
     phones_not_tappable: phonesNotTappable,
@@ -406,6 +423,7 @@ def _empty_result(message):
             "inputs_without_label": 0,
             "duplicate_ids": 0,
             "page_text": "",
+            "page_text_cut": False,
             "privacy_link": "",
             "zoom_disabled": False,
             "phones_not_tappable": 0,
@@ -434,6 +452,7 @@ def _empty_result(message):
             "inputs_without_label": 0,
             "duplicate_ids": 0,
             "page_text": "",
+            "page_text_cut": False,
             "privacy_link": "",
             "zoom_disabled": False,
             "phones_not_tappable": 0,
@@ -681,9 +700,25 @@ async def _collect_desktop(normalized_url):
                 except Exception:
                     consent_value = False
                 try:
-                    page_text = str(data.get("page_text") or "")[:12000]
+                    _raw_page_text = str(data.get("page_text") or "")
+                    page_text_cut = bool(data.get("page_text_cut"))
+                    if len(_raw_page_text) > 12000:
+                        page_text_cut = True
+                        _cut_text = _raw_page_text[:12000]
+                        _last_sentence_end = -1
+                        for _idx in range(len(_cut_text) - 1, -1, -1):
+                            if _cut_text[_idx] in ".!?":
+                                _last_sentence_end = _idx
+                                break
+                        if _last_sentence_end >= 0:
+                            page_text = _cut_text[:_last_sentence_end + 1]
+                        else:
+                            page_text = _cut_text
+                    else:
+                        page_text = _raw_page_text
                 except Exception:
                     page_text = ""
+                    page_text_cut = False
                 try:
                     privacy_link = str(data.get("privacy_link") or "")
                 except Exception:
@@ -714,6 +749,7 @@ async def _collect_desktop(normalized_url):
                     "inputs_without_label": _as_int("inputs_without_label"),
                     "duplicate_ids": _as_int("duplicate_ids"),
                     "page_text": page_text,
+                    "page_text_cut": bool(page_text_cut),
                     "privacy_link": privacy_link,
                     "zoom_disabled": zoom_value,
                     "phones_not_tappable": _as_int("phones_not_tappable"),
@@ -862,6 +898,8 @@ async def _collect(normalized_url):
         desktop_result["phones_not_tappable"] = 0
     if "low_contrast_texts" not in desktop_result:
         desktop_result["low_contrast_texts"] = 0
+    if "page_text_cut" not in desktop_result:
+        desktop_result["page_text_cut"] = False
     return desktop_result
 
 

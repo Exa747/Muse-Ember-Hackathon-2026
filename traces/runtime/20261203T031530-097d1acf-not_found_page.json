@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T03:15:30.756673+00:00",
+  "purpose": "not_found_page",
+  "audit_id": "20261202-221525-064672",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "Judge whether this not-found page is helpful.\nStatus: 404\nData: number of links on the page: 8\nPage text:\n404 – Page Not Found | Metrolux Solutions Skip to content 404 The page you're looking for doesn't exist or has been moved. Back to Home Services Knowledge Base Contact Terms and conditions Ver en español\nHelpful means the page tells the visitor plainly the page is missing and offers a way on, such as navigation, search or links to the main sections.\nAnswer with only a JSON object with \"helpful\" (true when helpful, false otherwise) and \"reason\" (one plain sentence).\nDo not add any other text.",
+  "image_files": [],
+  "response_text": "{\"helpful\": true, \"reason\": \"The page plainly states it is missing and provides links back home and to main sections like Services, Knowledge Base, and Contact.\"}",
+  "prompt_tokens": 145,
+  "completion_tokens": 280,
+  "elapsed_seconds": 2.72,
+  "estimated_cost_usd": 0.000154,
+  "http_status": 200,
+  "error": null
+}

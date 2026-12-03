@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T03:35:09.720193+00:00",
+  "purpose": "card_php_end_of_life",
+  "audit_id": "20261202-223420-20f250",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "[withheld: third-party site content; 1760 characters]",
+  "image_files": [],
+  "response_text": "[withheld: third-party site content; 1502 characters]",
+  "prompt_tokens": 435,
+  "completion_tokens": 1666,
+  "elapsed_seconds": 4.83,
+  "estimated_cost_usd": 0.000877,
+  "http_status": 200,
+  "error": null
+}

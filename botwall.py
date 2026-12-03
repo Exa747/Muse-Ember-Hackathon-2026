@@ -1,3 +1,4 @@
+import re
 import warnings
 
 import requests
@@ -24,14 +25,41 @@ WALL_PHRASES = [
     "unusual traffic",
     "access denied",
     "captcha",
-    "cf-challenge",
-    "challenge-platform",
     "px-captcha",
     "ddos protection",
     "please enable javascript and cookies",
     "request blocked",
     "bot detection",
 ]
+
+
+def _visible_text(page):
+    if not page:
+        return ""
+    try:
+        text = page
+        text = re.sub(
+            r"<!--.*?-->",
+            " ",
+            text,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+        text = re.sub(
+            r"<(script|style|noscript)\b[^>]*>.*?</\1\s*>",
+            " ",
+            text,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+        text = re.sub(
+            r"<(script|style|noscript)\b[^>]*>.*",
+            " ",
+            text,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+        text = re.sub(r"<[^>]+>", " ", text)
+        return text
+    except Exception:
+        return page
 
 
 def check_bot_wall(url):
@@ -96,16 +124,17 @@ def check_bot_wall(url):
             page = ""
 
         matched = None
+        visible_text = _visible_text(page)
 
         if status in (403, 429, 503):
-            excerpt = page[:30000].lower()
+            excerpt = visible_text[:30000].lower()
             for phrase in WALL_PHRASES:
                 if phrase in excerpt:
                     matched = phrase
                     break
         elif status == 200:
-            if len(page) < 20000:
-                lowered = page.lower()
+            if len(visible_text) < 1500:
+                lowered = visible_text.lower()
                 for phrase in WALL_PHRASES:
                     if phrase in lowered:
                         matched = phrase

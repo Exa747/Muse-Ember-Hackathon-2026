@@ -34,6 +34,8 @@ from tls_check import check_tls
 from software import check_software
 from grade import compute_grade
 from priority import pick_top_takes
+from site_profile import classify_site, apply_site_type
+from explorer import explore_site
 
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
@@ -80,6 +82,15 @@ def run_audit(url, pagespeed_timeout=20):
     _takes_result = {"en": [], "es": []}
     _pick_en_result = {}
     _pick_es_result = {}
+    _site_profile = {"type": "business", "what_it_is": "", "visitor_goal": "Find out what the business offers and how to contact them.", "estimated_cost_usd": 0.0}
+    _site_type = "business"
+    _site_what = ""
+    _site_goal = "Find out what the business offers and how to contact them."
+    _explore_result = {}
+    _exploration = {"ledger": [], "withdrawn": [], "home": {}, "pages_opened": 0}
+    _fut_explore = None
+    _explore_executor = None
+    _explore_still_running = False
     try:
         try:
             _url = str(url).strip() if url is not None else ""
@@ -122,6 +133,7 @@ def run_audit(url, pagespeed_timeout=20):
             _is_demo = False
         _shopper_executor = ThreadPoolExecutor(max_workers=1)
         _crawl_executor = ThreadPoolExecutor(max_workers=1)
+        _explore_executor = ThreadPoolExecutor(max_workers=1)
         _executor = ThreadPoolExecutor(max_workers=9)
         try:
             _fut_http = _executor.submit(run_http_checks, url)
@@ -134,20 +146,6 @@ def run_audit(url, pagespeed_timeout=20):
             _fut_software = None
             if not _is_demo:
                 _fut_software = _executor.submit(check_software, url)
-            def _run_shopper_guarded():
-                try:
-                    _bot_res = _fut_bot.result(timeout=45)
-                except (_FuturesTimeoutError, TimeoutError):
-                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "timed out"}
-                except Exception as _exc:
-                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
-                try:
-                    _bot_det = isinstance(_bot_res, dict) and _bot_res.get("detected") is True
-                except Exception:
-                    _bot_det = False
-                if _bot_det:
-                    return {"ran": False, "error": "bot wall detected"}
-                return run_shopper(url, run_dir, audit_id)
             _is_demo = False
             try:
                 _is_demo = "demo" in _host
@@ -219,10 +217,92 @@ def run_audit(url, pagespeed_timeout=20):
                 _browser_gate_done = True
             except Exception:
                 pass
+            _site_profile = {"type": "business", "what_it_is": "", "visitor_goal": "Find out what the business offers and how to contact them.", "estimated_cost_usd": 0.0}
+            _site_type = "business"
+            _site_what = ""
+            _site_goal = _site_profile["visitor_goal"]
+            try:
+                _profile_browser = _fut_browser.result(timeout=8)
+                _profile_seo = None
+                try:
+                    _profile_seo = _fut_seo.result(timeout=3)
+                except Exception:
+                    _profile_seo = None
+                def _profile_find(_src, _keys):
+                    try:
+                        _stack = [_src]
+                        _seen = set()
+                        while _stack:
+                            _obj = _stack.pop()
+                            if id(_obj) in _seen:
+                                continue
+                            if isinstance(_obj, (dict, list)):
+                                _seen.add(id(_obj))
+                            if isinstance(_obj, dict):
+                                for _k in _keys:
+                                    _v = _obj.get(_k)
+                                    if isinstance(_v, str) and _v.strip():
+                                        return _v.strip()
+                                for _v in _obj.values():
+                                    if isinstance(_v, (dict, list)):
+                                        _stack.append(_v)
+                            elif isinstance(_obj, list):
+                                for _v in _obj:
+                                    if isinstance(_v, (dict, list)):
+                                        _stack.append(_v)
+                    except Exception:
+                        pass
+                    return ""
+                _profile_title = _profile_find(_profile_seo, ("title", "page_title", "meta_title", "og_title"))
+                if not _profile_title:
+                    _profile_title = _profile_find(_profile_browser, ("title", "page_title", "meta_title", "og_title"))
+                _profile_desc = _profile_find(_profile_seo, ("description", "meta_description", "search_description", "desc", "og_description"))
+                if not _profile_desc:
+                    _profile_desc = _profile_find(_profile_browser, ("description", "meta_description", "search_description", "og_description"))
+                _profile_text = ""
+                if isinstance(_profile_browser, dict):
+                    _pv = _profile_browser.get("page_text")
+                    if isinstance(_pv, str):
+                        _profile_text = _pv
+                    elif _pv is not None:
+                        _profile_text = str(_pv)
+                if not _profile_text:
+                    _profile_text = _profile_find(_profile_browser, ("visible_text", "visible_page_text"))
+                _profile_result = classify_site(url, _profile_title, _profile_desc, _profile_text, audit_id)
+                if not isinstance(_profile_result, dict):
+                    raise TypeError("site profile unavailable")
+                _site_profile = {
+                    "type": _profile_result.get("type") or "business",
+                    "what_it_is": _profile_result.get("what_it_is") or "",
+                    "visitor_goal": _profile_result.get("visitor_goal") or "Find out what the business offers and how to contact them.",
+                    "estimated_cost_usd": _profile_result.get("estimated_cost_usd") if _profile_result.get("estimated_cost_usd") is not None else 0.0,
+                }
+                _site_type = _site_profile["type"]
+                _site_what = _site_profile["what_it_is"]
+                _site_goal = _site_profile["visitor_goal"]
+            except Exception:
+                _site_profile = {"type": "business", "what_it_is": "", "visitor_goal": "Find out what the business offers and how to contact them.", "estimated_cost_usd": 0.0}
+                _site_type = "business"
+                _site_what = ""
+                _site_goal = _site_profile["visitor_goal"]
             _stage_b_start_perf = time.perf_counter()
             _step_seconds["quiet_measure"] = float(_stage_b_start_perf - _stage_a_start_perf)
             _fut_render = _executor.submit(run_render_checks, url, run_dir)
-            _fut_shopper = _shopper_executor.submit(_run_shopper_guarded)
+            def _run_explore_guarded():
+                try:
+                    _bot_res = _fut_bot.result(timeout=45)
+                except (_FuturesTimeoutError, TimeoutError):
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": "timed out"}
+                except Exception as _exc:
+                    _bot_res = {"detected": False, "reason": "", "http_status": 0, "error": str(_exc)}
+                try:
+                    _bot_det = isinstance(_bot_res, dict) and _bot_res.get("detected") is True
+                except Exception:
+                    _bot_det = False
+                if _bot_det:
+                    return {"shopper": {"ran": False, "error": "bot wall detected"}, "more_pages": {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "bot wall detected"}, "home": {}, "ledger": [], "withdrawn": [], "pages_opened": 0, "calls": 0, "estimated_cost_usd": 0.0}
+                return explore_site(url, run_dir, audit_id, _site_type, _site_what, _site_goal, time_budget=20)
+            _fut_explore = _explore_executor.submit(_run_explore_guarded)
             _site_brief = ""
             try:
                 _brief_title = ""
@@ -294,10 +374,14 @@ def run_audit(url, pagespeed_timeout=20):
                     _brief_lines.append(str(_brief_desc))
                 if _brief_text:
                     _brief_lines.append(str(_brief_text))
+                if _site_what:
+                    _brief_lines.append(str(_site_what))
+                if _site_goal:
+                    _brief_lines.append(str(_site_goal))
                 _site_brief = "\n".join(_brief_lines)
             except Exception:
                 _site_brief = ""
-            _fut_crawl_early = _crawl_executor.submit(crawl_site, url, run_dir, audit_id, site_brief=_site_brief)
+            _fut_crawl_early = None
             try:
                 _http_result = _fut_http.result(timeout=45)
             except (_FuturesTimeoutError, TimeoutError):
@@ -410,6 +494,7 @@ def run_audit(url, pagespeed_timeout=20):
             "browser": _browser_result,
             "tls": _tls_result,
             "software": _software_result,
+            "site_profile": _site_profile,
         }
         facts = _facts
         _vision_start = time.perf_counter()
@@ -495,33 +580,38 @@ def run_audit(url, pagespeed_timeout=20):
         except Exception:
             pass
         facts["visual"] = _visual
-        if _fut_shopper is not None:
+        _explore_result = {}
+        _exploration = {"ledger": [], "withdrawn": [], "home": {}, "pages_opened": 0}
+        if _fut_explore is not None:
             try:
-                _wait_shopper = 25.0 - float(time.perf_counter() - _stage_b_start_perf)
-                if _wait_shopper < 0.0:
-                    _wait_shopper = 0.0
-                _shopper_result = _fut_shopper.result(timeout=_wait_shopper)
+                _wait_explore = 24.0 - float(time.perf_counter() - _stage_b_start_perf)
+                if _wait_explore < 0.0:
+                    _wait_explore = 0.0
+                _explore_result = _fut_explore.result(timeout=_wait_explore)
             except Exception as _exc:
-                if _fut_shopper.done():
+                if _fut_explore.done():
                     _shopper_result = {"ran": False, "error": str(_exc)}
+                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
                 else:
                     _shopper_result = {"ran": False, "error": "did not finish in time"}
-                    _shopper_still_running = True
+                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "did not finish in time"}
+                    _explore_still_running = True
+        if not isinstance(_explore_result, dict):
+            _explore_result = {}
+        if _explore_result:
+            _exp_shopper = _explore_result.get("shopper")
+            _shopper_result = _exp_shopper if isinstance(_exp_shopper, dict) else {"error": "not available"}
+            _exp_more = _explore_result.get("more_pages")
+            _crawl_result = _exp_more if isinstance(_exp_more, dict) else {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
+            _exploration = {
+                "ledger": _explore_result.get("ledger") if _explore_result.get("ledger") is not None else [],
+                "withdrawn": _explore_result.get("withdrawn") if _explore_result.get("withdrawn") is not None else [],
+                "home": _explore_result.get("home") if _explore_result.get("home") is not None else {},
+                "pages_opened": _explore_result.get("pages_opened") if _explore_result.get("pages_opened") is not None else 0,
+            }
         if not isinstance(_shopper_result, dict):
             _shopper_result = {"error": "not available"}
         facts["shopper"] = _shopper_result
-        if _fut_crawl_early is not None:
-            try:
-                _wait_crawl = 25.0 - float(time.perf_counter() - _stage_b_start_perf)
-                if _wait_crawl < 0.0:
-                    _wait_crawl = 0.0
-                _crawl_result = _fut_crawl_early.result(timeout=_wait_crawl)
-            except Exception as _exc:
-                if _fut_crawl_early.done():
-                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
-                else:
-                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "did not finish in time"}
-                    _crawl_still_running = True
         if not isinstance(_crawl_result, dict):
             _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
         facts["more_pages"] = _crawl_result
@@ -595,6 +685,13 @@ def run_audit(url, pagespeed_timeout=20):
             _merged_findings = merge_findings(_merged_findings, _third_findings)
             if isinstance(_merged_findings, dict):
                 facts.update(_merged_findings)
+        except Exception:
+            pass
+        try:
+            _merged_typed = apply_site_type(_merged_findings, _site_type)
+            if isinstance(_merged_typed, dict):
+                facts.update(_merged_typed)
+                _merged_findings = _merged_typed
         except Exception:
             pass
         try:
@@ -1136,35 +1233,33 @@ def run_audit(url, pagespeed_timeout=20):
             _ver_es = dict(_verify_default)
         _verification = {"en": _ver_en, "es": _ver_es}
         _step_seconds["verify"] = float(time.perf_counter() - _verify_start)
-        if _shopper_still_running and _fut_shopper is not None:
+        if _explore_still_running and _fut_explore is not None:
             try:
-                _late_shopper_result = _fut_shopper.result(timeout=10)
-                _shopper_still_running = False
-                if not isinstance(_late_shopper_result, dict):
-                    _shopper_result = {"error": "not available"}
-                else:
-                    _shopper_result = dict(_late_shopper_result)
-                    _shopper_result["late"] = True
+                _late_explore_result = _fut_explore.result(timeout=10)
+                _explore_still_running = False
+                if isinstance(_late_explore_result, dict) and _late_explore_result:
+                    _explore_result = dict(_late_explore_result)
+                    _exp_shopper = _explore_result.get("shopper")
+                    if isinstance(_exp_shopper, dict):
+                        _shopper_result = dict(_exp_shopper)
+                        _shopper_result["late"] = True
+                    _exp_more = _explore_result.get("more_pages")
+                    if isinstance(_exp_more, dict):
+                        _crawl_result = dict(_exp_more)
+                        _crawl_result["late"] = True
+                        _more_pages = _crawl_result
+                    _exploration = {
+                        "ledger": _explore_result.get("ledger") if _explore_result.get("ledger") is not None else [],
+                        "withdrawn": _explore_result.get("withdrawn") if _explore_result.get("withdrawn") is not None else [],
+                        "home": _explore_result.get("home") if _explore_result.get("home") is not None else {},
+                        "pages_opened": _explore_result.get("pages_opened") if _explore_result.get("pages_opened") is not None else 0,
+                    }
             except Exception as _exc:
-                if _fut_shopper.done():
+                if _fut_explore.done():
                     _shopper_result = {"ran": False, "error": str(_exc)}
-                    _shopper_still_running = False
-        if _crawl_still_running and _fut_crawl_early is not None:
-            try:
-                _late_crawl_result = _fut_crawl_early.result(timeout=10)
-                _crawl_still_running = False
-                if not isinstance(_late_crawl_result, dict):
-                    _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": "not available"}
-                    _more_pages = _crawl_result
-                else:
-                    _crawl_result = dict(_late_crawl_result)
-                    _crawl_result["late"] = True
-                    _more_pages = _crawl_result
-            except Exception as _exc:
-                if _fut_crawl_early.done():
                     _crawl_result = {"links_found": 0, "pages": [], "calls": 0, "estimated_cost_usd": 0.0, "error": str(_exc)}
                     _more_pages = _crawl_result
-                    _crawl_still_running = False
+                    _explore_still_running = False
         _cards_calls = 0
         try:
             if isinstance(_cards_result, dict):
@@ -1193,23 +1288,17 @@ def run_audit(url, pagespeed_timeout=20):
                             except Exception:
                                 pass
             _fix_count = int(len(_fix_code)) if isinstance(_fix_code, dict) else 0
-            _crawl_calls = 0
-            if isinstance(_more_pages, dict):
-                _cc = _more_pages.get("calls")
-                if _cc is not None and not isinstance(_cc, bool):
-                    try:
-                        _crawl_calls = int(_cc)
-                    except Exception:
-                        _crawl_calls = 0
+            _explore_calls = 0
+            try:
+                if isinstance(_explore_result, dict):
+                    _ec = _explore_result.get("calls")
+                    if _ec is not None and not isinstance(_ec, bool):
+                        _explore_calls = int(_ec)
+            except Exception:
+                _explore_calls = 0
+            _crawl_calls = _explore_calls
             _privacy_calls = 1 if isinstance(_privacy_result, dict) and _privacy_result.get("found") is True else 0
             _shopper_calls = 0
-            if isinstance(_shopper_result, dict):
-                _sc = _shopper_result.get("calls")
-                if _sc is not None and not isinstance(_sc, bool):
-                    try:
-                        _shopper_calls = int(_sc)
-                    except Exception:
-                        _shopper_calls = 0
             _catalog_calls = 0
             _reading_calls = 0
             try:
@@ -1239,7 +1328,7 @@ def run_audit(url, pagespeed_timeout=20):
                         _report_calls += 1
             except Exception:
                 _report_calls = 2
-            _ember_calls = int(_ok_count + _report_calls + _fix_count + 2 + _crawl_calls + 1 + _privacy_calls + _shopper_calls + _catalog_calls + _reading_calls + 2 + _cards_calls)
+            _ember_calls = int(_ok_count + _report_calls + _fix_count + 2 + _explore_calls + 1 + _privacy_calls + _catalog_calls + _reading_calls + 2 + _cards_calls + 1)
         except Exception:
             _ember_calls = 4
             _fix_count = int(len(_fix_code)) if isinstance(_fix_code, dict) else 0
@@ -1278,8 +1367,8 @@ def run_audit(url, pagespeed_timeout=20):
         except Exception:
             pass
         try:
-            if isinstance(_more_pages, dict):
-                _v = _more_pages.get("estimated_cost_usd")
+            if isinstance(_explore_result, dict):
+                _v = _explore_result.get("estimated_cost_usd")
                 if _v is not None and not isinstance(_v, bool):
                     try:
                         _cost_total += float(_v)
@@ -1288,7 +1377,17 @@ def run_audit(url, pagespeed_timeout=20):
         except Exception:
             pass
         try:
-            for _extra_res in (_content_result, _privacy_result, _shopper_result):
+            if isinstance(_site_profile, dict):
+                _v = _site_profile.get("estimated_cost_usd")
+                if _v is not None and not isinstance(_v, bool):
+                    try:
+                        _cost_total += float(_v)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+        try:
+            for _extra_res in (_content_result, _privacy_result):
                 if isinstance(_extra_res, dict):
                     _v = _extra_res.get("estimated_cost_usd")
                     if _v is not None and not isinstance(_v, bool):
@@ -1359,6 +1458,8 @@ def run_audit(url, pagespeed_timeout=20):
             "catalog": _catalog_result,
             "takes": _takes_result,
             "grade": facts.get("grade") if isinstance(facts, dict) else None,
+            "site_profile": _site_profile,
+            "exploration": _exploration,
         }
         try:
             run_dir.mkdir(parents=True, exist_ok=True)
@@ -1434,16 +1535,13 @@ def run_audit(url, pagespeed_timeout=20):
                                 pass
             except Exception:
                 pass
-            _crawl_calls = 0
+            _explore_calls = 0
             try:
-                if isinstance(_more_pages, dict):
-                    _cc = _more_pages.get("calls")
-                    if _cc is not None and not isinstance(_cc, bool):
-                        try:
-                            _crawl_calls = int(_cc)
-                        except Exception:
-                            _crawl_calls = 0
-                    _v = _more_pages.get("estimated_cost_usd")
+                if isinstance(_explore_result, dict):
+                    _ec = _explore_result.get("calls")
+                    if _ec is not None and not isinstance(_ec, bool):
+                        _explore_calls = int(_ec)
+                    _v = _explore_result.get("estimated_cost_usd")
                     if _v is not None and not isinstance(_v, bool):
                         try:
                             _cost_total += float(_v)
@@ -1452,7 +1550,17 @@ def run_audit(url, pagespeed_timeout=20):
             except Exception:
                 pass
             try:
-                for _extra_res in (_content_result, _privacy_result, _shopper_result, _catalog_result, _reading_result):
+                if isinstance(_site_profile, dict):
+                    _v = _site_profile.get("estimated_cost_usd")
+                    if _v is not None and not isinstance(_v, bool):
+                        try:
+                            _cost_total += float(_v)
+                        except Exception:
+                            pass
+            except Exception:
+                pass
+            try:
+                for _extra_res in (_content_result, _privacy_result, _catalog_result, _reading_result):
                     if isinstance(_extra_res, dict):
                         _v = _extra_res.get("estimated_cost_usd")
                         if _v is not None and not isinstance(_v, bool):
@@ -1491,14 +1599,9 @@ def run_audit(url, pagespeed_timeout=20):
             if not isinstance(_cards, dict):
                 _cards = {}
             _privacy_calls = 0
-            _shopper_calls = 0
             try:
                 if isinstance(_privacy_result, dict) and _privacy_result.get("found") is True:
                     _privacy_calls = 1
-                if isinstance(_shopper_result, dict):
-                    _sc = _shopper_result.get("calls")
-                    if _sc is not None and not isinstance(_sc, bool):
-                        _shopper_calls = int(_sc)
             except Exception:
                 pass
             _catalog_calls = 0
@@ -1541,7 +1644,7 @@ def run_audit(url, pagespeed_timeout=20):
                     "verify": float(_step_seconds.get("verify", 0.0)),
                     "quiet_measure": float(_step_seconds.get("quiet_measure", 0.0)),
                 },
-                "ember_calls": int(_ok_count + _report_calls + len(_fix_code) + 2 + _crawl_calls + 1 + _privacy_calls + _shopper_calls + _catalog_calls + _reading_calls + 2 + _cards_calls),
+                "ember_calls": int(_ok_count + _report_calls + len(_fix_code) + 2 + _explore_calls + 1 + _privacy_calls + _catalog_calls + _reading_calls + 2 + _cards_calls + 1),
                 "ember_cost_usd": round(float(_cost_total), 6),
                 "model": "muse-ember-1.0",
                 "facts": _facts,
@@ -1555,6 +1658,8 @@ def run_audit(url, pagespeed_timeout=20):
                 "catalog": _catalog_result if isinstance(_catalog_result, dict) else {"error": "not available"},
                 "takes": _takes_result if isinstance(_takes_result, dict) else {"en": [], "es": []},
                 "grade": _facts.get("grade") if isinstance(_facts, dict) else None,
+                "site_profile": _site_profile if isinstance(_site_profile, dict) else {"type": "business", "what_it_is": "", "visitor_goal": "Find out what the business offers and how to contact them.", "estimated_cost_usd": 0.0},
+                "exploration": _exploration if isinstance(_exploration, dict) else {"ledger": [], "withdrawn": [], "home": {}, "pages_opened": 0},
             }
             try:
                 _run_dir.mkdir(parents=True, exist_ok=True)
@@ -1586,6 +1691,8 @@ def run_audit(url, pagespeed_timeout=20):
                 "catalog": _catalog_result if isinstance(_catalog_result, dict) else {"error": "not available"},
                 "takes": {"en": [], "es": []},
                 "grade": {},
+                "site_profile": _site_profile if isinstance(_site_profile, dict) else {"type": "business", "what_it_is": "", "visitor_goal": "Find out what the business offers and how to contact them.", "estimated_cost_usd": 0.0},
+                "exploration": _exploration if isinstance(_exploration, dict) else {"ledger": [], "withdrawn": [], "home": {}, "pages_opened": 0},
             }
     finally:
         try:
@@ -1596,6 +1703,11 @@ def run_audit(url, pagespeed_timeout=20):
         try:
             if _crawl_executor is not None:
                 _crawl_executor.shutdown(wait=False)
+        except Exception:
+            pass
+        try:
+            if _explore_executor is not None:
+                _explore_executor.shutdown(wait=False)
         except Exception:
             pass
         try:

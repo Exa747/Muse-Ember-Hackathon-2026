@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T03:36:03.873524+00:00",
+  "purpose": "card_mobile_first_view",
+  "audit_id": "20261202-223526-bbf8e3",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "[withheld: third-party site content; 1764 characters]",
+  "image_files": [],
+  "response_text": "[withheld: third-party site content; 2222 characters]",
+  "prompt_tokens": 428,
+  "completion_tokens": 2152,
+  "elapsed_seconds": 6.16,
+  "estimated_cost_usd": 0.001119,
+  "http_status": 200,
+  "error": null
+}

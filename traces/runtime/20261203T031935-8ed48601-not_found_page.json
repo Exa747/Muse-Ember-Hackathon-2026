@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T03:19:35.321416+00:00",
+  "purpose": "not_found_page",
+  "audit_id": "20261202-221931-82489c",
+  "model": "muse-ember-1.0",
+  "reasoning_effort": "low",
+  "prompt": "Judge whether this not-found page is helpful.\nStatus: 404\nData: number of links on the page: 1\nPage text:\nPage not found Page not found The page you asked for is not here. It may have been moved or the address may be mistyped. Go to the home page\nHelpful means the page tells the visitor plainly the page is missing and offers a way on, such as navigation, search or links to the main sections.\nAnswer with only a JSON object with \"helpful\" (true when helpful, false otherwise) and \"reason\" (one plain sentence).\nDo not add any other text.",
+  "image_files": [],
+  "response_text": "{\"helpful\": true, \"reason\": \"It plainly states the page is not found and offers a link to the home page.\"}",
+  "prompt_tokens": 138,
+  "completion_tokens": 291,
+  "elapsed_seconds": 1.18,
+  "estimated_cost_usd": 0.000159,
+  "http_status": 200,
+  "error": null
+}

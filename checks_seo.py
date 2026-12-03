@@ -253,24 +253,47 @@ def _parse_robots(text):
             key_low = key.strip().lower()
             val = value.strip()
             if key_low == "user-agent":
-                if current is None:
-                    current = {"agents": [], "disallows": []}
-                    groups.append(current)
-                elif len(current["disallows"]) > 0:
-                    current = {"agents": [], "disallows": []}
+                if current is None or current["has_rules"]:
+                    current = {
+                        "agents": [],
+                        "disallows": [],
+                        "allows": [],
+                        "has_rules": False,
+                    }
                     groups.append(current)
                 current["agents"].append(val.lower())
             elif key_low == "disallow":
                 if current is None:
-                    current = {"agents": [], "disallows": []}
+                    current = {
+                        "agents": [],
+                        "disallows": [],
+                        "allows": [],
+                        "has_rules": False,
+                    }
                     groups.append(current)
                 current["disallows"].append(val)
+                current["has_rules"] = True
+            elif key_low == "allow":
+                if current is None:
+                    current = {
+                        "agents": [],
+                        "disallows": [],
+                        "allows": [],
+                        "has_rules": False,
+                    }
+                    groups.append(current)
+                current["allows"].append(val)
+                current["has_rules"] = True
             elif key_low == "sitemap":
                 has_sitemap_line = True
         blocks_all = False
         for group in groups:
             try:
-                if "*" in group["agents"] and "/" in group["disallows"]:
+                if (
+                    "*" in group["agents"]
+                    and "/" in group["disallows"]
+                    and "/" not in group["allows"]
+                ):
                     blocks_all = True
                     break
             except Exception:

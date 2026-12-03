@@ -495,6 +495,17 @@ def _is_file_url(u):
         return False
 
 
+def _is_excluded_page_url(u):
+    try:
+        path = urlparse(u).path.lower()
+        for token in ("/cdn-cgi/", "/wp-json/", "/wp-admin/", "/feed"):
+            if token in path:
+                return True
+        return False
+    except Exception:
+        return False
+
+
 def _check_document(doc_url, headers):
     try:
         status = 0
@@ -548,8 +559,9 @@ def _xml_entries(text):
         return [], []
 
 
-def _parse_robots(text):
+def _parse_robots_full(text):
     disallows = []
+    allows = []
     sitemaps = []
     try:
         groups = []
@@ -564,28 +576,46 @@ def _parse_robots(text):
             val = val.strip()
             if key == "user-agent":
                 if current is None or current.get("has_rules"):
-                    current = {"agents": [], "disallows": [], "has_rules": False}
+                    current = {"agents": [], "disallows": [], "allows": [], "has_rules": False}
                     groups.append(current)
                 current["agents"].append(val.lower())
             elif key == "disallow":
                 if current is None:
-                    current = {"agents": [], "disallows": [], "has_rules": False}
+                    current = {"agents": [], "disallows": [], "allows": [], "has_rules": False}
                     groups.append(current)
                 current["disallows"].append(val)
+                current["has_rules"] = True
+            elif key == "allow":
+                if current is None:
+                    current = {"agents": [], "disallows": [], "allows": [], "has_rules": False}
+                    groups.append(current)
+                current["allows"].append(val)
                 current["has_rules"] = True
             elif key == "sitemap":
                 if val:
                     sitemaps.append(val)
-            elif key in ("allow", "crawl-delay", "host"):
-                if current is not None:
-                    current["has_rules"] = True
+            elif key in ("crawl-delay", "host"):
+                if current is None:
+                    current = {"agents": [], "disallows": [], "allows": [], "has_rules": False}
+                    groups.append(current)
+                current["has_rules"] = True
+            else:
+                continue
         for g in groups:
             if "*" in g.get("agents", []):
                 for d in g.get("disallows", []):
                     if d:
                         disallows.append(d)
+                for a in g.get("allows", []):
+                    if a:
+                        allows.append(a)
     except Exception:
         pass
+    return disallows, allows, sitemaps
+
+
+def _parse_robots(text):
+    disallows, _allows, sitemaps = _parse_robots_full(text)
     return disallows, sitemaps
 
 
@@ -601,10 +631,13 @@ def _robots_pat_match(pat, path):
         return False
 
 
-def _robots_blocked(urls, disallows):
+def _robots_blocked(urls, disallows, allows=None):
     out = []
     try:
+        if allows is None and isinstance(disallows, tuple) and len(disallows) == 2 and isinstance(disallows[0], (list, tuple)) and isinstance(disallows[1], (list, tuple)):
+            disallows, allows = disallows
         pats = [d.strip() for d in (disallows or []) if isinstance(d, str) and d.strip()]
+        allow_pats = [a.strip() for a in (allows or []) if isinstance(a, str) and a.strip()]
         if not pats:
             return []
         for u in urls:
@@ -614,10 +647,23 @@ def _robots_blocked(urls, disallows):
                 path = urlparse(u).path or "/"
             except Exception:
                 continue
+            dis_len = None
             for pat in pats:
                 if _robots_pat_match(pat, path):
-                    out.append(u)
-                    break
+                    plen = len(pat)
+                    if dis_len is None or plen > dis_len:
+                        dis_len = plen
+            if dis_len is None:
+                continue
+            allow_len = None
+            for pat in allow_pats:
+                if _robots_pat_match(pat, path):
+                    plen = len(pat)
+                    if allow_len is None or plen > allow_len:
+                        allow_len = plen
+            if allow_len is not None and allow_len > dis_len:
+                continue
+            out.append(u)
     except Exception:
         pass
     return out[:6]
@@ -625,14 +671,16 @@ def _robots_blocked(urls, disallows):
 
 def _sitemap_probe(base, headers):
     disallows = []
+    allows = []
     sitemaps = []
     try:
         try:
             r = _call_safe_get(base + "/robots.txt", headers=dict(headers), timeout=8, verify=False, allow_redirects=True)
             if _resp_status(r) == 200:
-                disallows, sitemaps = _parse_robots(_resp_text(r))
+                disallows, allows, sitemaps = _parse_robots_full(_resp_text(r))
         except Exception:
             disallows = []
+            allows = []
             sitemaps = []
         candidates = []
         for c in [base + "/sitemap.xml"] + list(sitemaps) + [base + "/sitemap_index.xml", base + "/wp-sitemap.xml"]:
@@ -647,10 +695,10 @@ def _sitemap_probe(base, headers):
                 continue
             entries, children = _xml_entries(_resp_text(r))
             if entries or children:
-                return {"disallows": disallows, "entries": entries, "children": children}
-        return {"disallows": disallows, "entries": [], "children": []}
+                return {"disallows": disallows, "allows": allows, "entries": entries, "children": children}
+        return {"disallows": disallows, "allows": allows, "entries": [], "children": []}
     except Exception:
-        return {"disallows": disallows, "entries": [], "children": []}
+        return {"disallows": disallows, "allows": allows, "entries": [], "children": []}
 
 
 def _fetch_child(cu, headers):
@@ -960,6 +1008,8 @@ def _impl(url, max_pages, time_budget):
                     continue
                 if _is_file_url(abs_u):
                     continue
+                if _is_excluded_page_url(abs_u):
+                    continue
                 if abs_u in seen_urls:
                     continue
                 seen_urls.add(abs_u)
@@ -1041,8 +1091,10 @@ def _impl(url, max_pages, time_budget):
         sitemap_entries = []
         sitemap_children = []
         star_disallows = []
+        star_allows = []
         if isinstance(sitemap_probe, dict):
             star_disallows = sitemap_probe.get("disallows", []) or []
+            star_allows = sitemap_probe.get("allows", []) or []
             sitemap_entries = list(sitemap_probe.get("entries", []) or [])
             sitemap_children = list(sitemap_probe.get("children", []) or [])
             if sitemap_children and not sitemap_entries:
@@ -1323,6 +1375,8 @@ def _impl(url, max_pages, time_budget):
             order = []
             phone_re = re.compile(r"\+?\(?\d[\d\s\-\(\)\.]{7,}\d")
             for rec in records:
+                if _is_excluded_page_url(rec.get("url", "")):
+                    continue
                 candidates = []
                 try:
                     for href, _t in rec["parser"].a_links:
@@ -1353,6 +1407,8 @@ def _impl(url, max_pages, time_budget):
             missing_h1 = 0
             counter = Counter()
             for rec in records:
+                if _is_excluded_page_url(rec.get("url", "")):
+                    continue
                 h1s = []
                 try:
                     h1s = list(rec["parser"].h1_texts)
@@ -1388,6 +1444,8 @@ def _impl(url, max_pages, time_budget):
             product_missing = 0
             entity_re = re.compile(r"&(?:#[0-9]+|[a-zA-Z]+);")
             for rec in records:
+                if _is_excluded_page_url(rec.get("url", "")):
+                    continue
                 page_url = rec["url"]
                 try:
                     blocks = list(rec["parser"].ld_blocks)
@@ -1536,7 +1594,7 @@ def _impl(url, max_pages, time_budget):
             language_link = {"url": "", "code": ""}
 
         forms = _analyze_forms(records)
-        robots_blocked = _robots_blocked([rec.get("url", "") for rec in records], star_disallows)
+        robots_blocked = _robots_blocked([rec.get("url", "") for rec in records], star_disallows, star_allows)
         stack = _detect_stack(records)
 
         return {
