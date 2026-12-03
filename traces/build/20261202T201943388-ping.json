@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T20:19:43.388683-05:00",
+  "purpose": "build",
+  "name": "ping",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "low",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "Reply with exactly: EMBER OK"
+    }
+  ],
+  "response_text": "EMBER OK",
+  "usage": {
+    "input_tokens": 15,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 25,
+    "output_tokens_details": {
+      "reasoning_tokens": 14
+    },
+    "total_tokens": 40
+  },
+  "prompt_tokens": 15,
+  "completion_tokens": 25,
+  "elapsed_seconds": 2.38,
+  "estimated_cost_usd": 1.4e-05
+}

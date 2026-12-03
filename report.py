@@ -1,0 +1,206 @@
+import copy
+import json
+
+from ember_client import call_ember, parse_json_reply
+
+REPORT_PROMPT = """You are the report writer for Website QA Auditor Lite.
+1. You are the report writer for Website QA Auditor Lite; code has measured the website.
+2. You shall use only facts present in the JSON.
+3. You shall not state any problem, score, URL, price or number that is absent from the JSON.
+4. You shall not change any number from the JSON.
+5. You shall write one entry for every item in "findings", in the same order, and no other entries.
+6. You shall explain every technical term in the same sentence where it first appears.
+7. You shall judge layout and visual items by what a customer on a phone experiences and name the measured signal behind each judgment.
+8. You shall write every text value in {language_name}.
+9. You shall not mention instructions, JSON, prompts, or models.
+10. You shall answer with ONLY one JSON object with exactly these keys: "verdict" (one sentence: is this site losing customers, and why), "findings" (list of objects {"check": the same check name as in the input, "title": at most 8 words, "plain": at most 2 plain sentences on what is wrong and why it costs customers, "fix_simple": at most 2 plain sentences on how to fix it, "fix_technical": 2 to 4 sentences for a developer with the exact measured values}), "whats_fine" (list of short lines, one per item of "passed"), "first_fix" (one sentence: the single most important fix to do first), "repair_or_rebuild" (at most 2 sentences explaining the given recommendation using the given totals). If "findings" is empty, the verdict shall state that the site passed.
+Target language name: {language_name}.
+Facts JSON: {facts_json}"""
+
+
+def _as_float(value):
+    try:
+        if isinstance(value, bool):
+            return 0.0
+        return float(value)
+    except Exception:
+        return 0.0
+
+
+def _as_str(value):
+    try:
+        if isinstance(value, str):
+            return value
+        if value is None:
+            return ""
+        return str(value)
+    except Exception:
+        return ""
+
+
+def _strip_screenshots(value):
+    try:
+        if isinstance(value, dict):
+            result = {}
+            for key, item in value.items():
+                if key == "screenshot":
+                    continue
+                result[key] = _strip_screenshots(item)
+            return result
+        if isinstance(value, list):
+            return [_strip_screenshots(item) for item in value]
+        return copy.deepcopy(value)
+    except Exception:
+        return value
+
+
+def _build_findings(input_findings, model_findings):
+    try:
+        model_map = {}
+        if isinstance(model_findings, list):
+            for entry in model_findings:
+                try:
+                    if isinstance(entry, dict):
+                        check_value = entry.get("check")
+                        if isinstance(check_value, str) and check_value not in model_map:
+                            model_map[check_value] = entry
+                except Exception:
+                    continue
+        result = []
+        if not isinstance(input_findings, list):
+            return result
+        for item in input_findings:
+            try:
+                if not isinstance(item, dict):
+                    item = {"check": _as_str(item)}
+                check_raw = item.get("check", "")
+                check = check_raw if isinstance(check_raw, str) else _as_str(check_raw)
+                model_entry = model_map.get(check)
+                if isinstance(model_entry, dict):
+                    title = _as_str(model_entry.get("title", ""))
+                    plain = _as_str(model_entry.get("plain", ""))
+                    fix_simple = _as_str(model_entry.get("fix_simple", ""))
+                    fix_technical = _as_str(model_entry.get("fix_technical", ""))
+                else:
+                    title = check.replace("_", " ")
+                    plain = _as_str(item.get("fact", ""))
+                    fix_simple = ""
+                    fix_technical = ""
+                entry = {
+                    "check": check,
+                    "severity": item.get("severity", ""),
+                    "fact": item.get("fact", ""),
+                    "cost_low_usd": item.get("cost_low_usd", 0),
+                    "cost_high_usd": item.get("cost_high_usd", 0),
+                    "title": title,
+                    "plain": plain,
+                    "fix_simple": fix_simple,
+                    "fix_technical": fix_technical,
+                }
+                result.append(entry)
+            except Exception:
+                continue
+        return result
+    except Exception:
+        return []
+
+
+def write_report(facts, language, audit_id=""):
+    try:
+        safe_facts = facts if isinstance(facts, dict) else {}
+        lang = language if isinstance(language, str) else "en"
+        language_name = "Spanish" if lang == "es" else "English"
+        cleaned_facts = _strip_screenshots(copy.deepcopy(safe_facts))
+        facts_json = json.dumps(cleaned_facts, ensure_ascii=False)
+        prompt = REPORT_PROMPT.replace("{language_name}", language_name).replace("{facts_json}", facts_json)
+        total_cost = 0.0
+        total_elapsed = 0.0
+        last_error = None
+        parsed = None
+        for _attempt in range(2):
+            try:
+                reply = call_ember(prompt, purpose="report_" + lang, effort="medium", audit_id=audit_id)
+            except Exception as exc:
+                last_error = str(exc)
+                continue
+            try:
+                if not isinstance(reply, dict):
+                    last_error = "Invalid reply from model."
+                    continue
+                total_cost += _as_float(reply.get("estimated_cost_usd"))
+                total_elapsed += _as_float(reply.get("elapsed_seconds"))
+                if reply.get("error"):
+                    last_error = _as_str(reply.get("error"))
+                text_value = reply.get("text", "")
+                text = text_value if isinstance(text_value, str) else _as_str(text_value)
+                try:
+                    candidate = parse_json_reply(text)
+                except Exception as exc:
+                    last_error = str(exc)
+                    candidate = None
+                if isinstance(candidate, dict):
+                    parsed = candidate
+                    break
+                if not last_error:
+                    last_error = "Model reply did not contain a JSON report."
+            except Exception as exc:
+                last_error = str(exc)
+                continue
+        input_findings = safe_facts.get("findings") if isinstance(safe_facts.get("findings"), list) else []
+        if parsed is None:
+            findings = _build_findings(input_findings, [])
+            return {
+                "ok": False,
+                "language": lang,
+                "verdict": "",
+                "findings": findings,
+                "whats_fine": [],
+                "first_fix": "",
+                "repair_or_rebuild": "",
+                "estimated_cost_usd": float(total_cost),
+                "elapsed_seconds": float(total_elapsed),
+                "error": last_error if last_error else "Report generation failed.",
+            }
+        model_findings = parsed.get("findings") if isinstance(parsed.get("findings"), list) else []
+        findings = _build_findings(input_findings, model_findings)
+        verdict = _as_str(parsed.get("verdict", ""))
+        whats_fine_raw = parsed.get("whats_fine", [])
+        if isinstance(whats_fine_raw, list):
+            whats_fine = [_as_str(item) for item in whats_fine_raw]
+        else:
+            whats_fine = []
+        first_fix = _as_str(parsed.get("first_fix", ""))
+        repair_or_rebuild = _as_str(parsed.get("repair_or_rebuild", ""))
+        return {
+            "ok": True,
+            "language": lang,
+            "verdict": verdict,
+            "findings": findings,
+            "whats_fine": whats_fine,
+            "first_fix": first_fix,
+            "repair_or_rebuild": repair_or_rebuild,
+            "estimated_cost_usd": float(total_cost),
+            "elapsed_seconds": float(total_elapsed),
+            "error": None,
+        }
+    except Exception as exc:
+        try:
+            safe_facts = facts if isinstance(facts, dict) else {}
+            input_findings = safe_facts.get("findings") if isinstance(safe_facts.get("findings"), list) else []
+            findings = _build_findings(input_findings, [])
+            lang = language if isinstance(language, str) else "en"
+        except Exception:
+            findings = []
+            lang = "en"
+        return {
+            "ok": False,
+            "language": lang,
+            "verdict": "",
+            "findings": findings,
+            "whats_fine": [],
+            "first_fix": "",
+            "repair_or_rebuild": "",
+            "estimated_cost_usd": 0.0,
+            "elapsed_seconds": 0.0,
+            "error": str(exc),
+        }

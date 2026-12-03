@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-12-02T20:28:42.755486-05:00",
+  "purpose": "build",
+  "name": "image_probe",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "low",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "What product name and what three prices are shown in this image? Answer in one line."
+    },
+    {
+      "type": "input_image",
+      "image_file": "images/\2.png",
+      "bytes": 29807
+    }
+  ],
+  "response_text": "Muse Ember: Input $0.10/$0.30, Cached input $0.004/$0.012, Output $0.50/$1.50",
+  "usage": {
+    "input_tokens": 244,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 533,
+    "output_tokens_details": {
+      "reasoning_tokens": 490
+    },
+    "total_tokens": 777
+  },
+  "prompt_tokens": 244,
+  "completion_tokens": 533,
+  "elapsed_seconds": 2.24,
+  "estimated_cost_usd": 0.000291
+}

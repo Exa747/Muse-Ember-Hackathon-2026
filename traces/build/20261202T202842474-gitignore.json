@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-02T20:28:42.474866-05:00",
+  "purpose": "build",
+  "name": "gitignore",
+  "model": "muse-ember-1.0",
+  "http_status": 200,
+  "reasoning_effort": "low",
+  "request_input": [
+    {
+      "type": "input_text",
+      "text": "You write ONE small project file. Return only the complete file content inside one ``` code block, no explanation. ASCII only.\nFile: .gitignore for a Python project. It shall ignore: .env, __pycache__/, *.pyc, .venv/, venv/, runs/ . It shall NOT ignore the traces/ folder or .env.example."
+    }
+  ],
+  "response_text": "```gitignore\n.env\n__pycache__/\n*.pyc\n.venv/\nvenv/\nruns/\n```",
+  "usage": {
+    "input_tokens": 81,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 409,
+    "output_tokens_details": {
+      "reasoning_tokens": 376
+    },
+    "total_tokens": 490
+  },
+  "prompt_tokens": 81,
+  "completion_tokens": 409,
+  "elapsed_seconds": 1.96,
+  "estimated_cost_usd": 0.000213
+}
